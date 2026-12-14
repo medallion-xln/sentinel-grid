@@ -1,0 +1,15 @@
+{
+  "experiment": "RELATIONAL_COMBINED_REVIEW_V1",
+  "authority": "R0",
+  "source": "STAGE2L12 DISCOVERY only",
+  "fitStart": 7000000,
+  "fitCount": 4096,
+  "testStart": 8000000,
+  "testCount": 4096,
+  "split": "Fit only on groups used for training by BOTH component models. Test the remaining groups. Also report the subset excluded from training, tuning and calibration of both components.",
+  "baseline": "Adopted experimental mixture v1 proposal. The supplied R0 action uses its original local-value proxy.",
+  "fusion": "Fit logistic selector only on disagreements of different utility, portable better = 1. Threshold strictly above 0.5, otherwise keep existing. Portable tie falls back to existing in combined and HOLD in standalone.",
+  "optimizer": { "iterations": 1200, "learningRate": 0.1, "l2": 0.003 },
+  "bootstrap": { "iterations": 10000, "seed": 51423, "unit": "topology and semantic profile pair" },
+  "catastrophicNormalizedRegret": 0.5
+}

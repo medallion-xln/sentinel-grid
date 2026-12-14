@@ -1,0 +1,235 @@
+{
+  "baseline": "30c354ad04fa89eeeda46d255a856029c29cf62c63c461851995e1f58592d239",
+  "inputs": {
+    "index.mjs": "5d8e8922d331396d1f8701a04224ed3df6c2034a35b8c334c0854307061550cb",
+    "inputs.mjs": "5b80dd65258c6ec3c0acdf46d7f33da0a95fac4ef07b860676557906a140fdc8",
+    "weights.json": "811119c9039c06ea86c8236c92b9acc4f3b922ed81940ca7d56156734e428934",
+    "azl.generated.mjs": "58e391e1233d9bed29df87eef57a5c1570766414fa2c6495b0b1b8808a5b834f",
+    "train.mjs": "0bda7b84634fe334b2b2767c71b34488a7b970b70ba326ddcb0bed621d87e8f9",
+    "evaluate.mjs": "8145b0c424609bbb5eafce1f0dc8933419383ab278204b6bd21af75656a8a8c4",
+    "../src/experts/oracle.js": "ce50bcc3a9d5c56f5c3d9986710609af5bc2c5e4ece9b73fc739a65f87b8373a",
+    "bundle/nine.mjs": "a6ca021a98e4acae8175426e4327ddcf5b65c8a6e8797c3b4cecbed883dee4e8"
+  },
+  "episodeHash": "10f15122a46ac6e8425115829ae92005447dd9fe13d82797289c195720440232",
+  "checks": {
+    "primeMatches": 1152,
+    "bundleMatches": 1152,
+    "oracleActive": 384,
+    "oracleAbstentions": 768,
+    "discounted": 313,
+    "scoredDecisions": 1123,
+    "candidatesScored": 6393,
+    "disagreements": 11,
+    "terminalPaths": 52224
+  },
+  "policies": {
+    "hold": {
+      "episodes": 384,
+      "optimal": 225,
+      "optimalRate": 0.5859375,
+      "meanNet": 0,
+      "meanRegret": 0.33423308172920657,
+      "belowHold": 0
+    },
+    "prime": {
+      "episodes": 384,
+      "optimal": 361,
+      "optimalRate": 0.9401041666666666,
+      "meanNet": 0.4008842369791667,
+      "meanRegret": 0.04120277039147494,
+      "belowHold": 0
+    },
+    "governed": {
+      "episodes": 384,
+      "optimal": 361,
+      "optimalRate": 0.9401041666666666,
+      "meanNet": 0.4008842369791667,
+      "meanRegret": 0.04120277039147494,
+      "belowHold": 0
+    },
+    "existingAdvice": {
+      "episodes": 384,
+      "optimal": 307,
+      "optimalRate": 0.7994791666666666,
+      "meanNet": 0.3376053776041667,
+      "meanRegret": 0.09756482966764413,
+      "belowHold": 4
+    },
+    "portableAdvice": {
+      "episodes": 384,
+      "optimal": 317,
+      "optimalRate": 0.8255208333333334,
+      "meanNet": 0.3860098880208333,
+      "meanRegret": 0.06392305962654664,
+      "belowHold": 31
+    },
+    "combinedAdvice": {
+      "episodes": 384,
+      "optimal": 325,
+      "optimalRate": 0.8463541666666666,
+      "meanNet": 0.3644785546875,
+      "meanRegret": 0.07464843972654929,
+      "belowHold": 8
+    },
+    "governedNine": {
+      "episodes": 384,
+      "optimal": 361,
+      "optimalRate": 0.9401041666666666,
+      "meanNet": 0.4008842369791667,
+      "meanRegret": 0.04120277039147494,
+      "belowHold": 0
+    },
+    "nineAdvice": {
+      "episodes": 384,
+      "optimal": 355,
+      "optimalRate": 0.9244791666666666,
+      "meanNet": 0.3978561380208333,
+      "meanRegret": 0.04401695232146424,
+      "belowHold": 1
+    },
+    "withoutOracle": {
+      "episodes": 384,
+      "optimal": 353,
+      "optimalRate": 0.9192708333333334,
+      "meanNet": 0.3977933463541667,
+      "meanRegret": 0.04428352914152556,
+      "belowHold": 1
+    },
+    "withoutVanguard": {
+      "episodes": 384,
+      "optimal": 354,
+      "optimalRate": 0.921875,
+      "meanNet": 0.3954763880208333,
+      "meanRegret": 0.04507347084505268,
+      "belowHold": 0
+    },
+    "withoutHorizon": {
+      "episodes": 384,
+      "optimal": 351,
+      "optimalRate": 0.9140625,
+      "meanNet": 0.3953469296875,
+      "meanRegret": 0.04624868986342897,
+      "belowHold": 4
+    },
+    "withoutThree": {
+      "episodes": 384,
+      "optimal": 351,
+      "optimalRate": 0.9140625,
+      "meanNet": 0.3954256302083333,
+      "meanRegret": 0.045587201314055005,
+      "belowHold": 2
+    }
+  },
+  "comparisons": [
+    {
+      "candidate": "governedNine",
+      "baseline": "governed",
+      "better": 0,
+      "worse": 0,
+      "equal": 384,
+      "meanNetGain": 0,
+      "interval95": [
+        0,
+        0
+      ]
+    },
+    {
+      "candidate": "nineAdvice",
+      "baseline": "governed",
+      "better": 0,
+      "worse": 7,
+      "equal": 377,
+      "meanNetGain": -0.003028098958333333,
+      "interval95": [
+        -0.008790106770833335,
+        -0.00006479687500000001
+      ]
+    },
+    {
+      "candidate": "nineAdvice",
+      "baseline": "combinedAdvice",
+      "better": 35,
+      "worse": 1,
+      "equal": 348,
+      "meanNetGain": 0.03337758333333333,
+      "interval95": [
+        0.01763973958333333,
+        0.051132497395833344
+      ]
+    },
+    {
+      "candidate": "nineAdvice",
+      "baseline": "withoutThree",
+      "better": 8,
+      "worse": 3,
+      "equal": 373,
+      "meanNetGain": 0.0024305078125,
+      "interval95": [
+        -0.00014878124999999996,
+        0.007352130208333332
+      ]
+    },
+    {
+      "candidate": "nineAdvice",
+      "baseline": "withoutOracle",
+      "better": 3,
+      "worse": 0,
+      "equal": 381,
+      "meanNetGain": 0.00006279166666666667,
+      "interval95": [
+        0,
+        0.00014848958333333335
+      ]
+    },
+    {
+      "candidate": "nineAdvice",
+      "baseline": "withoutVanguard",
+      "better": 1,
+      "worse": 1,
+      "equal": 382,
+      "meanNetGain": 0.00237975,
+      "interval95": [
+        -0.0000404453125,
+        0.0071796953125000005
+      ]
+    },
+    {
+      "candidate": "nineAdvice",
+      "baseline": "withoutHorizon",
+      "better": 7,
+      "worse": 3,
+      "equal": 374,
+      "meanNetGain": 0.0025092083333333333,
+      "interval95": [
+        -0.00009410937500000001,
+        0.007412096354166666
+      ]
+    }
+  ],
+  "decisionLatency": {
+    "governedNine": {
+      "n": 1152,
+      "meanMs": 5.4513270807291985,
+      "p50Ms": 4.8972499999945285,
+      "p95Ms": 6.598917000002984,
+      "p99Ms": 17.287583000004815,
+      "maxMs": 233.78441600000042
+    },
+    "nineAdvice": {
+      "n": 1152,
+      "meanMs": 5.184418259548543,
+      "p50Ms": 4.840624999999818,
+      "p95Ms": 6.504916999998386,
+      "p99Ms": 11.484457999998995,
+      "maxMs": 153.46570799999972
+    },
+    "bundleReplay": {
+      "n": 1152,
+      "meanMs": 7.206331138888839,
+      "p50Ms": 6.907582999999931,
+      "p95Ms": 9.262416999998095,
+      "p99Ms": 16.848666999998386,
+      "maxMs": 77.20691700000134
+    }
+  }
+}

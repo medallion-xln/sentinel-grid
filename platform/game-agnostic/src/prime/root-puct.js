@@ -10,7 +10,7 @@ import {
   validateTransitionResult,
 } from '../core/contracts.js';
 import { buildRecommendationPacket } from '../core/recommendation.js';
-import { createSeededRandom, deriveSeed, sha256 } from '../core/determinism.js';
+import { createSeededRandom, deriveSeed, sha256, compareCodeUnits } from '../core/determinism.js';
 import { resolveExpertContext } from '../experts/expert-action-context.js';
 
 function validateSearchArguments({ observerId, simulations, seed, cPuct }) {
@@ -72,7 +72,7 @@ export function recommend({
   const legalActions = validateLegalActions(adapter.legalActions(state, observerId), { terminal: false });
   if (sha256(state) !== sourceStateHash) throw new Error('Adapter.legalActions mutated the source state');
 
-  const orderedActions = [...legalActions].sort((a, b) => actionKey(a).localeCompare(actionKey(b)));
+  const orderedActions = [...legalActions].sort((a, b) => compareCodeUnits(actionKey(a), actionKey(b)));
 
   /* Stage 2H.1: an action context is re-resolved against the LIVE legal set, so it
    * can only ever score actions Prime already declared legal. It cannot add, remove
@@ -146,7 +146,7 @@ export function recommend({
     .sort((a, b) =>
       b.visits - a.visits ||
       b.meanValue - a.meanValue ||
-      actionKey(a.action).localeCompare(actionKey(b.action))
+      compareCodeUnits(actionKey(a.action), actionKey(b.action))
     );
 
   if (sha256(state) !== sourceStateHash) throw new Error('Recommendation mutated the source state');

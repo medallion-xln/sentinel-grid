@@ -4,6 +4,14 @@ import { ContractError } from './errors.js';
 const UINT64_MASK = (1n << 64n) - 1n;
 const TWO_POW_53 = 9007199254740992;
 
+/* Locale-independent string ordering (UTF-16 code-unit order).
+ * Never use String#localeCompare on a hashed or replayed path: it follows the ICU
+ * collation of the current locale, so the same input can sort, and therefore hash,
+ * differently on two machines (e.g. LC_ALL=da_DK sorts "aa" after "z"). */
+export function compareCodeUnits(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function canonicalizeNumber(value) {
   if (Number.isNaN(value)) return { $number: 'NaN' };
   if (value === Infinity) return { $number: 'Infinity' };
@@ -48,13 +56,13 @@ function canonicalizeInternal(value, ancestors) {
         const canonicalValue = canonicalizeInternal(entryValue, ancestors);
         return [canonicalKey, canonicalValue];
       });
-      entries.sort((a, b) => JSON.stringify(a[0]).localeCompare(JSON.stringify(b[0])));
+      entries.sort((a, b) => compareCodeUnits(JSON.stringify(a[0]), JSON.stringify(b[0])));
       return { $map: entries };
     }
 
     if (value instanceof Set) {
       const entries = [...value].map((entry) => canonicalizeInternal(entry, ancestors));
-      entries.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+      entries.sort((a, b) => compareCodeUnits(JSON.stringify(a), JSON.stringify(b)));
       return { $set: entries };
     }
 

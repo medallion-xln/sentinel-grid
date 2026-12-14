@@ -1,0 +1,184 @@
+{
+  "experiment": "RELATIONAL_COMBINED_REVIEW_V1",
+  "selectorHash": "5727a4f579b0f0aab1f05489508243de4e450a386ba9156d05ea6fda91fa2ed8",
+  "bundleHash": "e1b365109fc9f071cf5f9d890cd3ecb9d33ed523106bcc14a65f12c8f488a97b",
+  "pairedDigest": "4aec5d7e85a7aa1496e91584f81362387f1d59b5b2668af46ba34ce2f62ba765",
+  "primary": {
+    "n": 4096,
+    "groups": 54,
+    "policies": {
+      "hold": {
+        "hits": 2476,
+        "accuracy": 0.6044921875,
+        "meanRegret": 0.332955791318972,
+        "catastrophic": 1456
+      },
+      "localProxy": {
+        "hits": 1148,
+        "accuracy": 0.2802734375,
+        "meanRegret": 0.435157442409706,
+        "catastrophic": 1753
+      },
+      "existing": {
+        "hits": 3600,
+        "accuracy": 0.87890625,
+        "meanRegret": 0.0769445057211102,
+        "catastrophic": 312
+      },
+      "portable": {
+        "hits": 3610,
+        "accuracy": 0.88134765625,
+        "meanRegret": 0.05545378515792362,
+        "catastrophic": 215
+      },
+      "combined": {
+        "hits": 3779,
+        "accuracy": 0.922607421875,
+        "meanRegret": 0.04299239949087123,
+        "catastrophic": 171
+      }
+    },
+    "paired": {
+      "existing": {
+        "better": 259,
+        "worse": 70,
+        "equal": 3767,
+        "correctBroken": 58,
+        "corrected": 237,
+        "accuracyGain": 0.043701171875,
+        "regretReduction": 0.03395210623023896
+      },
+      "portable": {
+        "better": 270,
+        "worse": 98,
+        "equal": 3728,
+        "correctBroken": 87,
+        "corrected": 256,
+        "accuracyGain": 0.041259765625,
+        "regretReduction": 0.012461385667052384
+      },
+      "hold": {
+        "better": 1420,
+        "worse": 62,
+        "equal": 2614,
+        "correctBroken": 44,
+        "corrected": 1347,
+        "accuracyGain": 0.318115234375,
+        "regretReduction": 0.28996339182810077
+      }
+    }
+  },
+  "jointlyUnseen": {
+    "n": 220,
+    "groups": 3,
+    "policies": {
+      "hold": {
+        "hits": 189,
+        "accuracy": 0.8590909090909091,
+        "meanRegret": 0.09109821049163676,
+        "catastrophic": 17
+      },
+      "localProxy": {
+        "hits": 68,
+        "accuracy": 0.3090909090909091,
+        "meanRegret": 0.3499508319626379,
+        "catastrophic": 72
+      },
+      "existing": {
+        "hits": 197,
+        "accuracy": 0.8954545454545455,
+        "meanRegret": 0.06070441922381706,
+        "catastrophic": 11
+      },
+      "portable": {
+        "hits": 193,
+        "accuracy": 0.8772727272727273,
+        "meanRegret": 0.059197913726088666,
+        "catastrophic": 13
+      },
+      "combined": {
+        "hits": 204,
+        "accuracy": 0.9272727272727272,
+        "meanRegret": 0.04590673158399653,
+        "catastrophic": 10
+      }
+    },
+    "paired": {
+      "existing": {
+        "better": 12,
+        "worse": 5,
+        "equal": 203,
+        "correctBroken": 5,
+        "corrected": 12,
+        "accuracyGain": 0.031818181818181746,
+        "regretReduction": 0.014797687639820527
+      },
+      "portable": {
+        "better": 16,
+        "worse": 5,
+        "equal": 199,
+        "correctBroken": 4,
+        "corrected": 15,
+        "accuracyGain": 0.04999999999999993,
+        "regretReduction": 0.013291182142092135
+      },
+      "hold": {
+        "better": 19,
+        "worse": 4,
+        "equal": 197,
+        "correctBroken": 4,
+        "corrected": 19,
+        "accuracyGain": 0.06818181818181812,
+        "regretReduction": 0.04519147890764023
+      }
+    }
+  },
+  "intervals95": {
+    "existing": {
+      "accuracyGain": [
+        0.03163756011136421,
+        0.056427870461236505
+      ],
+      "regretReduction": [
+        0.025379438701268436,
+        0.0432042517016812
+      ]
+    },
+    "portable": {
+      "accuracyGain": [
+        0.02447891420261755,
+        0.0605835806132542
+      ],
+      "regretReduction": [
+        0.0032438673411880198,
+        0.023474930194045503
+      ]
+    }
+  },
+  "reasons": {
+    "AGREEMENT": 3398,
+    "EXISTING_PREFERRED": 367,
+    "PORTABLE_PREFERRED": 329,
+    "PORTABLE_TIE": 2
+  },
+  "checks": {
+    "withHistory": 4095,
+    "replayChecked": 3437,
+    "retained": 4096,
+    "orderStable": 4096,
+    "bundleMatches": 4096
+  },
+  "latencyMs": {
+    "existing": {
+      "median": 0.33699999999953434,
+      "p95": 0.5950829999999314
+    },
+    "combined": {
+      "median": 0.5606250000000728,
+      "p95": 0.9175410000000284
+    }
+  },
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v22.22.2"
+}

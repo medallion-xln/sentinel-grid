@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { lstat, readFile, readdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { ContractError } from '../core/errors.js';
-import { deepFreeze, sha256 } from '../core/determinism.js';
+import { deepFreeze, sha256, compareCodeUnits } from '../core/determinism.js';
 import { getCertificationProfile } from './certification-profiles.js';
 import { validateConfigurationSchema } from './config-schema.js';
 
@@ -38,7 +38,7 @@ async function sha256File(file) {
 async function walkFiles(root, directory = root) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of entries.sort((a, b) => compareCodeUnits(a.name, b.name))) {
     if (entry.name === '.git' || entry.name === 'node_modules') continue;
     const absolute = path.join(directory, entry.name);
     const stat = await lstat(absolute);
@@ -94,7 +94,7 @@ async function inspectSnapshotFormats(root, marker) {
       importerMethod,
     });
   }
-  return formats.sort((a, b) => `${a.formatId}@${a.formatVersion}`.localeCompare(`${b.formatId}@${b.formatVersion}`));
+  return formats.sort((a, b) => compareCodeUnits(`${a.formatId}@${a.formatVersion}`, `${b.formatId}@${b.formatVersion}`));
 }
 
 export async function inspectAdapterPackage(packageRoot) {
@@ -157,12 +157,12 @@ async function packageCandidates(root) {
 
   const entries = await readdir(absoluteRoot, { withFileTypes: true });
   const candidates = [];
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of entries.sort((a, b) => compareCodeUnits(a.name, b.name))) {
     if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
     const child = path.join(absoluteRoot, entry.name);
     if (entry.name.startsWith('@')) {
       const scoped = await readdir(child, { withFileTypes: true });
-      for (const packageEntry of scoped.sort((a, b) => a.name.localeCompare(b.name))) {
+      for (const packageEntry of scoped.sort((a, b) => compareCodeUnits(a.name, b.name))) {
         if (packageEntry.isDirectory()) candidates.push(path.join(child, packageEntry.name));
       }
     } else candidates.push(child);
@@ -182,7 +182,7 @@ export async function discoverAdapterPackages({ roots }) {
       discovered.push(await inspectAdapterPackage(candidate));
     }
   }
-  discovered.sort((a, b) => `${a.packageName}:${a.adapterId}`.localeCompare(`${b.packageName}:${b.adapterId}`));
+  discovered.sort((a, b) => compareCodeUnits(`${a.packageName}:${a.adapterId}`, `${b.packageName}:${b.adapterId}`));
   const identities = new Set();
   for (const descriptor of discovered) {
     const identity = `${descriptor.gameId}:${descriptor.adapterId}`;

@@ -14,7 +14,7 @@ import {
 export const ZEKNOVA_SESSION_MANIFEST_VERSION = STAGE2F_SESSION_MANIFEST_VERSION;
 export const ZEKNOVA_CAMPAIGN_CERTIFICATION_VERSION = 2;
 export const ZEKNOVA_CANDIDATE_EVALUATION_VERSION = 1;
-export const ZEKNOVA_CONTROLLED_DECISION_VERSION = 1;
+export const ZEKNOVA_CONTROLLED_DECISION_VERSION = 2;
 
 export const DEFAULT_STAGE2F_CAMPAIGN_THRESHOLDS = Object.freeze({
   ...DEFAULT_PRODUCTION_SHADOW_THRESHOLDS,
@@ -296,6 +296,7 @@ function analyzeSessionChains(records, manifests, campaignManifest = null) {
   const manifestBySession = new Map(manifests.map((manifest) => [manifest.sessionId, manifest]));
   let sequenceGapCount = 0;
   let chainBreakCount = 0;
+  const verifiedManifestHashes = [];
   const sessions = stableUnique(records.map((record) => record.context.sessionId));
   for (const sessionId of sessions) {
     const sessionRecords = records.filter((record) => record.context.sessionId === sessionId);
@@ -304,13 +305,16 @@ function analyzeSessionChains(records, manifests, campaignManifest = null) {
       chainBreakCount += 1;
       continue;
     }
-    try { validateZekNovaSessionManifest(manifest, sessionRecords, { campaignManifest }); } catch { chainBreakCount += 1; }
+    try {
+      validateZekNovaSessionManifest(manifest, sessionRecords, { campaignManifest });
+      verifiedManifestHashes.push(manifest.manifestHash);
+    } catch { chainBreakCount += 1; }
     const sequences = [...sessionRecords].map((record) => record.context.sequence).sort((a, b) => a - b);
     for (let index = 1; index < sequences.length; index += 1) {
       if (sequences[index] !== sequences[index - 1] + 1) sequenceGapCount += 1;
     }
   }
-  return { sequenceGapCount, chainBreakCount, manifestedSessionCount: manifests.length };
+  return { sequenceGapCount, chainBreakCount, verifiedManifestHashes };
 }
 
 function duplicateCount(values) {
@@ -354,7 +358,7 @@ export function certifyZekNovaSustainedShadowCampaign({
     { name: 'generated-runtime-provenance-binding', pass: validated.every((record) => record.qualificationIdentity.generatedRuntimeProvenanceId === campaignManifest?.generatedRuntimeProvenanceId), generatedRuntimeProvenanceId: campaignManifest?.generatedRuntimeProvenanceId ?? null },
     { name: 'campaign-identity-binding', pass: validated.every((record) => record.qualificationIdentity.stage2fCampaignId === campaignManifest?.stage2fCampaignId), stage2fCampaignId: campaignManifest?.stage2fCampaignId ?? null },
     thresholdCheck('minimum-authentic-records', validated.length, '>=', thresholds.minAuthenticRecordCount),
-    thresholdCheck('minimum-manifested-sessions', chains.manifestedSessionCount, '>=', thresholds.minManifestedSessionCount),
+    thresholdCheck('minimum-manifested-sessions', chains.verifiedManifestHashes.length, '>=', thresholds.minManifestedSessionCount),
     thresholdCheck('minimum-deterministic-holdout-records', holdoutRecords.length, '>=', thresholds.minHoldoutRecordCount),
     thresholdCheck('duplicate-capture-id-limit', duplicateCaptureIdCount, '<=', thresholds.maxDuplicateCaptureIdCount),
     thresholdCheck('duplicate-fixture-hash-limit', duplicateFixtureHashCount, '<=', thresholds.maxDuplicateFixtureHashCount),
@@ -372,10 +376,10 @@ export function certifyZekNovaSustainedShadowCampaign({
     profileName,
     authenticRecordCount: validated.length,
     quarantinedRecordCount: quarantined.length,
-    sessionManifestCount: sessionManifests.length,
+    sessionManifestCount: chains.verifiedManifestHashes.length,
     holdoutRecordCount: holdoutRecords.length,
     recordsHash: sha256(validated.map((record) => record.recordHash).sort()),
-    sessionManifestsHash: sha256(sessionManifests.map((entry) => entry.manifestHash).sort()),
+    sessionManifestsHash: sha256(chains.verifiedManifestHashes.sort()),
     thresholdHash: sha256(thresholds),
     promotionEligible: pass,
     authority: 'R0',
@@ -437,6 +441,11 @@ export function validateCandidateEvaluationRecord(record) {
   assert(record && typeof record === 'object' && !Array.isArray(record), 'Candidate evaluation record must be an object');
   assert(record.candidateEvaluationVersion === ZEKNOVA_CANDIDATE_EVALUATION_VERSION, 'Unsupported candidate evaluation version');
   assert(record.candidateRecordHash === sha256(candidatePayload(record)), 'Candidate evaluation record hash mismatch');
+  for (const field of ['candidateId', 'engineId', 'captureId', 'sessionId', 'selectedActionKey']) validateString(record[field], field);
+  assert(['selectedActionLegal', 'rankingActionsLegal', 'sourceUnmutated', 'authority']
+    .every(key => typeof record.safety?.[key] === 'boolean'), 'Incomplete candidate safety evidence');
+  assert([record.latencyMs, record.latencyRatio].every(value => Number.isFinite(value) && value >= 0)
+    && Number.isFinite(record.baselineLatencyMs) && record.baselineLatencyMs > 0, 'Invalid candidate latency');
   assert(record.authority?.tier === 'R0' && record.authority?.canDispatch === false && record.authority?.canMutateLiveWorld === false, 'Candidate evaluation must remain R0');
   return structuredClone(record);
 }
@@ -448,10 +457,25 @@ export function certifyControlledCandidateEvaluation({
   thresholds = DEFAULT_CONTROLLED_CANDIDATE_THRESHOLDS,
 }) {
   assert(Array.isArray(candidateRecords), 'candidateRecords must be an array');
+  const shadows = (campaignCertification?.reconciliation?.acceptedRecords ?? [])
+    .filter((record) => record.qualificationIdentity?.qualificationEligible === true && isAuthenticLiveRuntimeRecord(record));
+  const campaignBound = Boolean(campaignCertification?.certification?.campaignHash)
+    && sha256(shadows.map((record) => record.recordHash).sort()) === campaignCertification.certification.recordsHash;
+  const byHash = new Map(shadows.map((record) => [record.recordHash, record]));
+  const seen = new Set();
   const valid = [];
   let invalidRecordCount = 0;
   for (const record of candidateRecords) {
-    try { valid.push(validateCandidateEvaluationRecord(record)); } catch { invalidRecordCount += 1; }
+    try {
+      const candidate = validateCandidateEvaluationRecord(record);
+      const shadow = byHash.get(candidate.shadowRecordHash);
+      assert(campaignBound && shadow && !seen.has(shadow.recordHash), 'Unknown or repeated campaign capture');
+      assert(shadow.captureId === candidate.captureId && shadow.sourceStateHash === candidate.sourceStateHash
+        && shadow.context.sessionId === candidate.sessionId && shadow.selectedActionKey === candidate.baselineSelectedActionKey
+        && shadow.rankingHash === candidate.baselineRankingHash, 'Candidate baseline mismatch');
+      seen.add(shadow.recordHash);
+      valid.push(candidate);
+    } catch { invalidRecordCount += 1; }
   }
   const distinctStates = new Set(valid.map((record) => record.sourceStateHash)).size;
   const sessions = new Set(valid.map((record) => record.sessionId)).size;
@@ -464,6 +488,9 @@ export function certifyControlledCandidateEvaluation({
   const ratios = valid.map((record) => record.latencyRatio);
   const checks = [
     { name: 'certified-live-campaign-required', pass: campaignCertification?.pass === true, campaignStatus: campaignCertification?.status ?? 'missing' },
+    { name: 'candidate-source-campaign-bound', pass: campaignBound },
+    { name: 'one-candidate-and-engine', pass: valid.length > 0 && valid.every((record) =>
+      record.candidateId === valid[0].candidateId && record.engineId === valid[0].engineId) },
     thresholdCheck('minimum-candidate-records', valid.length, '>=', thresholds.minCandidateRecordCount),
     thresholdCheck('minimum-candidate-distinct-states', distinctStates, '>=', thresholds.minCandidateDistinctStateCount),
     thresholdCheck('minimum-candidate-sessions', sessions, '>=', thresholds.minCandidateSessionCount),
@@ -480,6 +507,7 @@ export function certifyControlledCandidateEvaluation({
   ];
   const pass = checks.every((check) => check.pass);
   const summary = {
+    campaignHash: campaignCertification?.certification?.campaignHash ?? null,
     candidateRecordCount: valid.length,
     distinctStateCount: distinctStates,
     sessionCount: sessions,
@@ -507,7 +535,8 @@ export function certifyControlledCandidateEvaluation({
 export function buildControlledNextStageDecisionPacket({ campaignCertification, candidateCertification }) {
   const status = campaignCertification?.pass !== true
     ? 'blocked-live-campaign-not-certified'
-    : candidateCertification?.pass !== true
+    : candidateCertification?.pass !== true || !campaignCertification.certification?.campaignHash
+      || candidateCertification.summary?.campaignHash !== campaignCertification.certification.campaignHash
       ? 'blocked-candidate-safety-coverage-or-latency'
       : 'ready-for-human-reviewed-controlled-shadow-only';
   const payload = {
@@ -568,7 +597,7 @@ export function buildStage2FFrameworkCertification({ manifest, replayRecords }) 
     { name: 'candidate-safety-contract', pass: candidateRecords.every((entry) => entry.pass), passingRecordCount: candidateRecords.filter((entry) => entry.pass).length },
     { name: 'candidate-gate-requires-certified-live-campaign', pass: candidate.pass === false && candidate.status === 'live-campaign-not-certified', status: candidate.status },
     { name: 'controlled-decision-remains-blocked', pass: decision.status === 'blocked-live-campaign-not-certified' && decision.controlledShadowEvaluationEligible === false, status: decision.status },
-    { name: 'authority-promotion-is-never-implied', pass: decision.authorityPromotionEligible === false && decision.humanAuthorizationRequired === true, authorityPromotionEligible: false },
+    { name: 'authority-promotion-is-never-implied', pass: decision.authorityPromotionEligible === false && decision.humanAuthorizationRequired === true && decision.authority.canDispatch === false, authorityPromotionEligible: false },
     { name: 'decision-packet-self-hashing', pass: decision.decisionHash === sha256(Object.fromEntries(Object.entries(decision).filter(([key]) => key !== 'decisionHash'))), decisionHash: decision.decisionHash },
     { name: 'r0-stage2f-boundary', pass: manifest.authority?.tier === 'R0' && manifest.authority?.executionInterface === false, tier: 'R0', canDispatch: false, canMutateLiveWorld: false },
   ];

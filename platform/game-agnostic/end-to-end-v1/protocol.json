@@ -1,0 +1,19 @@
+{
+  "id": "SENTINEL_END_TO_END_RELATIONAL_V1",
+  "authority": "R0",
+  "source": "STAGE2L12 DISCOVERY",
+  "startVariant": 9000000,
+  "groupCount": 96,
+  "episodesPerGroup": 4,
+  "turns": 3,
+  "simulations": 24,
+  "rewardScale": 1000000,
+  "policies": ["hold","prime","governed","existingAdvice","portableAdvice","combinedAdvice"],
+  "control": "prime",
+  "primary": "governed",
+  "hypothetical": ["existingAdvice","portableAdvice","combinedAdvice"],
+  "selection": "First four generated worlds in each topology/profile cell in ascending variant order. No outcome filtering.",
+  "environment": "Open relational world. Five one-use interventions plus reusable HOLD. Terminal after three steps. Undiscounted sum of objective changes minus costs. Prime sees its own simulated one-step transitions.",
+  "evaluation": "Exhaustive legal sequences after episode completion. Optimal ties count. Normalized regret uses per-episode best minus worst. Equal span implies zero regret. Every policy starts with an independent world and empty memory. Portable-only ties revert to Prime.",
+  "bootstrap": { "seed": 932708, "resamples": 10000, "unit": "topology/profile" }
+}
