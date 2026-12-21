@@ -101,6 +101,7 @@ export function recommend<State>(args: {
   seed?: bigint | number | string;
   cPuct?: number;
   expertContext?: Record<string, unknown> | null;
+  verifyMutations?: boolean;
 }): Readonly<Record<string, unknown>>;
 export function runAdapterConformance<State>(adapter: GameAdapter<State>, options?: {
   seed?: bigint | number | string;

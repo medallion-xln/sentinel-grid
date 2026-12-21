@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main, medallion, sentinel-grid-v4-colab]
+  pull_request:
+
+jobs:
+  kernel-and-portability:
+    name: Kernel tests & git portability (Node 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform/game-agnostic
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: platform/game-agnostic/.nvmrc
+
+      - name: Run fast kernel & stage test suite
+        run: npm run test:fast
+
+      - name: Run git portability verification
+        run: npm run verify:portability
+
+      - name: Run nine-expert v3/v4, MoE v8, and ZekNova standalone tests
+        run: |
+          node --test \
+            nine-experts-v4/*.test.mjs \
+            nine-experts-v3/*.test.mjs \
+            nine-experts-v2/collaboration.test.mjs \
+            nine-experts-v1/nine.test.mjs \
+            end-to-end-v1/baseline.test.mjs \
+            combined-experts-v1/combined.test.mjs
+          node ../../integration/verify-zeknova-v3.mjs --standalone
+          node --test ../../integration/zeknova/paired-ab.test.mjs

@@ -13,13 +13,14 @@ import { buildRecommendationPacket } from '../core/recommendation.js';
 import { createSeededRandom, deriveSeed, sha256, compareCodeUnits } from '../core/determinism.js';
 import { resolveExpertContext } from '../experts/expert-action-context.js';
 
-function validateSearchArguments({ observerId, simulations, seed, cPuct }) {
+function validateSearchArguments({ observerId, simulations, seed, cPuct, verifyMutations }) {
   if (typeof observerId !== 'string' || observerId.length === 0) throw new Error('observerId is required');
   if (!Number.isInteger(simulations) || simulations <= 0) throw new Error('simulations must be a positive integer');
   if (typeof seed !== 'bigint' && !(typeof seed === 'number' && Number.isSafeInteger(seed)) && !(typeof seed === 'string' && /^-?\d+$/.test(seed))) {
     throw new Error('seed must be a bigint, safe integer, or integer string');
   }
   if (!Number.isFinite(cPuct) || cPuct <= 0) throw new Error('cPuct must be finite and greater than zero');
+  if (typeof verifyMutations !== 'boolean') throw new Error('verifyMutations must be a boolean');
 }
 
 function selectCandidate(stats, totalVisits, cPuct, seed, simulationIndex) {
@@ -46,8 +47,9 @@ export function recommend({
   seed = 1n,
   cPuct = 1.4,
   expertContext = null,
+  verifyMutations = true,
 }) {
-  validateSearchArguments({ observerId, simulations, seed, cPuct });
+  validateSearchArguments({ observerId, simulations, seed, cPuct, verifyMutations });
   const { manifest } = validateAdapter(adapter);
   const authority = defaultAuthorityPolicy();
   assertEvaluationOnly(authority);
@@ -67,10 +69,10 @@ export function recommend({
   if (adapter.isTerminal(state)) throw new Error('Cannot recommend from a terminal state');
 
   const observation = validateObservationPacket(adapter.observe(state, observerId), manifest);
-  if (sha256(state) !== sourceStateHash) throw new Error('Adapter.observe mutated the source state');
+  if (verifyMutations && sha256(state) !== sourceStateHash) throw new Error('Adapter.observe mutated the source state');
 
   const legalActions = validateLegalActions(adapter.legalActions(state, observerId), { terminal: false });
-  if (sha256(state) !== sourceStateHash) throw new Error('Adapter.legalActions mutated the source state');
+  if (verifyMutations && sha256(state) !== sourceStateHash) throw new Error('Adapter.legalActions mutated the source state');
 
   const orderedActions = [...legalActions].sort((a, b) => compareCodeUnits(actionKey(a), actionKey(b)));
 
@@ -98,9 +100,9 @@ export function recommend({
     const selected = selectCandidate(stats, simulationIndex, cPuct, seed, simulationIndex);
     assertActionIsLegal(selected.action, legalActions);
 
-    const actionBefore = sha256(selected.action);
+    const actionBefore = verifyMutations ? sha256(selected.action) : null;
     const clone = adapter.cloneState(state);
-    if (sha256(clone) !== sourceStateHash) throw new Error('Adapter.cloneState changed state content');
+    if (verifyMutations && sha256(clone) !== sourceStateHash) throw new Error('Adapter.cloneState changed state content');
 
     const transitionSeed = deriveSeed(seed, 'root-transition', simulationIndex, selected.key);
     const result = validateTransitionResult(adapter.step(clone, structuredClone(selected.action), {
@@ -111,8 +113,8 @@ export function recommend({
       mode: 'detached-simulation',
     }));
 
-    if (sha256(state) !== sourceStateHash) throw new Error('Adapter.step mutated the source state');
-    if (sha256(selected.action) !== actionBefore) throw new Error('Adapter.step mutated the selected action descriptor');
+    if (verifyMutations && sha256(state) !== sourceStateHash) throw new Error('Adapter.step mutated the source state');
+    if (verifyMutations && sha256(selected.action) !== actionBefore) throw new Error('Adapter.step mutated the selected action descriptor');
     if (result.terminal !== adapter.isTerminal(result.state)) throw new Error('TransitionResult.terminal disagrees with adapter.isTerminal');
 
     let value = result.reward;
@@ -149,7 +151,7 @@ export function recommend({
       compareCodeUnits(actionKey(a.action), actionKey(b.action))
     );
 
-  if (sha256(state) !== sourceStateHash) throw new Error('Recommendation mutated the source state');
+  if (verifyMutations && sha256(state) !== sourceStateHash) throw new Error('Recommendation mutated the source state');
 
   return buildRecommendationPacket({
     adapterManifest: manifest,
