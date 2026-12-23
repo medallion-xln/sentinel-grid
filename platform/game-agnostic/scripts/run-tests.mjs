@@ -15,13 +15,20 @@ const args = process.argv.slice(2);
 const tier = args.find((a) => !a.startsWith('--')) ?? 'fast';
 const ci = args.indexOf('--concurrency');
 const concurrency = ci >= 0 ? Number(args[ci + 1]) : Math.max(1, availableParallelism() - 1);
-if (!['fast', 'slow', 'all'].includes(tier) || !Number.isInteger(concurrency) || concurrency < 1) {
-  console.error('usage: node scripts/run-tests.mjs [fast|slow|all] [--concurrency N]');
+if (!['clean', 'fast', 'slow', 'all'].includes(tier) || !Number.isInteger(concurrency) || concurrency < 1) {
+  console.error('usage: node scripts/run-tests.mjs [clean|fast|slow|all] [--concurrency N]');
   process.exit(2);
 }
-const slow = new Set(JSON.parse(readFileSync(path.join(root, 'tests/test-tiers.json'), 'utf8')).slow);
+const tiers = JSON.parse(readFileSync(path.join(root, 'tests/test-tiers.json'), 'utf8'));
+const slow = new Set(tiers.slow);
+const requiresCorpus = new Set(tiers.requiresGeneratedCorpusOrHistory ?? []);
 const files = readdirSync(path.join(root, 'tests')).filter((f) => f.endsWith('.test.js')).sort()
-  .filter((f) => tier === 'all' || (tier === 'slow') === slow.has(f))
+  .filter((f) => {
+    if (tier === 'all') return true;
+    if (tier === 'slow') return slow.has(f);
+    if (tier === 'clean') return !slow.has(f) && !requiresCorpus.has(f);
+    return !slow.has(f);
+  })
   .map((f) => path.join('tests', f));
 console.error(`${tier}: ${files.length} test files, concurrency ${concurrency}`);
 const result = spawnSync(process.execPath, ['--test', `--test-concurrency=${concurrency}`, ...files], { cwd: root, stdio: 'inherit' });
