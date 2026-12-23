@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Evaluates distilled PyTorch action priors vs uniform priors on sealed unseen worlds.
- * Measures Prime optimal rate, mean regret, and whether learned priors reduce
- * turn-1 INCOMPLETE_SEARCH fallback frequency under the fixed 24-simulation budget.
+ * Evaluates distilled PyTorch action priors (temperature-smoothed & uniform-blended)
+ * vs uniform priors on sealed unseen worlds under the fixed 24-simulation R0 budget.
  */
 import { readFileSync } from 'node:fs';
 import { adapter, observerId, project } from '../../end-to-end-v1/environment.mjs';
@@ -20,7 +19,7 @@ const arg = (name, fallback) => {
 
 const weightsPath = arg('weights', '');
 if (!weightsPath) {
-  console.error('Usage: node eval-priors.mjs --weights=<path.json> [--seed-base=16000000] [--per-group=2]');
+  console.error('Usage: node eval-priors.mjs --weights=<path.json> [--seed-base=16000000] [--per-group=2] [--alpha=0.3] [--temperature=2.0]');
   process.exit(2);
 }
 
@@ -28,6 +27,8 @@ const rawBytes = readFileSync(weightsPath);
 const weights = JSON.parse(rawBytes.toString('utf8'));
 const seedBase = Number(arg('seed-base', '16000000'));
 const perGroup = Number(arg('per-group', '2'));
+const alpha = Number(arg('alpha', '0.3'));
+const temperature = Number(arg('temperature', '2.0'));
 
 function runPrime(f, useLearnedPriors) {
   let state = structuredClone(f.initial);
@@ -35,7 +36,9 @@ function runPrime(f, useLearnedPriors) {
   while (!adapter.isTerminal(state)) {
     const opts = options(state, f.variant);
     const view = project(state);
-    const actionPriors = useLearnedPriors ? computeActionPriors(view, weights) : null;
+    const actionPriors = useLearnedPriors
+      ? computeActionPriors(view, weights, { turn: state.turn, alpha, temperature })
+      : null;
     const rec = primeRecommend({
       adapter,
       state,
@@ -73,6 +76,8 @@ console.log(
     {
       worlds: pop.length,
       seedBase,
+      alpha,
+      temperature,
       weightsBytes: rawBytes.length,
       uniform: {
         optimal: uOpt,
