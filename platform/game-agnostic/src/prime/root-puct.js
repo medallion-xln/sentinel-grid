@@ -48,6 +48,7 @@ export function recommend({
   cPuct = 1.4,
   expertContext = null,
   verifyMutations = true,
+  actionPriors = null,
 }) {
   validateSearchArguments({ observerId, simulations, seed, cPuct, verifyMutations });
   const { manifest } = validateAdapter(adapter);
@@ -83,7 +84,19 @@ export function recommend({
   const expertContextBound = expertContextResolved === null
     ? null
     : resolveExpertContext(expertContext, { legalActions: orderedActions });
-  const prior = 1 / orderedActions.length;
+  const uniformPrior = 1 / orderedActions.length;
+  let resolvedPriors = null;
+  if (actionPriors !== null && actionPriors !== undefined) {
+    const raw = orderedActions.map((action) => {
+      const value = actionPriors[action.actionId] ?? actionPriors[actionKey(action)];
+      if (!Number.isFinite(value) || value <= 0) {
+        throw new Error(`Invalid actionPrior for ${action.actionId}: must be finite and > 0`);
+      }
+      return value;
+    });
+    const sum = raw.reduce((a, b) => a + b, 0);
+    resolvedPriors = new Map(orderedActions.map((action, i) => [actionKey(action), raw[i] / sum]));
+  }
   const stats = new Map(orderedActions.map((action) => {
     const key = actionKey(action);
     return [key, {
@@ -91,7 +104,7 @@ export function recommend({
       action: structuredClone(action),
       visits: 0,
       valueSum: 0,
-      prior,
+      prior: resolvedPriors ? resolvedPriors.get(key) : uniformPrior,
       terminalSamples: 0,
     }];
   }));
