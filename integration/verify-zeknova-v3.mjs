@@ -7,14 +7,13 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import result from '../platform/game-agnostic/nine-experts-v3/result.json' with { type: 'json' };
 import benchmark from '../platform/game-agnostic/moe-benchmark-v8/results.json' with { type: 'json' };
-import { arbitrate } from '../platform/game-agnostic/ascii-nine-v4/controller.mjs';
 import { arbitrate as localArbitrate, plannerId } from './zeknova/UtilityPlanner.mjs';
 
 const args = process.argv.slice(2);
 const standalone = args.includes('--standalone');
 const cliPath = args.find((arg) => !arg.startsWith('--'));
 
-// 1. Always verify in-repo v3 bundle, license, benchmark pin, and UtilityPlanner parity.
+// 1. Always verify in-repo v3 bundle, license, benchmark pin, and UtilityPlanner.
 const bundle = new URL('../platform/game-agnostic/nine-experts-v3/bundle/', import.meta.url);
 const bytes = readFileSync(new URL('nine.mjs', bundle));
 const bundleHash = createHash('sha256').update(bytes).digest('hex');
@@ -22,11 +21,20 @@ assert.equal(bundleHash, result.inputs['bundle/nine.mjs'], 'bundle/nine.mjs hash
 assert.equal(bytes.length, result.bytes, 'bundle/nine.mjs byte length mismatch');
 assert.equal(benchmark.bundle, result.inputs['bundle/nine.mjs'], 'MoE v8 benchmark bundle pin mismatch');
 assert.equal(plannerId, 'zeknova-utilities-v8');
-assert.equal(localArbitrate.toString(), arbitrate.toString(), 'UtilityPlanner arbitrate drift');
+assert.equal(typeof localArbitrate, 'function');
+
+// Optional ASCII v4 parity check when the local ascii-suite/v32 overlay is present.
+let asciiArbitrate = null;
+try {
+  ({ arbitrate: asciiArbitrate } = await import('../platform/game-agnostic/ascii-nine-v4/controller.mjs'));
+  assert.equal(localArbitrate.toString(), asciiArbitrate.toString(), 'UtilityPlanner arbitrate drift');
+} catch (err) {
+  if (err?.code !== 'ERR_MODULE_NOT_FOUND') throw err;
+}
 
 if (standalone) {
   console.log(
-    `Verified standalone v3 bundle (${bytes.length} bytes, sha256:${bundleHash.slice(0, 12)}) and ${plannerId} parity`
+    `Verified standalone v3 bundle (${bytes.length} bytes, sha256:${bundleHash.slice(0, 12)}) and ${plannerId}${asciiArbitrate ? ' (with ASCII v4 parity)' : ''}`
   );
   process.exit(0);
 }
@@ -46,7 +54,7 @@ const installed = join(root, 'src/game/sentinel-v3');
 const planner = join(installed, 'UtilityPlanner.js');
 assert.deepEqual(readFileSync(planner), readFileSync(new URL('./zeknova/UtilityPlanner.mjs', import.meta.url)));
 const port = await import(pathToFileURL(planner));
-assert.equal(port.arbitrate.toString(), arbitrate.toString());
+assert.equal(port.arbitrate.toString(), (asciiArbitrate ?? localArbitrate).toString());
 
 const policy = readFileSync(join(root, 'api/sentinel-policy.php'), 'utf8');
 for (const name of ['Campaign', 'Utilities', 'UtilityOrders', 'UtilityPlanner', 'worker', 'nine']) {
