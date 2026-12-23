@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { validateAdapter, validateAdapterManifest } from '../core/contracts.js';
 import { ContractError } from '../core/errors.js';
-import { deepFreeze, sha256 } from '../core/determinism.js';
+import { deepFreeze, sha256, compareCodeUnits } from '../core/determinism.js';
 import { runAdapterConformance } from '../lab/conformance.js';
 import { discoverAdapterPackages } from './package-discovery.js';
 import { resolveAdapterConfiguration } from './config-schema.js';
@@ -155,7 +155,7 @@ export class ProductionAdapterRegistry {
       configurationHash: registration.configurationHash,
       snapshotFormatCount: registration.snapshotFormats.length,
       snapshotFormatsHash: registration.snapshotFormatsHash,
-    })).sort((a, b) => a.identity.localeCompare(b.identity)));
+    })).sort((a, b) => compareCodeUnits(a.identity, b.identity)));
   }
 
   certify(identity, options = {}) {

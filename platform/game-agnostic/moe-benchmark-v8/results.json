@@ -1,0 +1,617 @@
+{
+  "bundle": "f17a9829493f57f1c9375f7d72a135dc7baec4676412c86a077955e39ba77a5b",
+  "inputs": {
+    "ascii.mjs": "c426260a44e5c210e7803828d7568050d6a333396695e2175ec297c505f5ac0d",
+    "fresh.mjs": "b5b9e387e2094acddd4a81b257e8e3b1361bf86373f72388044981120912ae5a",
+    "report.mjs": "91ccb5fd9593e64f4886e9357bd090b6c8ab5ddf4e238abc86addded390f7f18",
+    "../ascii-nine-v8/episodes.jsonl": "247c78388598dd6595c82b70214f143673f668b66e12a371e9f0a7be4fa678cd",
+    "../nine-experts-v3/result.json": "b9b3987f93bcbeb7dfc7829710bd5272440c6c52a3696057f9c184bbc6c24991",
+    "../end-to-end-v1/protocol.json": "25a31b3b105f7cd012d4ae0c8e5db17271341b1c440164b934c7071418340a69"
+  },
+  "relational": {
+    "known": {
+      "prime": {
+        "episodes": 1152,
+        "optimal": 1058,
+        "optimalRate": 0.9184027777777778,
+        "meanNet": 0.39951178211805555,
+        "meanRegret": 0.05387638625143,
+        "belowHold": 0
+      },
+      "governed": {
+        "episodes": 1152,
+        "optimal": 1058,
+        "optimalRate": 0.9184027777777778,
+        "meanNet": 0.39951178211805555,
+        "meanRegret": 0.05387638625143,
+        "belowHold": 0
+      },
+      "advice": {
+        "episodes": 1152,
+        "optimal": 1146,
+        "optimalRate": 0.9947916666666666,
+        "meanNet": 0.4530315286458333,
+        "meanRegret": 0.001123187982187144,
+        "belowHold": 0
+      },
+      "paired": {
+        "candidate": "v3",
+        "baseline": "prime",
+        "better": 89,
+        "worse": 0,
+        "equal": 1063,
+        "meanNetGain": 0.053519746527777794,
+        "interval95": [
+          0.03774699045138888,
+          0.07108396440972221
+        ]
+      },
+      "actionable": {
+        "worlds": 494,
+        "prime": 400,
+        "advice": 488
+      },
+      "misses": [
+        {
+          "variant": 9000595,
+          "group": "STAR|BOTTLENECK_WORTHLESS",
+          "shortfall": 0.047446,
+          "prime": 1.681698,
+          "advice": 1.681698
+        },
+        {
+          "variant": 12000019,
+          "group": "COMPETING_CRITICAL_PATHS|VALUE_DIFFUSE",
+          "shortfall": 0.997752,
+          "prime": 0.949735,
+          "advice": 0.949735
+        },
+        {
+          "variant": 12000073,
+          "group": "PROTECTED_CRITICAL_NODE|RISK_DOMINATED",
+          "shortfall": 0.642504,
+          "prime": 0.531399,
+          "advice": 0.531399
+        },
+        {
+          "variant": 12000676,
+          "group": "TREE|RISK_DOMINATED",
+          "shortfall": 0.065691,
+          "prime": 0.897328,
+          "advice": 0.897328
+        },
+        {
+          "variant": 14000057,
+          "group": "NESTED_BOTTLENECK|VALUE_DIFFUSE",
+          "shortfall": 0.045712,
+          "prime": 1.409119,
+          "advice": 1.409119
+        },
+        {
+          "variant": 14000349,
+          "group": "STAR|BOTTLENECK_WORTHLESS",
+          "shortfall": 0.337484,
+          "prime": 0,
+          "advice": 1.170047
+        }
+      ]
+    },
+    "fresh": {
+      "prime": {
+        "episodes": 384,
+        "optimal": 360,
+        "optimalRate": 0.9375,
+        "meanNet": 0.38818772916666666,
+        "meanRegret": 0.037011878021769466,
+        "belowHold": 0
+      },
+      "governed": {
+        "episodes": 384,
+        "optimal": 360,
+        "optimalRate": 0.9375,
+        "meanNet": 0.38818772916666666,
+        "meanRegret": 0.037011878021769466,
+        "belowHold": 0
+      },
+      "advice": {
+        "episodes": 384,
+        "optimal": 380,
+        "optimalRate": 0.9895833333333334,
+        "meanNet": 0.4196933046875,
+        "meanRegret": 0.0008218944413263626,
+        "belowHold": 0
+      },
+      "paired": {
+        "candidate": "v3",
+        "baseline": "prime",
+        "better": 20,
+        "worse": 0,
+        "equal": 364,
+        "meanNetGain": 0.03150557552083333,
+        "interval95": [
+          0.015335953125000003,
+          0.05077674218750001
+        ]
+      },
+      "actionable": {
+        "worlds": 161,
+        "prime": 137,
+        "advice": 157
+      },
+      "misses": [
+        {
+          "variant": 15000205,
+          "group": "CHAIN|VALUE_DIFFUSE",
+          "shortfall": 0.05258,
+          "prime": 2.772084,
+          "advice": 2.772084
+        },
+        {
+          "variant": 15000222,
+          "group": "REDUNDANT_NETWORK|EXPENSIVE_BOTTLENECK",
+          "shortfall": 0.035103,
+          "prime": 0,
+          "advice": 0
+        },
+        {
+          "variant": 15000286,
+          "group": "NESTED_BOTTLENECK|VALUE_DIFFUSE",
+          "shortfall": 0.439902,
+          "prime": 1.075855,
+          "advice": 1.075855
+        },
+        {
+          "variant": 15000768,
+          "group": "TREE|VALUE_DIFFUSE",
+          "shortfall": 0.00346,
+          "prime": 0.881975,
+          "advice": 0.881975
+        }
+      ]
+    },
+    "combined": {
+      "prime": {
+        "episodes": 1536,
+        "optimal": 1418,
+        "optimalRate": 0.9231770833333334,
+        "meanNet": 0.3966807688802083,
+        "meanRegret": 0.049660259194014865,
+        "belowHold": 0
+      },
+      "governed": {
+        "episodes": 1536,
+        "optimal": 1418,
+        "optimalRate": 0.9231770833333334,
+        "meanNet": 0.3966807688802083,
+        "meanRegret": 0.049660259194014865,
+        "belowHold": 0
+      },
+      "advice": {
+        "episodes": 1536,
+        "optimal": 1526,
+        "optimalRate": 0.9934895833333334,
+        "meanNet": 0.44469697265625,
+        "meanRegret": 0.0010478645969719486,
+        "belowHold": 0
+      },
+      "paired": {
+        "candidate": "v3",
+        "baseline": "prime",
+        "better": 109,
+        "worse": 0,
+        "equal": 1427,
+        "meanNetGain": 0.04801620377604166,
+        "interval95": [
+          0.03421678255208333,
+          0.063597775390625
+        ]
+      },
+      "actionable": {
+        "worlds": 655,
+        "prime": 537,
+        "advice": 645
+      },
+      "misses": [
+        {
+          "variant": 9000595,
+          "group": "STAR|BOTTLENECK_WORTHLESS",
+          "shortfall": 0.047446,
+          "prime": 1.681698,
+          "advice": 1.681698
+        },
+        {
+          "variant": 12000019,
+          "group": "COMPETING_CRITICAL_PATHS|VALUE_DIFFUSE",
+          "shortfall": 0.997752,
+          "prime": 0.949735,
+          "advice": 0.949735
+        },
+        {
+          "variant": 12000073,
+          "group": "PROTECTED_CRITICAL_NODE|RISK_DOMINATED",
+          "shortfall": 0.642504,
+          "prime": 0.531399,
+          "advice": 0.531399
+        },
+        {
+          "variant": 12000676,
+          "group": "TREE|RISK_DOMINATED",
+          "shortfall": 0.065691,
+          "prime": 0.897328,
+          "advice": 0.897328
+        },
+        {
+          "variant": 14000057,
+          "group": "NESTED_BOTTLENECK|VALUE_DIFFUSE",
+          "shortfall": 0.045712,
+          "prime": 1.409119,
+          "advice": 1.409119
+        },
+        {
+          "variant": 14000349,
+          "group": "STAR|BOTTLENECK_WORTHLESS",
+          "shortfall": 0.337484,
+          "prime": 0,
+          "advice": 1.170047
+        },
+        {
+          "variant": 15000205,
+          "group": "CHAIN|VALUE_DIFFUSE",
+          "shortfall": 0.05258,
+          "prime": 2.772084,
+          "advice": 2.772084
+        },
+        {
+          "variant": 15000222,
+          "group": "REDUNDANT_NETWORK|EXPENSIVE_BOTTLENECK",
+          "shortfall": 0.035103,
+          "prime": 0,
+          "advice": 0
+        },
+        {
+          "variant": 15000286,
+          "group": "NESTED_BOTTLENECK|VALUE_DIFFUSE",
+          "shortfall": 0.439902,
+          "prime": 1.075855,
+          "advice": 1.075855
+        },
+        {
+          "variant": 15000768,
+          "group": "TREE|VALUE_DIFFUSE",
+          "shortfall": 0.00346,
+          "prime": 0.881975,
+          "advice": 0.881975
+        }
+      ]
+    },
+    "knownSets": {
+      "original": {
+        "prime": {
+          "episodes": 384,
+          "optimal": 361,
+          "optimalRate": 0.9401041666666666,
+          "meanNet": 0.4008842369791667,
+          "meanRegret": 0.04120277039147494,
+          "belowHold": 0
+        },
+        "governed": {
+          "episodes": 384,
+          "optimal": 361,
+          "optimalRate": 0.9401041666666666,
+          "meanNet": 0.4008842369791667,
+          "meanRegret": 0.04120277039147494,
+          "belowHold": 0
+        },
+        "advice": {
+          "episodes": 384,
+          "optimal": 383,
+          "optimalRate": 0.9973958333333334,
+          "meanNet": 0.4413073854166667,
+          "meanRegret": 0.00006408363817295735,
+          "belowHold": 0
+        },
+        "paired": {
+          "candidate": "v3",
+          "baseline": "prime",
+          "better": 22,
+          "worse": 0,
+          "equal": 362,
+          "meanNetGain": 0.04042314843750001,
+          "interval95": [
+            0.022175791666666667,
+            0.06181768750000002
+          ]
+        },
+        "actionable": {
+          "worlds": 159,
+          "prime": 136,
+          "advice": 158
+        },
+        "misses": [
+          {
+            "variant": 9000595,
+            "group": "STAR|BOTTLENECK_WORTHLESS",
+            "shortfall": 0.047446,
+            "prime": 1.681698,
+            "advice": 1.681698
+          }
+        ]
+      },
+      "second": {
+        "prime": {
+          "episodes": 384,
+          "optimal": 350,
+          "optimalRate": 0.9114583333333334,
+          "meanNet": 0.3935757838541667,
+          "meanRegret": 0.05617748285275257,
+          "belowHold": 0
+        },
+        "governed": {
+          "episodes": 384,
+          "optimal": 350,
+          "optimalRate": 0.9114583333333334,
+          "meanNet": 0.3935757838541667,
+          "meanRegret": 0.05617748285275257,
+          "belowHold": 0
+        },
+        "advice": {
+          "episodes": 384,
+          "optimal": 381,
+          "optimalRate": 0.9921875,
+          "meanNet": 0.44355586979166667,
+          "meanRegret": 0.0026905690064149734,
+          "belowHold": 0
+        },
+        "paired": {
+          "candidate": "v3",
+          "baseline": "prime",
+          "better": 31,
+          "worse": 0,
+          "equal": 353,
+          "meanNetGain": 0.0499800859375,
+          "interval95": [
+            0.031053833333333322,
+            0.07144190364583335
+          ]
+        },
+        "actionable": {
+          "worlds": 162,
+          "prime": 128,
+          "advice": 159
+        },
+        "misses": [
+          {
+            "variant": 12000019,
+            "group": "COMPETING_CRITICAL_PATHS|VALUE_DIFFUSE",
+            "shortfall": 0.997752,
+            "prime": 0.949735,
+            "advice": 0.949735
+          },
+          {
+            "variant": 12000073,
+            "group": "PROTECTED_CRITICAL_NODE|RISK_DOMINATED",
+            "shortfall": 0.642504,
+            "prime": 0.531399,
+            "advice": 0.531399
+          },
+          {
+            "variant": 12000676,
+            "group": "TREE|RISK_DOMINATED",
+            "shortfall": 0.065691,
+            "prime": 0.897328,
+            "advice": 0.897328
+          }
+        ]
+      },
+      "unseen": {
+        "prime": {
+          "episodes": 384,
+          "optimal": 347,
+          "optimalRate": 0.9036458333333334,
+          "meanNet": 0.4040753255208333,
+          "meanRegret": 0.06424890551006245,
+          "belowHold": 0
+        },
+        "governed": {
+          "episodes": 384,
+          "optimal": 347,
+          "optimalRate": 0.9036458333333334,
+          "meanNet": 0.4040753255208333,
+          "meanRegret": 0.06424890551006245,
+          "belowHold": 0
+        },
+        "advice": {
+          "episodes": 384,
+          "optimal": 382,
+          "optimalRate": 0.9947916666666666,
+          "meanNet": 0.4742313307291667,
+          "meanRegret": 0.000614911301973501,
+          "belowHold": 0
+        },
+        "paired": {
+          "candidate": "v3",
+          "baseline": "prime",
+          "better": 36,
+          "worse": 0,
+          "equal": 348,
+          "meanNetGain": 0.07015600520833336,
+          "interval95": [
+            0.04443396614583334,
+            0.09856099479166663
+          ]
+        },
+        "actionable": {
+          "worlds": 173,
+          "prime": 136,
+          "advice": 171
+        },
+        "misses": [
+          {
+            "variant": 14000057,
+            "group": "NESTED_BOTTLENECK|VALUE_DIFFUSE",
+            "shortfall": 0.045712,
+            "prime": 1.409119,
+            "advice": 1.409119
+          },
+          {
+            "variant": 14000349,
+            "group": "STAR|BOTTLENECK_WORTHLESS",
+            "shortfall": 0.337484,
+            "prime": 0,
+            "advice": 1.170047
+          }
+        ]
+      }
+    },
+    "terminalSequences": 208896,
+    "freshHash": "82f36e69afeaf89e1078c424bebe0acf3a77caea13c95c7dade2ef04486355b8"
+  },
+  "ascii": {
+    "combined": {
+      "episodes": 108,
+      "control": 97,
+      "reviewed": 104,
+      "gained": 7,
+      "lost": 0,
+      "changedPaths": 83,
+      "reviews": 3575,
+      "catastrophic": {
+        "control": 0,
+        "reviewed": 0
+      }
+    },
+    "standard": {
+      "episodes": 72,
+      "control": 61,
+      "reviewed": 68,
+      "gained": 7,
+      "lost": 0,
+      "changedPaths": 56,
+      "reviews": 3386,
+      "catastrophic": {
+        "control": 0,
+        "reviewed": 0
+      }
+    },
+    "stress": {
+      "episodes": 36,
+      "control": 36,
+      "reviewed": 36,
+      "gained": 0,
+      "lost": 0,
+      "changedPaths": 27,
+      "reviews": 189,
+      "catastrophic": {
+        "control": 0,
+        "reviewed": 0
+      }
+    },
+    "byGame": {
+      "pong": {
+        "episodes": 9,
+        "control": 6,
+        "reviewed": 9,
+        "gained": 3,
+        "lost": 0,
+        "changedPaths": 9,
+        "reviews": 465,
+        "catastrophic": {
+          "control": 0,
+          "reviewed": 0
+        }
+      },
+      "platformer": {
+        "episodes": 9,
+        "control": 9,
+        "reviewed": 9,
+        "gained": 0,
+        "lost": 0,
+        "changedPaths": 0,
+        "reviews": 24,
+        "catastrophic": {
+          "control": 0,
+          "reviewed": 0
+        }
+      },
+      "fighter": {
+        "episodes": 9,
+        "control": 9,
+        "reviewed": 9,
+        "gained": 0,
+        "lost": 0,
+        "changedPaths": 6,
+        "reviews": 54,
+        "catastrophic": {
+          "control": 0,
+          "reviewed": 0
+        }
+      },
+      "racing": {
+        "episodes": 9,
+        "control": 9,
+        "reviewed": 9,
+        "gained": 0,
+        "lost": 0,
+        "changedPaths": 9,
+        "reviews": 946,
+        "catastrophic": {
+          "control": 0,
+          "reviewed": 0
+        }
+      },
+      "rescue": {
+        "episodes": 9,
+        "control": 9,
+        "reviewed": 9,
+        "gained": 0,
+        "lost": 0,
+        "changedPaths": 9,
+        "reviews": 114,
+        "catastrophic": {
+          "control": 0,
+          "reviewed": 0
+        }
+      },
+      "cards": {
+        "episodes": 9,
+        "control": 1,
+        "reviewed": 5,
+        "gained": 4,
+        "lost": 0,
+        "changedPaths": 5,
+        "reviews": 171,
+        "catastrophic": {
+          "control": 0,
+          "reviewed": 0
+        }
+      },
+      "factory": {
+        "episodes": 9,
+        "control": 9,
+        "reviewed": 9,
+        "gained": 0,
+        "lost": 0,
+        "changedPaths": 9,
+        "reviews": 63,
+        "catastrophic": {
+          "control": 0,
+          "reviewed": 0
+        }
+      },
+      "roguelike": {
+        "episodes": 9,
+        "control": 9,
+        "reviewed": 9,
+        "gained": 0,
+        "lost": 0,
+        "changedPaths": 9,
+        "reviews": 1549,
+        "catastrophic": {
+          "control": 0,
+          "reviewed": 0
+        }
+      }
+    },
+    "episodeHash": "9460d819e3db572b356d37687a0dfe589da67491716e323d2491c7358a21e37e"
+  }
+}

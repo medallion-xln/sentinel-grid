@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { CONTRACT_VERSION, KERNEL_VERSION } from '../core/constants.js';
 import { ContractError } from '../core/errors.js';
-import { deepFreeze, sha256 } from '../core/determinism.js';
+import { deepFreeze, sha256, compareCodeUnits } from '../core/determinism.js';
 import { resolveAdapterConfiguration } from './config-schema.js';
 
 export const ADAPTER_LOCK_VERSION = 2;
@@ -54,7 +54,7 @@ export function createAdapterLock(descriptors, configurations = {}) {
       configuration,
       configurationHash: sha256(configuration),
     };
-  }).sort((a, b) => `${a.packageName}:${a.adapterId}`.localeCompare(`${b.packageName}:${b.adapterId}`));
+  }).sort((a, b) => compareCodeUnits(`${a.packageName}:${a.adapterId}`, `${b.packageName}:${b.adapterId}`));
   const payload = lockPayload(packages);
   return deepFreeze({ ...payload, lockHash: sha256(payload) });
 }

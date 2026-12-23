@@ -30,7 +30,7 @@
   F.activateRaw = function (net, arrayBuffer, meta) {
     var f32 = new Float32Array(arrayBuffer);
     if (f32.length !== net.paramCount) return { ok: false, error: 'param-count-mismatch' };
-    if (meta && meta.archVersion != null && (meta.archVersion | 0) !== archOf(net)) return { ok: false, error: 'arch-version-mismatch' };
+    if (meta && meta.archVersion != null && (meta.archVersion >>> 0) !== (archOf(net) >>> 0)) return { ok: false, error: 'arch-version-mismatch' };
     if (!U.isFiniteArr(f32)) return { ok: false, error: 'non-finite' };
     if (meta && meta.crc32 != null) {
       var crc = AZL.Weights.crc32(new Uint8Array(arrayBuffer));

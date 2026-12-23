@@ -7,7 +7,7 @@ import {
   validateObservationPacket,
   validateOutcomePacket,
 } from '../core/contracts.js';
-import { deepFreeze, sha256 } from '../core/determinism.js';
+import { deepFreeze, sha256, compareCodeUnits } from '../core/determinism.js';
 import { recommend } from '../prime/root-puct.js';
 import { validateJsonDocument } from './config-schema.js';
 import { findSnapshotFormat, validateSnapshotEnvelope } from './snapshot-contract.js';
@@ -264,7 +264,7 @@ async ingestBatch(entries, { continueOnError = true } = {}) {
   }
 
   list() {
-    return deepFreeze([...this.#records.values()].sort((a, b) => a.handle.localeCompare(b.handle)));
+    return deepFreeze([...this.#records.values()].sort((a, b) => compareCodeUnits(a.handle, b.handle)));
   }
 
   release(handle) {

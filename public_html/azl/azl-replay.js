@@ -207,8 +207,14 @@
         body: JSON.stringify(body)
       }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.ok) throw new Error(j.error && j.error.code || 'replay-sync-failed');
-        for (var i = 0; i < tuples.length; i++) tuples[i].synced = 1;
-        return store.updateTuples(tuples).then(function () { return { uploaded: tuples.length }; });
+        // New servers acknowledge individual tuples; legacy servers can acknowledge only a complete batch.
+        var data = j.data || {}, ids = Array.isArray(data.acknowledgedTupleIds) ? new Set(data.acknowledgedTupleIds) : null;
+        var all = !ids && data.rejected === 0 && data.capped === 0
+          && Number.isInteger(data.accepted) && Number.isInteger(data.duplicates)
+          && data.accepted + data.duplicates === tuples.length;
+        var acknowledged = tuples.filter(function (t) { return ids ? ids.has(t.tupleId.toLowerCase()) : all; });
+        acknowledged.forEach(function (t) { t.synced = 1; });
+        return store.updateTuples(acknowledged).then(function () { return { uploaded: acknowledged.length, pending: tuples.length - acknowledged.length }; });
       });
     });
   };

@@ -28,6 +28,7 @@ export {
   seededUnitFloat,
   randomInt,
   deepFreeze,
+  compareCodeUnits,
 } from './core/determinism.js';
 
 export {

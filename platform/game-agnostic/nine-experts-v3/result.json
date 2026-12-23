@@ -1,0 +1,384 @@
+{
+  "inputs": {
+    "index.mjs": "770b796be97c4f15aa635ec4bca921e4897dd44e526d0a292ec12029e73d5e1c",
+    "inhibitors.mjs": "27e98066bb922aca402ce68572d2e3d66357aefb4542b39e7a51b592fe643fea",
+    "review.mjs": "75aedb4d3c3a464a6163e91465b29fd3f7664d3f2256b152a1c76eec4d57e840",
+    "bundle/nine.mjs": "f17a9829493f57f1c9375f7d72a135dc7baec4676412c86a077955e39ba77a5b",
+    "replay.mjs": "1dc88c8e9a35a47df55acb2b35a0ca4e0b7bb4422d1ababcbd0b15292d7463d5",
+    "evaluate.mjs": "bc2cd888b3062ceecfabce1b1aef07c9cfe0fbe3fb989d87fd10102bc33df56c",
+    "../nine-experts-v1/index.mjs": "5d8e8922d331396d1f8701a04224ed3df6c2034a35b8c334c0854307061550cb",
+    "../nine-experts-v1/weights.json": "811119c9039c06ea86c8236c92b9acc4f3b922ed81940ca7d56156734e428934",
+    "../nine-experts-v2/result.json": "ccb2f5379477b0e78a9017c8f85e48dce29a306033e81c6f890e0014af82e8a9",
+    "../nine-experts-v2/populations.mjs": "da6aa945e081f26105e884bda4926a259c7f204ad2d8f54dbd83c2de746058b7"
+  },
+  "bytes": 128835,
+  "original": {
+    "episodeHash": "50cd0a055ebfcfe6b386a5ea920a01f6635df30aa52f8af5aa7f37979af732f6",
+    "policies": {
+      "hold": {
+        "episodes": 384,
+        "optimal": 225,
+        "optimalRate": 0.5859375,
+        "meanNet": 0,
+        "meanRegret": 0.33423308172920657,
+        "belowHold": 0
+      },
+      "prime": {
+        "episodes": 384,
+        "optimal": 361,
+        "optimalRate": 0.9401041666666666,
+        "meanNet": 0.4008842369791667,
+        "meanRegret": 0.04120277039147494,
+        "belowHold": 0
+      },
+      "governed": {
+        "episodes": 384,
+        "optimal": 361,
+        "optimalRate": 0.9401041666666666,
+        "meanNet": 0.4008842369791667,
+        "meanRegret": 0.04120277039147494,
+        "belowHold": 0
+      },
+      "v2": {
+        "episodes": 384,
+        "optimal": 374,
+        "optimalRate": 0.9739583333333334,
+        "meanNet": 0.4279158671875,
+        "meanRegret": 0.015869186424096054,
+        "belowHold": 0
+      },
+      "inhibitors": {
+        "episodes": 384,
+        "optimal": 382,
+        "optimalRate": 0.9947916666666666,
+        "meanNet": 0.4411745442708333,
+        "meanRegret": 0.0007294237722682566,
+        "belowHold": 0
+      },
+      "margin": {
+        "episodes": 384,
+        "optimal": 375,
+        "optimalRate": 0.9765625,
+        "meanNet": 0.4280487083333333,
+        "meanRegret": 0.015203846290000758,
+        "belowHold": 0
+      },
+      "v3": {
+        "episodes": 384,
+        "optimal": 383,
+        "optimalRate": 0.9973958333333334,
+        "meanNet": 0.4413073854166667,
+        "meanRegret": 0.00006408363817295735,
+        "belowHold": 0
+      }
+    },
+    "comparisons": [
+      {
+        "candidate": "v3",
+        "baseline": "prime",
+        "better": 22,
+        "worse": 0,
+        "equal": 362,
+        "meanNetGain": 0.04042314843750001,
+        "interval95": [
+          0.022175791666666667,
+          0.06181768750000002
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "v2",
+        "better": 9,
+        "worse": 0,
+        "equal": 375,
+        "meanNetGain": 0.013391518229166668,
+        "interval95": [
+          0.005123375,
+          0.02328103385416666
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "inhibitors",
+        "better": 1,
+        "worse": 0,
+        "equal": 383,
+        "meanNetGain": 0.00013284114583333334,
+        "interval95": [
+          0,
+          0.0003985234375
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "margin",
+        "better": 8,
+        "worse": 0,
+        "equal": 376,
+        "meanNetGain": 0.013258677083333335,
+        "interval95": [
+          0.0049870104166666665,
+          0.023184921874999997
+        ]
+      }
+    ],
+    "checks": {
+      "primeMatches": 1152,
+      "bundleMatches": 1152,
+      "terminalPaths": 52224,
+      "screening": {
+        "NO_FUNDED_PLAN": 516,
+        "CERTIFIED": 10
+      }
+    },
+    "regressions": [],
+    "priorWins": 13,
+    "retained": 13
+  },
+  "second": {
+    "episodeHash": "796b9a1f6bd6c9b87f219b7600a12e314ce09596932cc373a9f1e9dc4ac82fd4",
+    "policies": {
+      "hold": {
+        "episodes": 384,
+        "optimal": 222,
+        "optimalRate": 0.578125,
+        "meanNet": 0,
+        "meanRegret": 0.3353262146793614,
+        "belowHold": 0
+      },
+      "prime": {
+        "episodes": 384,
+        "optimal": 350,
+        "optimalRate": 0.9114583333333334,
+        "meanNet": 0.3935757838541667,
+        "meanRegret": 0.05617748285275257,
+        "belowHold": 0
+      },
+      "governed": {
+        "episodes": 384,
+        "optimal": 350,
+        "optimalRate": 0.9114583333333334,
+        "meanNet": 0.3935757838541667,
+        "meanRegret": 0.05617748285275257,
+        "belowHold": 0
+      },
+      "v2": {
+        "episodes": 384,
+        "optimal": 371,
+        "optimalRate": 0.9661458333333334,
+        "meanNet": 0.4287889609375,
+        "meanRegret": 0.018504041945202106,
+        "belowHold": 0
+      },
+      "inhibitors": {
+        "episodes": 384,
+        "optimal": 379,
+        "optimalRate": 0.9869791666666666,
+        "meanNet": 0.4425301302083333,
+        "meanRegret": 0.004619732359085857,
+        "belowHold": 0
+      },
+      "margin": {
+        "episodes": 384,
+        "optimal": 372,
+        "optimalRate": 0.96875,
+        "meanNet": 0.4296402734375,
+        "meanRegret": 0.016718664710367523,
+        "belowHold": 0
+      },
+      "v3": {
+        "episodes": 384,
+        "optimal": 381,
+        "optimalRate": 0.9921875,
+        "meanNet": 0.44355586979166667,
+        "meanRegret": 0.0026905690064149734,
+        "belowHold": 0
+      }
+    },
+    "comparisons": [
+      {
+        "candidate": "v3",
+        "baseline": "prime",
+        "better": 31,
+        "worse": 0,
+        "equal": 353,
+        "meanNetGain": 0.0499800859375,
+        "interval95": [
+          0.031053833333333322,
+          0.07144190364583335
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "v2",
+        "better": 10,
+        "worse": 0,
+        "equal": 374,
+        "meanNetGain": 0.014766908854166665,
+        "interval95": [
+          0.0048508984375,
+          0.027192015625000007
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "inhibitors",
+        "better": 2,
+        "worse": 0,
+        "equal": 382,
+        "meanNetGain": 0.0010257395833333331,
+        "interval95": [
+          0,
+          0.002902791666666667
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "margin",
+        "better": 9,
+        "worse": 0,
+        "equal": 375,
+        "meanNetGain": 0.013915596354166665,
+        "interval95": [
+          0.0041236510416666665,
+          0.026383908854166666
+        ]
+      }
+    ],
+    "checks": {
+      "primeMatches": 1152,
+      "bundleMatches": 1152,
+      "terminalPaths": 52224,
+      "screening": {
+        "NO_FUNDED_PLAN": 501,
+        "CERTIFIED": 13
+      }
+    },
+    "regressions": [],
+    "priorWins": 21,
+    "retained": 21
+  },
+  "unseen": {
+    "episodeHash": "d1a88e35e79728459fa5bb7ff095d7e31c459384ee5e9ced2450034cdda1fc6a",
+    "policies": {
+      "hold": {
+        "episodes": 384,
+        "optimal": 211,
+        "optimalRate": 0.5494791666666666,
+        "meanNet": 0,
+        "meanRegret": 0.35598232470850477,
+        "belowHold": 0
+      },
+      "prime": {
+        "episodes": 384,
+        "optimal": 347,
+        "optimalRate": 0.9036458333333334,
+        "meanNet": 0.4040753255208333,
+        "meanRegret": 0.06424890551006245,
+        "belowHold": 0
+      },
+      "governed": {
+        "episodes": 384,
+        "optimal": 347,
+        "optimalRate": 0.9036458333333334,
+        "meanNet": 0.4040753255208333,
+        "meanRegret": 0.06424890551006245,
+        "belowHold": 0
+      },
+      "v2": {
+        "episodes": 384,
+        "optimal": 374,
+        "optimalRate": 0.9739583333333334,
+        "meanNet": 0.4595862447916667,
+        "meanRegret": 0.013885213434762629,
+        "belowHold": 0
+      },
+      "inhibitors": {
+        "episodes": 384,
+        "optimal": 382,
+        "optimalRate": 0.9947916666666666,
+        "meanNet": 0.4742313307291667,
+        "meanRegret": 0.000614911301973501,
+        "belowHold": 0
+      },
+      "margin": {
+        "episodes": 384,
+        "optimal": 374,
+        "optimalRate": 0.9739583333333334,
+        "meanNet": 0.4595862447916667,
+        "meanRegret": 0.013885213434762629,
+        "belowHold": 0
+      },
+      "v3": {
+        "episodes": 384,
+        "optimal": 382,
+        "optimalRate": 0.9947916666666666,
+        "meanNet": 0.4742313307291667,
+        "meanRegret": 0.000614911301973501,
+        "belowHold": 0
+      }
+    },
+    "comparisons": [
+      {
+        "candidate": "v3",
+        "baseline": "prime",
+        "better": 36,
+        "worse": 0,
+        "equal": 348,
+        "meanNetGain": 0.07015600520833336,
+        "interval95": [
+          0.04443396614583334,
+          0.09856099479166663
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "v2",
+        "better": 8,
+        "worse": 0,
+        "equal": 376,
+        "meanNetGain": 0.014645085937500002,
+        "interval95": [
+          0.005679513020833333,
+          0.02531136458333333
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "inhibitors",
+        "better": 0,
+        "worse": 0,
+        "equal": 384,
+        "meanNetGain": 0,
+        "interval95": [
+          0,
+          0
+        ]
+      },
+      {
+        "candidate": "v3",
+        "baseline": "margin",
+        "better": 8,
+        "worse": 0,
+        "equal": 376,
+        "meanNetGain": 0.014645085937500002,
+        "interval95": [
+          0.005679513020833333,
+          0.02531136458333333
+        ]
+      }
+    ],
+    "checks": {
+      "primeMatches": 1152,
+      "bundleMatches": 1152,
+      "terminalPaths": 52224,
+      "screening": {
+        "NO_FUNDED_PLAN": 493,
+        "CERTIFIED": 8
+      }
+    },
+    "regressions": [],
+    "priorWins": 28,
+    "retained": 28
+  }
+}

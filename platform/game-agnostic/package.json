@@ -11,6 +11,10 @@
       "types": "./src/index.d.ts",
       "import": "./src/index.js"
     },
+    "./kernel": {
+      "types": "./src/kernel.d.ts",
+      "import": "./src/kernel.js"
+    },
     "./reference-game": "./src/adapters/reference-game/index.js",
     "./reference-rescue": "./src/adapters/reference-rescue/index.js"
   },
@@ -19,6 +23,8 @@
   },
   "scripts": {
     "test": "node --test",
+    "test:clean": "node scripts/run-tests.mjs clean",
+    "test:fast": "node scripts/run-tests.mjs fast",
     "verify": "node scripts/verify.mjs",
     "demo": "node scripts/demo.mjs",
     "evidence": "node scripts/generate-evidence.mjs",

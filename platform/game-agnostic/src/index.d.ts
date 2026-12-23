@@ -100,6 +100,8 @@ export function recommend<State>(args: {
   simulations?: number;
   seed?: bigint | number | string;
   cPuct?: number;
+  expertContext?: Record<string, unknown> | null;
+  verifyMutations?: boolean;
 }): Readonly<Record<string, unknown>>;
 export function runAdapterConformance<State>(adapter: GameAdapter<State>, options?: {
   seed?: bigint | number | string;
@@ -111,9 +113,12 @@ export function replayRecommendation<State>(args: {
   adapter: GameAdapter<State>;
   state: State;
   recommendation: Record<string, any>;
+  expertContext?: Record<string, unknown> | null;
 }): Record<string, unknown>;
 export function sha256(value: unknown): string;
 export function stableStringify(value: unknown): string;
+/** Locale-independent UTF-16 code-unit ordering for hashed and replayed paths. */
+export function compareCodeUnits(a: string, b: string): -1 | 0 | 1;
 export function createSeededRandom(seed: bigint | number | string): () => number;
 
 export interface DeterministicCheckEvidence {
