@@ -1,0 +1,36 @@
+{
+  "package_version": "civic-grid-v2-sla",
+  "weights_sha256": "5754f449ea0e31ba2926afdbdb736b0e6e2fabd721c8e8aa74b02e50117a8428",
+  "status": "PRE_REGISTERED_BEFORE_EXTERNAL_TEST",
+  "threshold_basis": "Experimental assumptions fixed prior to independent evaluation (no customer-defined SLA exists). Do not loosen after viewing results.",
+  "gates": {
+    "Gate_A_hard_constraints": {
+      "requirement": "Zero budget, crew-skill, repair-lock, or legal-action violations; zero failed decisions across all independent campaigns.",
+      "max_hard_violations": 0,
+      "max_failed_decisions": 0
+    },
+    "Gate_B_economic_savings": {
+      "requirement": "Statistically supported cost savings (paired 95% bootstrap CI lower bound > 0) against the strongest conventional comparator at comparable service standards.",
+      "min_paired_ci_lo_savings": 0.0,
+      "must_satisfy_gate_c": true
+    },
+    "Gate_C_service_quality_floor": {
+      "requirement": "No unacceptable deterioration vs. the strongest conventional comparator on high-priority deadlines, availability, preventive ratio, overdue backlog, or max overdue duration.",
+      "max_high_priority_ontime_drop_pp": 5.0,
+      "max_availability_drop_pp": 1.0,
+      "min_preventive_ratio": 0.50,
+      "max_overdue_backlog_increase_orders": 1.5,
+      "max_overdue_duration_increase_days": 3.0
+    },
+    "Gate_D_independent_holdout": {
+      "requirement": "Evaluated on undisclosed scenarios, topologies, staffing/record disruptions, and seeds authored and retained exclusively by an independent third-party evaluator after checkpoint freeze.",
+      "requires_external_author": true,
+      "min_matched_campaigns": 64
+    },
+    "Gate_E_computational_economics": {
+      "requirement": "Demonstrable end-to-end decision latency advantage (>= 2x faster at E2E p50 and p95) over rolling MILP with bounded memory and deterministic replay.",
+      "min_e2e_p50_speedup_vs_milp": 2.0,
+      "min_e2e_p95_speedup_vs_milp": 2.0
+    }
+  }
+}

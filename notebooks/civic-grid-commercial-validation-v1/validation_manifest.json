@@ -1,0 +1,47 @@
+{
+  "validation_version": "civic-grid-commercial-validation-v1",
+  "source_commit": "43a132cd",
+  "frozen_checkpoint_sha256": "e14bf11f2598f24b5d3f0aac4a8e9312754ada2d531a7b424c20b39971fd442d",
+  "bundle_setup_ms": 0.23670797236263752,
+  "training_wall_s_from_bundle_manifest": 108.55797179194633,
+  "peak_rss_mb": 172.859375,
+  "python": "3.14.7",
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "pre_registered_gates": {
+    "status_note": "Experimental assumptions pre-registered before evaluation (no customer-defined targets exist).",
+    "Gate_A_constraints": {
+      "max_hard_violations": 0,
+      "max_failed_decisions": 0
+    },
+    "Gate_B_economics": {
+      "criterion": "Paired 95% CI lower bound > 0 on total cost savings vs strongest conventional comparator."
+    },
+    "Gate_C_service_quality": {
+      "max_high_priority_ontime_drop_pp": 5.0,
+      "max_availability_drop_pp": 1.0,
+      "max_overdue_backlog_increase_orders": 1.5,
+      "max_overdue_duration_increase_days": 3.0
+    },
+    "Gate_D_independent_holdout": {
+      "criterion": "Must be evaluated on holdouts authored and retained by an independent third-party evaluator.",
+      "independent_evaluator_commissioned": false
+    },
+    "Gate_E_compute": {
+      "criterion": "End-to-end decision latency (median and p95) materially faster than rolling MILP (>= 2x) with bounded memory."
+    }
+  },
+  "preserved_existing_hashes": {
+    "notebooks/civic-grid-scaled32-bundle/README.md": "b668c972cd69f0e452cde2bf56c218fc7518df2d78f693b7fd521c8c337b4585",
+    "notebooks/civic-grid-scaled32-bundle/manifest.json": "6be9fd23c6ab35a53520e29eb0efa58e29883ecad809aa0e322949b62bf26d0d",
+    "notebooks/civic-grid-scaled32-bundle/policy.py": "31907c003a43da1e344e131ba7b27dd7daabca10b5719c800ab5e61df4407a46",
+    "notebooks/civic-grid-scaled32-bundle/weights.json": "e14bf11f2598f24b5d3f0aac4a8e9312754ada2d531a7b424c20b39971fd442d",
+    "notebooks/civic-grid-scaled32-evidence/blind_paired_comparisons.csv": "9a9a68e41612a136eba71779e48dcbfbb08bb75ea6b91441e30a317c03b8c415",
+    "notebooks/civic-grid-scaled32-evidence/blind_summary.csv": "e2b0bd8ff116962fde55c599dd2452fecb2d544f7e3c235d06ceda269ba887ff",
+    "notebooks/civic-grid-scaled32-evidence/full_benchmark_paired_cis.csv": "1890d18f66b9bd40f40a1f0c64ca750c6845ca4b489d67e8540afc2a4fda2ba5",
+    "notebooks/civic-grid-scaled32-evidence/full_benchmark_summary.csv": "7c28c6c879aabedf9c6b78a02c94e3d6499a041b4a3fa654de1ac38dbf7326f2",
+    "notebooks/civic-grid-scaled32-evidence/nine_experts_v4_telemetry.json": "3b2f8dada38564c744d181fed9aea44849698ccbb7a04ed921286b8c77dfc8ea",
+    "notebooks/civic-grid-scaled32-evidence/training_history.csv": "28cef350e28388d2e9ba85d83081a5f7c287861a7f36fc0ea647a758d1171538"
+  },
+  "reproduction_all_exact": true,
+  "note": "Internal independent-style OR audit. Holdout 81001..81064 is INTERNAL (no external evaluator commissioned)."
+}
