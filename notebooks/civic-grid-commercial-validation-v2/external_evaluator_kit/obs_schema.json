@@ -1,0 +1,24 @@
+{
+  "description": "Strict public observation contract for Civic Grid V2 SLA external evaluator kit.",
+  "required_keys": {
+    "day": "int >= 0",
+    "days_left": "int >= 1",
+    "budget": "int >= 0",
+    "budget_initial": "int >= 1",
+    "last_report": "float[N] in [0,100]",
+    "age": "int[N] >= 0",
+    "outage": "bool[N]",
+    "in_repair": "bool[N]",
+    "priority": "float[N] > 0",
+    "expected_wear": "float[N] > 0",
+    "repair_cost": "int[N] > 0",
+    "effective_repair_cost": "int[N] > 0 (optional, defaults to repair_cost)",
+    "repair_days": "int[N] >= 1",
+    "zone": "int[N] in {0,1,2,3}",
+    "deadline": "int[N]",
+    "completed": "bool[N]",
+    "deps": "bool[N,N] (deps[child,parent])",
+    "legal": "bool[1+2*N]"
+  },
+  "output_contract": "int action in 0..2*N where obs['legal'][action] == True (0=wait, 1..N=inspect, N+1..2N=repair)"
+}
