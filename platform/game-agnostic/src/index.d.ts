@@ -86,6 +86,7 @@ export interface GameAdapter<State = unknown> {
   cloneState(state: State): State;
   observe(state: State, observerId: string): ObservationPacket;
   legalActions(state: State, observerId: string): ActionDescriptor[];
+  actionPriors?(state: State, observerId: string): Record<string, number>;
   step(state: State, action: ActionDescriptor, context: TransitionContext): TransitionResult<State>;
   isTerminal(state: State): boolean;
   outcome(state: State, observerId: string): OutcomePacket;

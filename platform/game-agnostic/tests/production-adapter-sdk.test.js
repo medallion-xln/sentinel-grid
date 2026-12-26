@@ -31,8 +31,10 @@ async function context() {
 
 test('production adapter discovery finds marked external packages', async () => {
   const { descriptors } = await context();
-  assert.equal(descriptors.length, 4);
+  assert.equal(descriptors.length, 6);
   assert.deepEqual(descriptors.map((entry) => entry.adapterId), [
+    'aoe-evidence-review-adapter',
+    'civic-grid-adapter',
     'reference-grid-rescue-adapter',
     'reference-production-arena-adapter',
     'reference-token-race-adapter',
@@ -129,7 +131,7 @@ test('registry loads only exact locked packages', async () => {
   const registry = new ProductionAdapterRegistry({ lock });
   for (const descriptor of descriptors) await registry.registerPackage(descriptor);
   assert.equal(registry.lockHash, lock.lockHash);
-  assert.equal(registry.list().length, 4);
+  assert.equal(registry.list().length, 6);
 });
 
 test('registry passes locked configuration into adapter factories', async () => {

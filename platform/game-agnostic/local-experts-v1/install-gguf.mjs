@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const DEFAULTS = {
   forge: 'sentinel-forge:7b-q4_K_M',
   archimedes: 'sentinel-archimedes:4b-q4_K_M',
+  aoe: 'medallion-aoe-sentinel:4b-q4_K_M',
 };
 
 function parseArgs(argv) {
@@ -30,7 +31,7 @@ function parseArgs(argv) {
 const args = parseArgs(process.argv.slice(2));
 const role = args.role;
 if (!role || !DEFAULTS[role]) {
-  console.error('Usage: node install-gguf.mjs --role <forge|archimedes> --gguf <path-to.gguf> [--name <ollama-model-name>]');
+  console.error('Usage: node install-gguf.mjs --role <forge|archimedes|aoe> --gguf <path-to.gguf> [--name <ollama-model-name>]');
   process.exit(1);
 }
 if (!args.gguf) {

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "goalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "evidence": {
+      "type": "string",
+      "enum": [
+        "missing",
+        "unresolved",
+        "cited"
+      ]
+    },
+    "nexusUnresolved": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "nexusDependencies": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "oracleFrames": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365
+    },
+    "oracleSufficient": {
+      "type": "boolean"
+    },
+    "oracleDeclining": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "goalId",
+    "evidence",
+    "nexusUnresolved",
+    "nexusDependencies",
+    "oracleFrames",
+    "oracleSufficient",
+    "oracleDeclining"
+  ],
+  "additionalProperties": false
+}

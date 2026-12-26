@@ -9,6 +9,7 @@ import { deepFreeze, sha256 } from './determinism.js';
 
 export function buildRecommendationPacket({
   adapterManifest,
+  priorSource = 'uniform',
   sourceStateHash,
   observation,
   legalActions,
@@ -59,7 +60,7 @@ export function buildRecommendationPacket({
     },
     search: {
       algorithm: 'root-puct',
-      priors: 'uniform',
+      priors: priorSource,
       seed: String(seed),
       simulations,
       cPuct,
