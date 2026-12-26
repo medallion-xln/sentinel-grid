@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "day": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "days_left": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "budget_initial": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "slot": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "crew_skill": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "emergency_mult": {
+      "type": "number",
+      "minimum": 0
+    },
+    "last_report": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
+    },
+    "age": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "outage": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "boolean"
+      }
+    },
+    "in_repair": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "boolean"
+      }
+    },
+    "priority": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "expected_wear": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "repair_cost": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "effective_repair_cost": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "repair_days": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "zone": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3
+      }
+    },
+    "skill": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "deadline": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "integer"
+      }
+    },
+    "completed": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "boolean"
+      }
+    },
+    "deps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 128,
+        "items": {
+          "type": "boolean"
+        }
+      }
+    },
+    "legal": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 257,
+      "items": {
+        "type": "boolean"
+      }
+    }
+  },
+  "required": [
+    "day",
+    "days_left",
+    "budget",
+    "budget_initial",
+    "last_report",
+    "age",
+    "outage",
+    "in_repair",
+    "priority",
+    "expected_wear",
+    "repair_cost",
+    "repair_days",
+    "zone",
+    "deadline",
+    "completed",
+    "deps",
+    "legal"
+  ],
+  "additionalProperties": false
+}

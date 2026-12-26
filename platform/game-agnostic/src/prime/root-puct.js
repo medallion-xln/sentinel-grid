@@ -85,6 +85,8 @@ export function recommend({
     ? null
     : resolveExpertContext(expertContext, { legalActions: orderedActions });
   const uniformPrior = 1 / orderedActions.length;
+  const useAdapterPriors = actionPriors === null && typeof adapter.actionPriors === 'function';
+  if (useAdapterPriors) actionPriors = adapter.actionPriors(adapter.cloneState(state), observerId);
   let resolvedPriors = null;
   if (actionPriors !== null && actionPriors !== undefined) {
     const raw = orderedActions.map((action) => {
@@ -168,6 +170,7 @@ export function recommend({
 
   return buildRecommendationPacket({
     adapterManifest: manifest,
+    priorSource: useAdapterPriors ? 'adapter' : actionPriors === null ? 'uniform' : 'provided',
     sourceStateHash,
     observation,
     legalActions: orderedActions,
