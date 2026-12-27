@@ -1,0 +1,190 @@
+{
+  "snapshotContractVersion": 1,
+  "gameId": "warehouse-robotics",
+  "adapterId": "warehouse-robotics-adapter",
+  "adapterVersion": "1.0.0",
+  "snapshotId": "usps-example",
+  "formatId": "warehouse-robotics/observation",
+  "formatVersion": 1,
+  "observers": [
+    "warehouse-planner"
+  ],
+  "payload": {
+    "nodes": [
+      "west",
+      "east",
+      "center",
+      "dock",
+      "sort"
+    ],
+    "lanes": [
+      {
+        "origin": "west",
+        "destination": "center",
+        "minutes": 3
+      },
+      {
+        "origin": "center",
+        "destination": "west",
+        "minutes": 3
+      },
+      {
+        "origin": "east",
+        "destination": "center",
+        "minutes": 2
+      },
+      {
+        "origin": "center",
+        "destination": "east",
+        "minutes": 2
+      },
+      {
+        "origin": "center",
+        "destination": "dock",
+        "minutes": 3
+      },
+      {
+        "origin": "dock",
+        "destination": "center",
+        "minutes": 3
+      },
+      {
+        "origin": "center",
+        "destination": "sort",
+        "minutes": 2
+      },
+      {
+        "origin": "sort",
+        "destination": "center",
+        "minutes": 2
+      },
+      {
+        "origin": "east",
+        "destination": "dock",
+        "minutes": 2
+      },
+      {
+        "origin": "dock",
+        "destination": "east",
+        "minutes": 2
+      },
+      {
+        "origin": "west",
+        "destination": "sort",
+        "minutes": 2
+      },
+      {
+        "origin": "sort",
+        "destination": "west",
+        "minutes": 2
+      }
+    ],
+    "robots": [
+      {
+        "id": "R1",
+        "node": "west",
+        "ready": 0,
+        "shiftEnd": 60,
+        "capacity": 8,
+        "range": 35,
+        "skills": [
+          "tray"
+        ]
+      },
+      {
+        "id": "R2",
+        "node": "east",
+        "ready": 1,
+        "shiftEnd": 60,
+        "capacity": 4,
+        "range": 35,
+        "skills": [
+          "tray"
+        ]
+      }
+    ],
+    "stations": [
+      {
+        "id": "A",
+        "node": "dock",
+        "ready": 0
+      },
+      {
+        "id": "B",
+        "node": "sort",
+        "ready": 4
+      }
+    ],
+    "jobs": [
+      {
+        "id": "tray1",
+        "pickup": "center",
+        "station": "B",
+        "skill": "tray",
+        "load": 3,
+        "release": 0,
+        "deadline": 11,
+        "service": 3,
+        "value": 75
+      },
+      {
+        "id": "tray2",
+        "pickup": "west",
+        "station": "B",
+        "skill": "tray",
+        "load": 7,
+        "release": 0,
+        "deadline": 7,
+        "service": 3,
+        "value": 100
+      },
+      {
+        "id": "tray3",
+        "pickup": "east",
+        "station": "B",
+        "skill": "tray",
+        "load": 4,
+        "release": 4,
+        "deadline": 15,
+        "service": 3,
+        "value": 90
+      },
+      {
+        "id": "tray4",
+        "pickup": "center",
+        "station": "B",
+        "skill": "tray",
+        "load": 2,
+        "release": 6,
+        "deadline": 18,
+        "service": 3,
+        "value": 70
+      },
+      {
+        "id": "tray5",
+        "pickup": "west",
+        "station": "B",
+        "skill": "tray",
+        "load": 5,
+        "release": 8,
+        "deadline": 27,
+        "service": 3,
+        "value": 120
+      },
+      {
+        "id": "tray6",
+        "pickup": "east",
+        "station": "B",
+        "skill": "tray",
+        "load": 2,
+        "release": 9,
+        "deadline": 29,
+        "service": 3,
+        "value": 60
+      }
+    ]
+  },
+  "metadata": {
+    "purpose": "Synthetic Sorting wave with one available induction lane"
+  }
+}
