@@ -1,0 +1,123 @@
+{
+  "weightsSha256": "d5abb2d6d8588dd2819270579b16821b5d13d29a93159422b08f591a9cb739ce",
+  "weightsBytes": 31854,
+  "trainElapsedSec": 113.5,
+  "holdoutYears": 30,
+  "baselines": {
+    "prime_v8": 24239168,
+    "adaptive_conv": 24238443,
+    "fixed_conv": 24307729
+  },
+  "models": {
+    "v9_neural_adaptive8": {
+      "meanProfit": 24361883,
+      "meanOnTimePct": 90.914,
+      "meanOvertimeUnits": 182290,
+      "hardViolations": 0,
+      "meanDecisionMs": 0.0033,
+      "vsPrimeV8": {
+        "mean": 122715,
+        "ci95Low": -34176,
+        "ci95High": 289371,
+        "wins": 20,
+        "total": 30
+      },
+      "vsAdaptiveConv": {
+        "mean": 123440,
+        "ci95Low": -37269,
+        "ci95High": 294244,
+        "wins": 20,
+        "total": 30
+      },
+      "vsFixedConv": {
+        "mean": 54154,
+        "ci95Low": -166009,
+        "ci95High": 293445,
+        "wins": 13,
+        "total": 30
+      },
+      "byFamily": {
+        "normal": {
+          "profit": 25635757,
+          "vsFixed": 181869,
+          "vsPrime": -422148
+        },
+        "surge": {
+          "profit": 24548711,
+          "vsFixed": 31820,
+          "vsPrime": 187216
+        },
+        "supply": {
+          "profit": 24943816,
+          "vsFixed": 250803,
+          "vsPrime": 535020
+        },
+        "capacity": {
+          "profit": 24434307,
+          "vsFixed": -145250,
+          "vsPrime": 65455
+        },
+        "compound": {
+          "profit": 22246823,
+          "vsFixed": -48472,
+          "vsPrime": 248033
+        }
+      }
+    },
+    "v9_neural_regime16": {
+      "meanProfit": 24118293,
+      "meanOnTimePct": 89.373,
+      "meanOvertimeUnits": 155550,
+      "hardViolations": 0,
+      "meanDecisionMs": 0.0037,
+      "vsPrimeV8": {
+        "mean": -120875,
+        "ci95Low": -247156,
+        "ci95High": 13245,
+        "wins": 12,
+        "total": 30
+      },
+      "vsAdaptiveConv": {
+        "mean": -120150,
+        "ci95Low": -246998,
+        "ci95High": 14554,
+        "wins": 11,
+        "total": 30
+      },
+      "vsFixedConv": {
+        "mean": -189436,
+        "ci95Low": -424449,
+        "ci95High": 49335,
+        "wins": 12,
+        "total": 30
+      },
+      "byFamily": {
+        "normal": {
+          "profit": 25848883,
+          "vsFixed": 394995,
+          "vsPrime": -209022
+        },
+        "surge": {
+          "profit": 24139256,
+          "vsFixed": -377634,
+          "vsPrime": -222239
+        },
+        "supply": {
+          "profit": 24224111,
+          "vsFixed": -468903,
+          "vsPrime": -184685
+        },
+        "capacity": {
+          "profit": 24326457,
+          "vsFixed": -253100,
+          "vsPrime": -42395
+        },
+        "compound": {
+          "profit": 22052756,
+          "vsFixed": -242539,
+          "vsPrime": 53965
+        }
+      }
+    }
+  }
+}
