@@ -210,6 +210,195 @@ export function createUniversalWarehouseAdvisor(weightsPath) {
       r0VerifyMs += performance.now() - tVer0;
     }
 
+    // Hard-constraint-verified Node 22 Route-Swapping & Insertion Local Search Pass
+    const tSwap0 = performance.now();
+    const origRobots = obs.robots.map((r) => ({
+      ...r,
+      skillSet: new Set(r.skills || []),
+    }));
+    const origStations = new Map(obs.stations.map((s) => [s.id, { ...s }]));
+    const jobIdxById = new Map(jobs.map((j, i) => [j.id, i]));
+    const robotIdxById = new Map(origRobots.map((r, i) => [r.id, i]));
+    const uncByJobId = new Map(assignments.map((a) => [a.jobId, a.epistemicUncertainty]));
+
+    function evalFullRoutes(routes) {
+      const nR = origRobots.length;
+      const ptr = new Int32Array(nR);
+      const curNode = origRobots.map((r) => r.node);
+      const remRange = origRobots.map((r) => Number(r.range));
+      const rReady = origRobots.map((r) => Number(r.ready));
+      const stReady = new Map();
+      for (const [id, st] of origStations) stReady.set(id, Number(st.ready));
+
+      const outAssign = [];
+      let score = 0;
+      const totalSteps = routes.reduce((acc, r) => acc + r.length, 0);
+
+      for (let stepIdx = 0; stepIdx < totalSteps; stepIdx++) {
+        let bestR = -1;
+        let bestEarliest = Infinity;
+        let bestMeta = null;
+
+        for (let ri = 0; ri < nR; ri++) {
+          if (ptr[ri] >= routes[ri].length) continue;
+          const ji = routes[ri][ptr[ri]];
+          const j = jobs[ji];
+          const r = origRobots[ri];
+          if (Number(j.load) > Number(r.capacity)) return null;
+          if (j.skill && !r.skillSet.has(j.skill)) return null;
+          const st = origStations.get(j.station);
+          if (!st) return null;
+          const dDead = dist[nodeIdx.get(curNode[ri])][nodeIdx.get(j.pickup)];
+          const dLoad = dist[nodeIdx.get(j.pickup)][nodeIdx.get(st.node)];
+          if (!Number.isFinite(dDead) || !Number.isFinite(dLoad)) return null;
+          const travel = dDead + dLoad;
+          if (travel > remRange[ri] + 1e-9) return null;
+          const arrPickup = Math.max(rReady[ri] + dDead, Number(j.release));
+          const arrStation = arrPickup + dLoad;
+          if (arrStation < bestEarliest) {
+            bestEarliest = arrStation;
+            bestR = ri;
+            bestMeta = { ji, j, r, st, travel, arrStation };
+          }
+        }
+        if (bestR === -1) return null;
+        const { j, r, st, travel, arrStation } = bestMeta;
+        const startService = Math.max(arrStation, stReady.get(st.id));
+        const finish = startService + Number(j.service);
+        if (finish > Number(j.deadline) + 1e-9 || finish > Number(r.shiftEnd) + 1e-9) return null;
+
+        const net = Number(j.value) - 0.5 * travel;
+        score += net;
+        curNode[bestR] = st.node;
+        remRange[bestR] -= travel;
+        rReady[bestR] = finish;
+        stReady.set(st.id, finish);
+        ptr[bestR] += 1;
+        outAssign.push({
+          jobId: j.id,
+          robotId: r.id,
+          stationId: st.id,
+          startService: Number(startService.toFixed(2)),
+          finish: Number(finish.toFixed(2)),
+          travelMinutes: Number(travel.toFixed(2)),
+          netValue: Number(net.toFixed(2)),
+          epistemicUncertainty: uncByJobId.get(j.id) ?? 0,
+        });
+      }
+      return { totalScore: score, assignments: outAssign };
+    }
+
+    const routes = Array.from({ length: origRobots.length }, () => []);
+    const assignedSet = new Set();
+    for (const a of assignments) {
+      const ri = robotIdxById.get(a.robotId);
+      const ji = jobIdxById.get(a.jobId);
+      routes[ri].push(ji);
+      assignedSet.add(ji);
+    }
+    let bestEval = evalFullRoutes(routes) ?? { totalScore, assignments };
+
+    const unassigned = jobs
+      .map((j, i) => i)
+      .filter((i) => !assignedSet.has(i))
+      .sort((a, b) => Number(jobs[b].value) - Number(jobs[a].value));
+
+    for (let iter = 0; iter < 35; iter++) {
+      let improved = false;
+
+      // 1. Intra-route swap (reduce travel & free up shift/deadline slack)
+      for (let ri = 0; ri < routes.length && !improved; ri++) {
+        const rt = routes[ri];
+        for (let i = 0; i < rt.length - 1 && !improved; i++) {
+          for (let j = i + 1; j < rt.length && !improved; j++) {
+            [rt[i], rt[j]] = [rt[j], rt[i]];
+            const ev = evalFullRoutes(routes);
+            if (ev && ev.totalScore > bestEval.totalScore + 1e-6) {
+              bestEval = ev;
+              improved = true;
+            } else {
+              [rt[i], rt[j]] = [rt[j], rt[i]];
+            }
+          }
+        }
+      }
+      if (improved) continue;
+
+      // 2. Inter-route relocate (move a job to another robot/position)
+      for (let r1 = 0; r1 < routes.length && !improved; r1++) {
+        for (let i = 0; i < routes[r1].length && !improved; i++) {
+          const ji = routes[r1][i];
+          routes[r1].splice(i, 1);
+          for (let r2 = 0; r2 < routes.length && !improved; r2++) {
+            if (r2 === r1) continue;
+            for (let pos = 0; pos <= routes[r2].length && !improved; pos++) {
+              routes[r2].splice(pos, 0, ji);
+              const ev = evalFullRoutes(routes);
+              if (ev && ev.totalScore > bestEval.totalScore + 1e-6) {
+                bestEval = ev;
+                improved = true;
+              } else {
+                routes[r2].splice(pos, 1);
+              }
+            }
+          }
+          if (!improved) routes[r1].splice(i, 0, ji);
+        }
+      }
+      if (improved) continue;
+
+      // 3. Best-position insertion of unassigned high-value jobs
+      for (let u = 0; u < unassigned.length && !improved; u++) {
+        const ji = unassigned[u];
+        let bestPos = null;
+        let bestCand = bestEval;
+        for (let ri = 0; ri < routes.length; ri++) {
+          for (let pos = 0; pos <= routes[ri].length; pos++) {
+            routes[ri].splice(pos, 0, ji);
+            const ev = evalFullRoutes(routes);
+            if (ev && ev.totalScore > bestCand.totalScore + 1e-6) {
+              bestCand = ev;
+              bestPos = { ri, pos };
+            }
+            routes[ri].splice(pos, 1);
+          }
+        }
+        if (bestPos) {
+          routes[bestPos.ri].splice(bestPos.pos, 0, ji);
+          unassigned.splice(u, 1);
+          bestEval = bestCand;
+          improved = true;
+        }
+      }
+      if (improved) continue;
+
+      // 4. Unassigned replacement (swap a lower-value assigned job for a higher-value unassigned job)
+      for (let u = 0; u < unassigned.length && !improved; u++) {
+        const jiNew = unassigned[u];
+        for (let ri = 0; ri < routes.length && !improved; ri++) {
+          for (let pos = 0; pos < routes[ri].length && !improved; pos++) {
+            const jiOld = routes[ri][pos];
+            if (Number(jobs[jiNew].value) <= Number(jobs[jiOld].value)) continue;
+            routes[ri][pos] = jiNew;
+            const ev = evalFullRoutes(routes);
+            if (ev && ev.totalScore > bestEval.totalScore + 1e-6) {
+              unassigned[u] = jiOld;
+              bestEval = ev;
+              improved = true;
+            } else {
+              routes[ri][pos] = jiOld;
+            }
+          }
+        }
+      }
+      if (!improved) break;
+    }
+
+    const routeSwapMs = performance.now() - tSwap0;
+    totalScore = bestEval.totalScore;
+    assignments.length = 0;
+    assignments.push(...bestEval.assignments);
+
     const totalEndToEndMs = performance.now() - tTotal0;
     return {
       schema: 'sentinel-grid/warehouse-universal-advice/v1',
@@ -232,6 +421,7 @@ export function createUniversalWarehouseAdvisor(weightsPath) {
         snapshotParseMs: Number(snapshotParseMs.toFixed(3)),
         graphBuildMs: Number(graphBuildMs.toFixed(3)),
         neuralInferenceMs: Number(neuralInferenceMs.toFixed(3)),
+        routeSwapMs: Number(routeSwapMs.toFixed(3)),
         r0VerifyMs: Number(r0VerifyMs.toFixed(3)),
         totalEndToEndMs: Number(totalEndToEndMs.toFixed(3)),
       },
