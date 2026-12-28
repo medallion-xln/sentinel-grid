@@ -70,3 +70,37 @@ test('UGT v9 kernel auto-pads legacy 14-dim / 4-dim graphs cleanly with zero NaN
   assert.ok(out.selectedAction >= 3 && out.selectedAction < 6);
   assert.ok(Number.isFinite(out.scores[out.selectedAction]));
 });
+
+test('UGT v10 Deep-Thinking (n_think=2, 8-hop recurrent) INT8 kernel achieves 100/100 Node 22 parity', () => {
+  const v10Weights = path.join(repoRoot, 'notebooks/universal-graph-transformer-v10/universal_gt_v10_int8.json');
+  const v10Parity = path.join(repoRoot, 'notebooks/universal-graph-transformer-v10/parity_100_cases.json');
+  const kernel = loadUgtV9PhysicsKernel(v10Weights);
+  assert.equal(kernel.architecture, 'UniversalGraphTransformerV10_DeepThinking');
+  assert.equal(kernel.config.n_think, 2);
+  assert.equal(kernel.weightsSha256, 'eb838610bfd8411be1781c1ac441052135295600272fa5a72d57883ec87483d3');
+
+  const cases = JSON.parse(readFileSync(v10Parity, 'utf8'));
+  assert.equal(cases.length, 100);
+  let exactMatches = 0;
+  let maxScoreDiff = 0;
+  const latencies = [];
+  for (const c of cases) {
+    const out = kernel.infer({
+      nodeFeats: c.node_feats,
+      edgeFeats: c.edge_feats,
+      padMask: c.pad_mask,
+      actionMask: c.action_mask,
+    });
+    latencies.push(out.latencyMs);
+    if (out.selectedAction === c.expected_action) exactMatches += 1;
+    for (let i = 0; i < c.expected_scores.length; i++) {
+      if (c.action_mask[i]) {
+        maxScoreDiff = Math.max(maxScoreDiff, Math.abs(out.scores[i] - c.expected_scores[i]));
+      }
+    }
+  }
+  latencies.sort((a, b) => a - b);
+  console.log(`UGT v10 Node 22 Parity: ${exactMatches}/100 | maxScoreDiff=${maxScoreDiff.toFixed(4)} | p50=${latencies[50].toFixed(2)}ms`);
+  assert.equal(exactMatches, 100, `Expected 100/100 exact parity for UGT v10, got ${exactMatches}/100`);
+  assert.ok(maxScoreDiff < 0.50, `Expected maxScoreDiff < 0.50, got ${maxScoreDiff}`);
+});
