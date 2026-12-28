@@ -1,0 +1,81 @@
+{
+  "disclaimer": "Computational proxy benchmarks inspired by Millennium Prize Problems \u2014 NOT theorem proving.",
+  "ugt_ls_beats_or_ties_raw_greedy": "5/5",
+  "ugt_ls_beats_or_ties_greedy_ls": "4/5",
+  "ugt_ls_beats_or_ties_std_solver": "2/5",
+  "elapsed_sec": 23.0,
+  "proxies": {
+    "1_p_vs_np_3sat": {
+      "label": "P vs. NP: 3-SAT (m/n=4.25, Planted)",
+      "ugt_v8_raw": 99.059,
+      "ugt_v8_plus_ls": 99.608,
+      "ugt_ls_solved_pct": 80.0,
+      "greedy_raw": 97.373,
+      "greedy_plus_ls": 99.647,
+      "std_solver_name": "WalkSAT (200 steps)",
+      "std_solver": 99.765,
+      "std_solver_solved_pct": 88.0,
+      "exact_optimum": 100.0,
+      "ugt_ls_beats_or_ties_greedy_ls": false,
+      "ugt_ls_beats_or_ties_std": false,
+      "sec": 6.94
+    },
+    "2_p_vs_np_vertex_cover": {
+      "label": "P vs. NP: Min Vertex Cover (Karp-21)",
+      "ugt_v8_raw": -9.36,
+      "ugt_v8_plus_ls": -9.28,
+      "ugt_ls_exact_match_pct": 98.0,
+      "greedy_raw": -9.56,
+      "greedy_plus_ls": -9.36,
+      "std_solver_name": "Exact Branch-and-Bound",
+      "std_solver": -9.26,
+      "exact_optimum": -9.26,
+      "ugt_ls_beats_or_ties_greedy_ls": true,
+      "ugt_ls_beats_or_ties_std": false,
+      "sec": 3.9
+    },
+    "3_p_vs_np_3coloring": {
+      "label": "P vs. NP: Graph 3-Coloring (Karp-21)",
+      "ugt_v8_raw": -0.22,
+      "ugt_v8_plus_ls": 0.0,
+      "ugt_ls_valid_pct": 100.0,
+      "greedy_raw": -0.16,
+      "greedy_plus_ls": 0.0,
+      "std_solver_name": "TabuCol (200 steps)",
+      "std_solver": 0.0,
+      "std_solver_valid_pct": 100.0,
+      "exact_optimum": 0.0,
+      "ugt_ls_beats_or_ties_greedy_ls": true,
+      "ugt_ls_beats_or_ties_std": true,
+      "sec": 3.85
+    },
+    "4_yang_mills_spin_glass": {
+      "label": "Yang-Mills Proxy: 2D Frustrated Spin-Glass",
+      "ugt_v8_raw": 20.154,
+      "ugt_v8_plus_ls": 23.962,
+      "ugt_ls_exact_ground_pct": 62.0,
+      "greedy_raw": 22.153,
+      "greedy_plus_ls": 23.697,
+      "std_solver_name": "Simulated Annealing (400 steps)",
+      "std_solver": 23.573,
+      "std_solver_exact_ground_pct": 54.0,
+      "exact_optimum": 24.725,
+      "ugt_ls_beats_or_ties_greedy_ls": true,
+      "ugt_ls_beats_or_ties_std": true,
+      "sec": 2.36
+    },
+    "5_navier_stokes_flow": {
+      "label": "Navier-Stokes Proxy: Nonlinear Flow Control",
+      "ugt_v8_raw": -2218.088,
+      "ugt_v8_plus_ls": -2183.745,
+      "greedy_raw": -2234.542,
+      "greedy_plus_ls": -2224.313,
+      "std_solver_name": "Exhaustive 2-Step MPC (100 rollouts/turn)",
+      "std_solver": -2140.529,
+      "ugt_ls_beats_or_ties_greedy_raw": true,
+      "ugt_ls_beats_or_ties_greedy_ls": true,
+      "ugt_ls_beats_or_ties_std": false,
+      "sec": 5.36
+    }
+  }
+}
