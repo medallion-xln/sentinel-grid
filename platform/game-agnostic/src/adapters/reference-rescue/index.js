@@ -56,7 +56,7 @@ export const referenceRescueAdapter = defineAdapter({
       contractVersion: CONTRACT_VERSION,
       gameId: GAME_ID,
       adapterId: 'reference-grid-rescue-adapter',
-      adapterVersion: '1.0.0',
+      adapterVersion: '0.1.0',
       deterministic: true,
       observationSchemas: [
         { schemaId: SCHEMA_ID, schemaVersion: 1, variableSize: true },

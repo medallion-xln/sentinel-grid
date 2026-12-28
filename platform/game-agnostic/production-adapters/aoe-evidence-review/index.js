@@ -5,7 +5,7 @@ import { defineAdapter } from '../../src/sdk/define-adapter.js';
 
 const gameId = 'aoe-evidence-review';
 const adapterId = 'aoe-evidence-review-adapter';
-const adapterVersion = '2.1.0';
+const adapterVersion = '0.1.0';
 const schemaId = 'aoe-evidence-review/observation';
 const observerId = 'aoe-reviewer';
 const evidenceStates = ['missing', 'unresolved', 'cited'];

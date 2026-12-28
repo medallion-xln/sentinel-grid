@@ -35,7 +35,7 @@ export function createAdapter(configuration) {
         contractVersion: 1,
         gameId: 'reference-production-arena',
         adapterId: 'reference-production-arena-adapter',
-        adapterVersion: '1.0.0',
+        adapterVersion: '0.1.0',
         deterministic: true,
         observationSchemas: [{ schemaId: 'reference-production-arena/observation', schemaVersion: 1, variableSize: true }],
         capabilities: {
