@@ -1,0 +1,63 @@
+{
+  "phase": "Phase 1 BEFORE Baseline (Frozen UGT v8.2, 14-dim/4-dim, zero physics training)",
+  "beats_greedy": "5/5",
+  "beats_strong_physics": "2/5",
+  "elapsed_sec": 14.8,
+  "worlds": {
+    "1_gravity_orbital": {
+      "label": "Gravity & Orbital Control (Velocity-Verlet 1/r^2)",
+      "ugt_v8_2_before": -13.516,
+      "greedy": -17.223,
+      "strong_physics_solver": -10.958,
+      "random": -42.645,
+      "beats_greedy": true,
+      "beats_strong_physics": false,
+      "pct_of_strong_physics_captured": 91.9,
+      "ugt_v8_2_no_imm_raw_physics": -59.836
+    },
+    "2_energy_flow_kirchhoff": {
+      "label": "Energy Flow & Grid Conservation (Kirchhoff I^2*R)",
+      "ugt_v8_2_before": -13.163,
+      "greedy": -13.367,
+      "strong_physics_solver": -11.179,
+      "random": -37.991,
+      "beats_greedy": true,
+      "beats_strong_physics": false,
+      "pct_of_strong_physics_captured": 92.6,
+      "ugt_v8_2_no_imm_raw_physics": -48.668
+    },
+    "3_truss_geometry": {
+      "label": "2D Structural Truss Geometry (FEM K*u=F & Buckling)",
+      "ugt_v8_2_before": -910.987,
+      "greedy": -1319.83,
+      "strong_physics_solver": -910.987,
+      "random": -1946.294,
+      "beats_greedy": true,
+      "beats_strong_physics": true,
+      "pct_of_strong_physics_captured": 100.0,
+      "ugt_v8_2_no_imm_raw_physics": -1288.253
+    },
+    "4_heat_wave_pde": {
+      "label": "2D Advection-Diffusion-Reaction Energy Flux PDE",
+      "ugt_v8_2_before": -777.547,
+      "greedy": -804.966,
+      "strong_physics_solver": -738.603,
+      "random": -858.112,
+      "beats_greedy": true,
+      "beats_strong_physics": false,
+      "pct_of_strong_physics_captured": 67.4,
+      "ugt_v8_2_no_imm_raw_physics": -810.404
+    },
+    "5_telemetry_fault_triage": {
+      "label": "Noisy Telemetry & Sensor-Spoofing Fault Triage",
+      "ugt_v8_2_before": -47.146,
+      "greedy": -153.997,
+      "strong_physics_solver": -55.833,
+      "random": -325.955,
+      "beats_greedy": true,
+      "beats_strong_physics": true,
+      "pct_of_strong_physics_captured": 103.2,
+      "ugt_v8_2_no_imm_raw_physics": -60.042
+    }
+  }
+}

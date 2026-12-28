@@ -1,0 +1,141 @@
+{
+  "model": "universal_gt_v9.pt (20-dim/8-dim geometric & physics-informed, 2,003 KB INT8, zero external benchmark training)",
+  "elapsed_sec": 66.7,
+  "official_or_and_millennium": {
+    "solomon_raw_gap": 52.98,
+    "solomon_ls_gap": 23.3,
+    "taillard_raw_gap": 37.96,
+    "taillard_ls_gap": 23.49,
+    "millennium": {
+      "3sat": {
+        "raw": 98.078,
+        "ls": 99.725
+      },
+      "vertex_cover": {
+        "raw": -9.34,
+        "ls": -9.26
+      },
+      "3coloring": {
+        "raw": -0.32,
+        "ls": 0.0
+      },
+      "spin_glass": {
+        "raw": 21.356,
+        "ls": 23.773
+      },
+      "flow": {
+        "raw": -2169.342,
+        "ls": -2154.576
+      }
+    },
+    "sec": 29.1
+  },
+  "external_10_ablation": {
+    "ugt_full_beats_or_ties_strong": "2/10",
+    "ugt_no_imm_beats_weak_greedy": "6/10",
+    "taillard_no_imm": -30.5,
+    "taillard_strong_mwkr": -29.38,
+    "benchmarks": {
+      "1_or_gym_knapsack": {
+        "label": "OR-Gym Multi-Dim Knapsack",
+        "ugt_full": 25.936,
+        "ugt_no_imm_ablation": 24.441,
+        "strong_comparator": 26.004,
+        "weak_greedy": 24.278,
+        "ugt_full_ge_strong": false,
+        "ugt_no_imm_ge_weak_greedy": true,
+        "gap_vs_strong": -0.068
+      },
+      "2_taillard_jssp": {
+        "label": "Taillard JSSP (Job-Shop)",
+        "ugt_full": -28.42,
+        "ugt_no_imm_ablation": -30.5,
+        "strong_comparator": -29.38,
+        "weak_greedy": -41.2,
+        "ugt_full_ge_strong": true,
+        "ugt_no_imm_ge_weak_greedy": true,
+        "gap_vs_strong": 0.96
+      },
+      "3_solomon_vrptw": {
+        "label": "Solomon VRPTW (Routing)",
+        "ugt_full": 64.331,
+        "ugt_no_imm_ablation": 46.531,
+        "strong_comparator": 92.533,
+        "weak_greedy": 86.892,
+        "ugt_full_ge_strong": false,
+        "ugt_no_imm_ge_weak_greedy": false,
+        "gap_vs_strong": -28.202
+      },
+      "4_ipc_planning": {
+        "label": "IPC Classical Planning",
+        "ugt_full": 6.41,
+        "ugt_no_imm_ablation": 0.069,
+        "strong_comparator": 6.571,
+        "weak_greedy": 4.025,
+        "ugt_full_ge_strong": false,
+        "ugt_no_imm_ge_weak_greedy": false,
+        "gap_vs_strong": -0.161
+      },
+      "5_snap_mwis": {
+        "label": "SNAP / ER Max Weighted Indep. Set",
+        "ugt_full": 16.794,
+        "ugt_no_imm_ablation": 15.697,
+        "strong_comparator": 16.825,
+        "weak_greedy": 15.862,
+        "ugt_full_ge_strong": false,
+        "ugt_no_imm_ge_weak_greedy": false,
+        "gap_vs_strong": -0.031
+      },
+      "6_gnn_maxcut": {
+        "label": "GNN Combinatorial Max-Cut",
+        "ugt_full": 43.02,
+        "ugt_no_imm_ablation": 33.489,
+        "strong_comparator": 43.133,
+        "weak_greedy": 25.808,
+        "ugt_full_ge_strong": false,
+        "ugt_no_imm_ge_weak_greedy": true,
+        "gap_vs_strong": -0.113
+      },
+      "7_tsplib_orienteering": {
+        "label": "TSPLIB Prize Orienteering",
+        "ugt_full": 35.763,
+        "ugt_no_imm_ablation": 32.178,
+        "strong_comparator": 40.426,
+        "weak_greedy": 28.682,
+        "ugt_full_ge_strong": false,
+        "ugt_no_imm_ge_weak_greedy": true,
+        "gap_vs_strong": -4.663
+      },
+      "8_clrs30_activity": {
+        "label": "CLRS-30 Weighted Activity Sched.",
+        "ugt_full": 17.661,
+        "ugt_no_imm_ablation": 15.042,
+        "strong_comparator": 17.994,
+        "weak_greedy": 14.248,
+        "ugt_full_ge_strong": false,
+        "ugt_no_imm_ge_weak_greedy": true,
+        "gap_vs_strong": -0.333
+      },
+      "9_minigrid_keydoor": {
+        "label": "MiniGrid Symbolic Key-Door-Goal",
+        "ugt_full": 17.523,
+        "ugt_no_imm_ablation": 4.148,
+        "strong_comparator": 17.541,
+        "weak_greedy": 10.413,
+        "ugt_full_ge_strong": false,
+        "ugt_no_imm_ge_weak_greedy": false,
+        "gap_vs_strong": -0.018
+      },
+      "10_crafter_techtree": {
+        "label": "Crafter Tech-Tree Planning",
+        "ugt_full": 20.552,
+        "ugt_no_imm_ablation": 9.267,
+        "strong_comparator": 20.552,
+        "weak_greedy": 9.267,
+        "ugt_full_ge_strong": true,
+        "ugt_no_imm_ge_weak_greedy": true,
+        "gap_vs_strong": 0.0
+      }
+    }
+  }
+}
