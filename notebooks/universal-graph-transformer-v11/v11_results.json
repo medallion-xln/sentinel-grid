@@ -1,0 +1,110 @@
+{
+  "version": "universal-graph-transformer-v11-alphazero-t4",
+  "params": 550553,
+  "int8_sha256": "b531a452549cab0b0d1d34d1cca1f1b39b75ab52eb0851451517f49d876f7af8",
+  "int8_kb": 2020,
+  "az_jssp_rows": 2621,
+  "az_vrptw_rows": 1215,
+  "elapsed_sec": 343.4,
+  "physics_noimm_beats_greedy": "5/5",
+  "original_7_beats_greedy": "6/7",
+  "physics": {
+    "1_gravity_orbital": {
+      "label": "Gravity & Orbital Control (Velocity-Verlet 1/r^2)",
+      "v9_raw_noimm": -12.229,
+      "v9_full": -13.025,
+      "greedy": -17.223,
+      "strong_physics": -10.958,
+      "random": -45.325,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 96.3,
+      "full_pct_of_strong": 94.0
+    },
+    "2_energy_flow_kirchhoff": {
+      "label": "Energy Flow & Grid Conservation (Kirchhoff I^2*R)",
+      "v9_raw_noimm": -11.51,
+      "v9_full": -11.228,
+      "greedy": -13.367,
+      "strong_physics": -11.179,
+      "random": -35.775,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 98.7,
+      "full_pct_of_strong": 99.8
+    },
+    "3_truss_geometry": {
+      "label": "2D Structural Truss Geometry (FEM K*u=F & Buckling)",
+      "v9_raw_noimm": -913.555,
+      "v9_full": -911.319,
+      "greedy": -1319.83,
+      "strong_physics": -910.987,
+      "random": -1965.001,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 99.8,
+      "full_pct_of_strong": 100.0
+    },
+    "4_heat_wave_pde": {
+      "label": "2D Advection-Diffusion-Reaction Energy Flux PDE",
+      "v9_raw_noimm": -736.522,
+      "v9_full": -737.496,
+      "greedy": -804.966,
+      "strong_physics": -738.603,
+      "random": -847.757,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 101.9,
+      "full_pct_of_strong": 101.0
+    },
+    "5_telemetry_fault_triage": {
+      "label": "Noisy Telemetry & Sensor-Spoofing Fault Triage",
+      "v9_raw_noimm": -55.835,
+      "v9_full": -55.86,
+      "greedy": -153.997,
+      "strong_physics": -55.833,
+      "random": -282.188,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 100.0,
+      "full_pct_of_strong": 100.0
+    }
+  },
+  "original_7": {
+    "forge": {
+      "model": 2.48,
+      "greedy": 2.523,
+      "beats_greedy": false
+    },
+    "inventory": {
+      "model": -136.606,
+      "greedy": -150.554,
+      "beats_greedy": true
+    },
+    "civic_grid": {
+      "model": -131.578,
+      "greedy": -164.78,
+      "beats_greedy": true
+    },
+    "microgrid": {
+      "model": -44.68,
+      "greedy": -68.179,
+      "beats_greedy": true
+    },
+    "aoe_triage": {
+      "model": 6.0,
+      "greedy": 2.07,
+      "beats_greedy": true
+    },
+    "supply_chain": {
+      "model": 40.917,
+      "greedy": 32.046,
+      "beats_greedy": true
+    },
+    "warehouse": {
+      "model": 1028.23,
+      "greedy": 922.59,
+      "beats_greedy": true
+    }
+  }
+}
