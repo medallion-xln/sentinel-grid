@@ -1,0 +1,41 @@
+{
+  "ugt_model": "universal_gt_v9_5.pt (2.0 MB INT8, zero retraining on any LLM benchmark)",
+  "llm_model": "qwen3:4b-instruct-2507-q4_K_M (2.5 GB Ollama)",
+  "pure_text_benchmarks_na_for_ugt": {
+    "note": "MMLU, GPQA, GSM8K, HumanEval require natural language/code generation; handled by Sentinel Grid fine-tuned LLMs (90-100% verified retention)."
+  },
+  "elapsed_sec": 84.1,
+  "results": [
+    {
+      "benchmark": "1. PlanBench: Blocksworld (4-Block Multi-Step)",
+      "ugt_v9_5_solved_pct": 86.7,
+      "greedy_solved_pct": 66.7,
+      "qwen3_4b_solved_pct": 6.7,
+      "ugt_p50_ms": 23.9,
+      "qwen3_p50_ms": 572.8
+    },
+    {
+      "benchmark": "2. ZebraLogic: 4-House Constraint Logic (CSP)",
+      "ugt_v9_5_raw_pct": 33.3,
+      "ugt_v9_5_plus_ls_pct": 66.7,
+      "qwen3_4b_solved_pct": 80.0,
+      "ugt_p50_ms": 24.8,
+      "qwen3_p50_ms": 791.8
+    },
+    {
+      "benchmark": "3. ARC-Style 2D Geometric Grid Transformation",
+      "ugt_v9_5_solved_pct": 66.7,
+      "qwen3_4b_solved_pct": 0.0,
+      "ugt_p50_ms": 21.2,
+      "qwen3_p50_ms": 1819.4
+    },
+    {
+      "benchmark": "4. BBH-Style 2D Spatial Navigation (5x5 Walls)",
+      "ugt_v9_5_solved_pct": 33.3,
+      "greedy_solved_pct": 46.7,
+      "qwen3_4b_solved_pct": 0.0,
+      "ugt_p50_ms": 65.1,
+      "qwen3_p50_ms": 949.7
+    }
+  ]
+}

@@ -87,6 +87,9 @@ export function loadUgtV9PhysicsKernel(weightsPath) {
   const scale = 1 / Math.sqrt(dHead);
   const nLayers = cfg.n_layers;
   const nEnsemble = cfg.n_ensemble;
+  const nThink = cfg.n_think || 1;
+  const thinkEmb = Array.isArray(sd.think_emb) ? sd.think_emb.map((r) => decodeVector(r)) : null;
+  const thinkGate = sd.think_gate !== undefined ? 1 / (1 + Math.exp(-Number(sd.think_gate))) : 0;
 
   const in0W = decodeMatrix(sd['node_in.0.weight']);
   const in0B = decodeVector(sd['node_in.0.bias']);
@@ -157,22 +160,16 @@ export function loadUgtV9PhysicsKernel(weightsPath) {
       }
     }
 
-    // 2. 4 Edge-Biased Graph Transformer Blocks (post-LN, matching PyTorch exactly)
+    // 2. 4 Edge-Biased Graph Transformer Blocks (with optional UGT v10 recurrent thinking passes)
     const Q = Array.from({ length: M }, () => new Float32Array(dModel));
     const K = Array.from({ length: M }, () => new Float32Array(dModel));
     const V = Array.from({ length: M }, () => new Float32Array(dModel));
     const attnBuf = new Float32Array(M);
     const eRow = new Float32Array(edgeDim);
 
-    for (let l = 0; l < nLayers; l++) {
+    // Precompute edge biases per layer once (reused across recurrent thinking passes)
+    const ebByLayer = Array.from({ length: nLayers }, (_, l) => {
       const blk = blocks[l];
-      for (let i = 0; i < M; i++) {
-        linearRow(x[i], blk.qW, blk.qB, Q[i]);
-        linearRow(x[i], blk.kW, blk.kB, K[i]);
-        linearRow(x[i], blk.vW, blk.vB, V[i]);
-      }
-
-      // Compute edge biases for all (i, j) -> [M, M, nHeads]
       const ebAll = new Float32Array(M * M * nHeads);
       for (let i = 0; i < M; i++) {
         for (let j = 0; j < M; j++) {
@@ -183,48 +180,80 @@ export function loadUgtV9PhysicsKernel(weightsPath) {
           for (let h = 0; h < nHeads; h++) ebAll[bOff + h] = tmpEb[h];
         }
       }
+      return ebAll;
+    });
 
-      for (let i = 0; i < M; i++) {
-        tmpH.fill(0);
-        const qi = Q[i];
-        for (let h = 0; h < nHeads; h++) {
-          const hOff = h * dHead;
-          let maxA = -1e30;
-          for (let j = 0; j < M; j++) {
-            if (!padMask[j]) {
-              attnBuf[j] = -1e9;
-              continue;
-            }
-            const kj = K[j];
-            let dot = 0;
-            for (let d = 0; d < dHead; d++) dot += qi[hOff + d] * kj[hOff + d];
-            const a = dot * scale + ebAll[(i * M + j) * nHeads + h];
-            attnBuf[j] = a;
-            if (a > maxA) maxA = a;
-          }
-          let sumExp = 0;
-          for (let j = 0; j < M; j++) {
-            const w = Math.exp(attnBuf[j] - maxA);
-            attnBuf[j] = w;
-            sumExp += w;
-          }
-          const invSum = 1 / Math.max(sumExp, 1e-12);
-          for (let j = 0; j < M; j++) {
-            const w = attnBuf[j] * invSum;
-            const vj = V[j];
-            for (let d = 0; d < dHead; d++) tmpH[hOff + d] += w * vj[hOff + d];
-          }
+    function runBlocksInPlace(arr) {
+      for (let l = 0; l < nLayers; l++) {
+        const blk = blocks[l];
+        const ebAll = ebByLayer[l];
+        for (let i = 0; i < M; i++) {
+          linearRow(arr[i], blk.qW, blk.qB, Q[i]);
+          linearRow(arr[i], blk.kW, blk.kB, K[i]);
+          linearRow(arr[i], blk.vW, blk.vB, V[i]);
         }
-        linearRow(tmpH, blk.oW, blk.oB, tmpOut);
-        for (let d = 0; d < dModel; d++) x[i][d] += tmpOut[d];
-        layerNormInPlace(x[i], blk.n1W, blk.n1B);
+        for (let i = 0; i < M; i++) {
+          tmpH.fill(0);
+          const qi = Q[i];
+          for (let h = 0; h < nHeads; h++) {
+            const hOff = h * dHead;
+            let maxA = -1e30;
+            for (let j = 0; j < M; j++) {
+              if (!padMask[j]) {
+                attnBuf[j] = -1e9;
+                continue;
+              }
+              const kj = K[j];
+              let dot = 0;
+              for (let d = 0; d < dHead; d++) dot += qi[hOff + d] * kj[hOff + d];
+              const a = dot * scale + ebAll[(i * M + j) * nHeads + h];
+              attnBuf[j] = a;
+              if (a > maxA) maxA = a;
+            }
+            let sumExp = 0;
+            for (let j = 0; j < M; j++) {
+              const w = Math.exp(attnBuf[j] - maxA);
+              attnBuf[j] = w;
+              sumExp += w;
+            }
+            const invSum = 1 / Math.max(sumExp, 1e-12);
+            for (let j = 0; j < M; j++) {
+              const w = attnBuf[j] * invSum;
+              const vj = V[j];
+              for (let d = 0; d < dHead; d++) tmpH[hOff + d] += w * vj[hOff + d];
+            }
+          }
+          linearRow(tmpH, blk.oW, blk.oB, tmpOut);
+          for (let d = 0; d < dModel; d++) arr[i][d] += tmpOut[d];
+          layerNormInPlace(arr[i], blk.n1W, blk.n1B);
 
-        // FFN
-        linearRow(x[i], blk.f0W, blk.f0B, tmpFfn);
-        for (let d = 0; d < tmpFfn.length; d++) tmpFfn[d] = gelu(tmpFfn[d]);
-        linearRow(tmpFfn, blk.f2W, blk.f2B, tmpOut);
-        for (let d = 0; d < dModel; d++) x[i][d] += tmpOut[d];
-        layerNormInPlace(x[i], blk.n2W, blk.n2B);
+          linearRow(arr[i], blk.f0W, blk.f0B, tmpFfn);
+          for (let d = 0; d < tmpFfn.length; d++) tmpFfn[d] = gelu(tmpFfn[d]);
+          linearRow(tmpFfn, blk.f2W, blk.f2B, tmpOut);
+          for (let d = 0; d < dModel; d++) arr[i][d] += tmpOut[d];
+          layerNormInPlace(arr[i], blk.n2W, blk.n2B);
+        }
+      }
+    }
+
+    if (thinkEmb) {
+      for (let i = 0; i < M; i++) {
+        for (let d = 0; d < dModel; d++) x[i][d] += thinkEmb[0][d];
+      }
+    }
+    runBlocksInPlace(x);
+
+    if (thinkEmb && nThink > 1) {
+      for (let t = 1; t < nThink; t++) {
+        const h2 = Array.from({ length: M }, (_, i) => {
+          const row = Float32Array.from(x[i]);
+          for (let d = 0; d < dModel; d++) row[d] += thinkEmb[t][d];
+          return row;
+        });
+        runBlocksInPlace(h2);
+        for (let i = 0; i < M; i++) {
+          for (let d = 0; d < dModel; d++) x[i][d] += thinkGate * (h2[i][d] - x[i][d]);
+        }
       }
     }
 
