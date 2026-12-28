@@ -15,7 +15,8 @@ OUT = REPO / "enterprise-grid-v9-neural"
 sys.path.insert(0, str(V2))
 import policy as v2p  # noqa: E402
 
-MODEL = "enterprise-grid-reviewer:4b-q4_K_M"
+MODEL = sys.argv[1] if len(sys.argv) > 1 else "enterprise-grid-reviewer:4b-q4_K_M"
+OUT_NAME = sys.argv[2] if len(sys.argv) > 2 else "reviewer_4b_v2_blind_results.json"
 DESKS = ["Quality assurance", "Communication", "Research"]  # 3-desk lean quorum (2-of-3 holds)
 
 
@@ -105,7 +106,7 @@ def main():
         },
         "by_challenge": {k: f"{v[0]}/{v[1]}" for k, v in sorted(by_challenge.items())},
     }
-    (OUT / "reviewer_4b_v2_blind_results.json").write_text(json.dumps(summary, indent=2))
+    (OUT / OUT_NAME).write_text(json.dumps(summary, indent=2))
     print("\nBLIND V2 HOLDOUT SUMMARY:", json.dumps(summary, indent=2))
 
 
