@@ -1,0 +1,160 @@
+{
+  "version": "universal-graph-transformer-v9-5-coevolved-t4",
+  "int8_sha256": "b70a9500262576c9d4f7e6c2810d8108a5d1dece317a60ae8655e5295d905efe",
+  "int8_kb": 2003,
+  "elapsed_sec": 452.2,
+  "phase_a_sentinel_grid_helped_adapters": "1/4",
+  "physics_noimm_beats_greedy": "5/5",
+  "original_7_beats_greedy": "6/7",
+  "phase_a_adapters": {
+    "forge": {
+      "cold_adapter": 2.513,
+      "ugt_guided_adapter": 2.467,
+      "ugt_v9": 2.418,
+      "sentinel_grid_helped_adapter": false,
+      "adapter_beat_ugt_v9": true
+    },
+    "gravity_orbital": {
+      "cold_adapter": -13.669,
+      "ugt_guided_adapter": -12.374,
+      "ugt_v9": -12.179,
+      "sentinel_grid_helped_adapter": true,
+      "adapter_beat_ugt_v9": false
+    },
+    "heat_wave_pde": {
+      "cold_adapter": -739.12,
+      "ugt_guided_adapter": -741.437,
+      "ugt_v9": -740.164,
+      "sentinel_grid_helped_adapter": false,
+      "adapter_beat_ugt_v9": false
+    },
+    "warehouse": {
+      "cold_adapter": 1030.36,
+      "ugt_guided_adapter": 1029.18,
+      "ugt_v9": 1029.15,
+      "sentinel_grid_helped_adapter": false,
+      "adapter_beat_ugt_v9": true
+    }
+  },
+  "phase_b_mining": {
+    "forge": {
+      "disagreements": 65,
+      "total_steps": 480,
+      "mined_rows": 610
+    },
+    "gravity_orbital": {
+      "disagreements": 31,
+      "total_steps": 1920,
+      "mined_rows": 1982
+    },
+    "heat_wave_pde": {
+      "disagreements": 62,
+      "total_steps": 1600,
+      "mined_rows": 1724
+    },
+    "warehouse": {
+      "disagreements": 20,
+      "total_steps": 1914,
+      "mined_rows": 1954
+    }
+  },
+  "after_physics": {
+    "1_gravity_orbital": {
+      "label": "Gravity & Orbital Control (Velocity-Verlet 1/r^2)",
+      "v9_raw_noimm": -11.454,
+      "v9_full": -12.997,
+      "greedy": -17.223,
+      "strong_physics": -10.958,
+      "random": -45.325,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 98.6,
+      "full_pct_of_strong": 94.1
+    },
+    "2_energy_flow_kirchhoff": {
+      "label": "Energy Flow & Grid Conservation (Kirchhoff I^2*R)",
+      "v9_raw_noimm": -11.424,
+      "v9_full": -11.384,
+      "greedy": -13.367,
+      "strong_physics": -11.179,
+      "random": -35.775,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 99.0,
+      "full_pct_of_strong": 99.2
+    },
+    "3_truss_geometry": {
+      "label": "2D Structural Truss Geometry (FEM K*u=F & Buckling)",
+      "v9_raw_noimm": -912.126,
+      "v9_full": -910.987,
+      "greedy": -1319.83,
+      "strong_physics": -910.987,
+      "random": -1965.001,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 99.9,
+      "full_pct_of_strong": 100.0
+    },
+    "4_heat_wave_pde": {
+      "label": "2D Advection-Diffusion-Reaction Energy Flux PDE",
+      "v9_raw_noimm": -741.91,
+      "v9_full": -739.164,
+      "greedy": -804.966,
+      "strong_physics": -738.603,
+      "random": -847.757,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 97.0,
+      "full_pct_of_strong": 99.5
+    },
+    "5_telemetry_fault_triage": {
+      "label": "Noisy Telemetry & Sensor-Spoofing Fault Triage",
+      "v9_raw_noimm": -55.748,
+      "v9_full": -55.676,
+      "greedy": -153.997,
+      "strong_physics": -55.833,
+      "random": -282.188,
+      "noimm_beats_greedy": true,
+      "full_beats_greedy": true,
+      "noimm_pct_of_strong": 100.0,
+      "full_pct_of_strong": 100.1
+    }
+  },
+  "after_original_7": {
+    "forge": {
+      "model": 2.441,
+      "greedy": 2.523,
+      "beats_greedy": false
+    },
+    "inventory": {
+      "model": -136.6,
+      "greedy": -150.554,
+      "beats_greedy": true
+    },
+    "civic_grid": {
+      "model": -131.584,
+      "greedy": -164.78,
+      "beats_greedy": true
+    },
+    "microgrid": {
+      "model": -43.912,
+      "greedy": -68.179,
+      "beats_greedy": true
+    },
+    "aoe_triage": {
+      "model": 6.0,
+      "greedy": 2.07,
+      "beats_greedy": true
+    },
+    "supply_chain": {
+      "model": 40.904,
+      "greedy": 32.046,
+      "beats_greedy": true
+    },
+    "warehouse": {
+      "model": 1029.04,
+      "greedy": 922.59,
+      "beats_greedy": true
+    }
+  }
+}
