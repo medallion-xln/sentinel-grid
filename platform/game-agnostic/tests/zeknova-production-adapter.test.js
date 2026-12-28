@@ -20,7 +20,7 @@ test('ZekNova adapter is registered under exact production identity and R0', asy
   const registration = await zeknova();
   assert.equal(registration.manifest.gameId, 'zeknova');
   assert.equal(registration.manifest.adapterId, 'zeknova-stage1az-shadow-adapter');
-  assert.equal(registration.manifest.adapterVersion, '1.0.0');
+  assert.equal(registration.manifest.adapterVersion, '0.1.0');
   assert.equal(registration.manifest.authority.tier, 'R0');
   assert.equal(registration.manifest.authority.executionInterface, false);
   assert.equal(registration.certificationProfile, 'zeknova-parity-r0');

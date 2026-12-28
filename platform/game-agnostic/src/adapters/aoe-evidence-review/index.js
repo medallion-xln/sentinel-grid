@@ -15,7 +15,7 @@ import { verifyEvidence, evidenceExperts, assessExperts, conditionCovered, compa
 export const AOE_GAME_ID = 'aoe-evidence-review';
 export const AOE_SCHEMA_ID = 'aoe-evidence-review/observation';
 export const AOE_OBSERVER_ID = 'aoe-reviewer';
-export const AOE_ADAPTER_VERSION = '2.3.0';
+export const AOE_ADAPTER_VERSION = '0.1.0';
 export const AOE_KERNEL_VERSION = KERNEL_VERSION;
 
 const EVIDENCE_STATES = ['missing', 'unresolved', 'cited', 'abstained'];

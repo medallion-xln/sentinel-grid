@@ -118,7 +118,7 @@ export function createAdapter(configuration) {
         contractVersion: 1,
         gameId: 'zeknova',
         adapterId: 'zeknova-stage1az-shadow-adapter',
-        adapterVersion: '1.0.0',
+        adapterVersion: '0.1.0',
         deterministic: true,
         observationSchemas: [{
           schemaId: 'zeknova/stage1az-faction-observation-592',

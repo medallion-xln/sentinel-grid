@@ -33,7 +33,7 @@ export function createAdapter({ nodeLimit = 20000 } = {}) {
       contractVersion: CONTRACT_VERSION,
       gameId,
       adapterId: gameId + '-adapter',
-      adapterVersion: '1.0.0',
+      adapterVersion: '0.1.0',
       deterministic: true,
       observationSchemas: [{ schemaId, schemaVersion: 1, variableSize: false }],
       capabilities: {

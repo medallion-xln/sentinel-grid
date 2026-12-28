@@ -16,7 +16,7 @@ export function createAdapter(configuration) {
       const manifest = referenceRescueAdapter.manifest();
       return {
         ...manifest,
-        adapterVersion: '1.1.0',
+        adapterVersion: '0.1.0',
         metadata: {
           ...manifest.metadata,
           packageMode: 'external-production-adapter',

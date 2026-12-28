@@ -87,7 +87,7 @@ export function createAdapter({ facilityCount }) {
     manifest() {
       return {
         contractVersion: CONTRACT_VERSION, gameId, adapterId: 'civic-grid-adapter',
-        adapterVersion: '1.0.0', deterministic: true,
+        adapterVersion: '0.1.0', deterministic: true,
         observationSchemas: [{ schemaId, schemaVersion: 1, variableSize: true }],
         capabilities: { imperfectInformation: true, stochasticTransitions: false,
           simultaneousActions: false, variableObservationSize: true },

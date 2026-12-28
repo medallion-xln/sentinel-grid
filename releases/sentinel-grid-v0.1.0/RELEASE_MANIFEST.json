@@ -1,0 +1,67 @@
+{
+  "name": "Sentinel Grid",
+  "version": "0.1.0",
+  "releaseDate": "2026-12-28",
+  "lineage": "Renamed/promoted from research checkpoint UGT v11 (8-hop recurrent geometric & physics-informed AlphaZero Graph Transformer)",
+  "weights": {
+    "file": "sentinel_grid_v0_1_0_int8.json",
+    "format": "INT8 per-row quantized JSON",
+    "sizeBytes": 2068680,
+    "sha256": "b531a452549cab0b0d1d34d1cca1f1b39b75ab52eb0851451517f49d876f7af8",
+    "architecture": {
+      "nodeDim": 20,
+      "edgeDim": 8,
+      "dModel": 128,
+      "nHeads": 4,
+      "nLayers": 4,
+      "nThink": 2,
+      "effectiveHops": 8,
+      "nEnsemble": 4
+    }
+  },
+  "runtime": {
+    "nodeKernel": "platform/game-agnostic/src/neural/sentinel-grid-v0.1.0-kernel.mjs",
+    "authority": {
+      "tier": "R0",
+      "canDispatch": false,
+      "canMutateLiveWorld": false
+    }
+  },
+  "adaptersVersion": "0.1.0",
+  "adapters": {
+    "builtIn": [
+      "aoe-evidence-review-adapter@0.1.0",
+      "reference-token-race-adapter@0.1.0",
+      "reference-grid-rescue-adapter@0.1.0"
+    ],
+    "production": [
+      "@sentinel-grid-adapters/aoe-evidence-review@0.1.0",
+      "@sentinel-grid-adapters/civic-grid@0.1.0",
+      "@sentinel-grid-adapters/reference-grid-rescue@0.1.0",
+      "@sentinel-grid-adapters/reference-production-arena@0.1.0",
+      "@sentinel-grid-adapters/reference-token-race@0.1.0",
+      "@sentinel-grid-adapters/warehouse-robotics@0.1.0",
+      "@sentinel-grid-adapters/zeknova-stage1az-shadow@0.1.0"
+    ]
+  },
+  "verifiedBenchmarks": {
+    "officialSolomon25LnsGapPct": 0.67,
+    "officialTaillard15x15N5TabuGapPct": 6.59,
+    "officialTaillard15x15RawSingleShotGapPct": 20.79,
+    "physics5NoImmBeatsGreedy": "5/5 (97.1%-100.1% of real numerical solvers)",
+    "millenniumProxiesPlusLs": {
+      "3satPct": 99.61,
+      "vertexCover": -9.28,
+      "3coloring": 0.0,
+      "yangMillsSpinGlass": 23.97,
+      "navierStokesFlow": -2168.5
+    },
+    "llmReasoning4": {
+      "blocksworldPct": 86.7,
+      "zebraLogicPct": 80.0,
+      "arc2dPct": 100.0,
+      "bbhSpatialNavPct": 100.0
+    },
+    "node22Parity": "100/100"
+  }
+}
