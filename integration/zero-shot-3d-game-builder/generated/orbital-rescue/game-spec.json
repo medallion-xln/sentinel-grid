@@ -1,0 +1,213 @@
+{
+  "schema": "sentinel-grid.zero-shot-3d-game.v1",
+  "sentinelVersion": "0.1.3",
+  "weightsSha256": "b3c4e58f1856f27c3cb8aaa72f0a8914b911edb0a64f3764ca2afc2c0d5eb55d",
+  "seed": 1918828695,
+  "concept": "Orbital gravity rescue with Kirchhoff energy relays and asteroid hazards",
+  "title": "Orbital gravity rescue with Kirchhoff energy...",
+  "palette": {
+    "bg": "#070b1a",
+    "fog": "#0b122b",
+    "player": "#79ffed",
+    "well": "#9ca5ff",
+    "relay": "#ffc555",
+    "hazard": "#ff5474",
+    "goal": "#42d4b3"
+  },
+  "physicsProfile": {
+    "gravityConstant": 14.5,
+    "drag": 0.988,
+    "thrustPower": 16,
+    "relayConductance": 1.35,
+    "hazardDamage": 26,
+    "arenaRadius": 28
+  },
+  "spawn": {
+    "x": 0,
+    "y": 0,
+    "z": 18
+  },
+  "entities": [
+    {
+      "id": "well-1",
+      "kind": "well",
+      "x": 15.17,
+      "y": 4.19,
+      "z": 0.96,
+      "radius": 2.6,
+      "mass": 8
+    },
+    {
+      "id": "well-2",
+      "kind": "well",
+      "x": -3.05,
+      "y": 0.28,
+      "z": 3.92,
+      "radius": 2.6,
+      "mass": 8
+    },
+    {
+      "id": "relay-1",
+      "kind": "relay",
+      "x": -0.2,
+      "y": -0.56,
+      "z": -7.94,
+      "radius": 1.4,
+      "mass": 3
+    },
+    {
+      "id": "relay-2",
+      "kind": "relay",
+      "x": -7.15,
+      "y": -2.15,
+      "z": -1.27,
+      "radius": 1.4,
+      "mass": 3
+    },
+    {
+      "id": "relay-3",
+      "kind": "relay",
+      "x": 11.93,
+      "y": 2.14,
+      "z": 16.4,
+      "radius": 1.4,
+      "mass": 3
+    },
+    {
+      "id": "hazard-1",
+      "kind": "hazard",
+      "x": -0.23,
+      "y": -0.36,
+      "z": -4.81,
+      "radius": 1.6,
+      "mass": 4
+    },
+    {
+      "id": "hazard-2",
+      "kind": "hazard",
+      "x": 7.46,
+      "y": 1.97,
+      "z": 1.8,
+      "radius": 1.6,
+      "mass": 4
+    },
+    {
+      "id": "hazard-3",
+      "kind": "hazard",
+      "x": -4.83,
+      "y": -2.13,
+      "z": 19.58,
+      "radius": 1.6,
+      "mass": 4
+    },
+    {
+      "id": "hazard-4",
+      "kind": "hazard",
+      "x": -19.75,
+      "y": -1.69,
+      "z": -13.09,
+      "radius": 1.6,
+      "mass": 4
+    },
+    {
+      "id": "goal-1",
+      "kind": "goal",
+      "x": -5.77,
+      "y": 1.24,
+      "z": -4.19,
+      "radius": 1.3,
+      "mass": 2
+    },
+    {
+      "id": "goal-2",
+      "kind": "goal",
+      "x": 1.41,
+      "y": 0.64,
+      "z": 1.96,
+      "radius": 1.3,
+      "mass": 2
+    },
+    {
+      "id": "goal-3",
+      "kind": "goal",
+      "x": -17.07,
+      "y": 3.71,
+      "z": 16.11,
+      "radius": 1.3,
+      "mass": 2
+    },
+    {
+      "id": "goal-4",
+      "kind": "goal",
+      "x": 16.87,
+      "y": -4.44,
+      "z": 13.12,
+      "radius": 1.3,
+      "mass": 2
+    }
+  ],
+  "energyLinks": [
+    {
+      "from": "relay-1",
+      "to": "relay-2",
+      "conductance": 1.35
+    },
+    {
+      "from": "relay-2",
+      "to": "relay-3",
+      "conductance": 1.35
+    },
+    {
+      "from": "relay-3",
+      "to": "relay-1",
+      "conductance": 1.35
+    },
+    {
+      "from": "relay-2",
+      "to": "goal-1",
+      "conductance": 0.75
+    },
+    {
+      "from": "relay-2",
+      "to": "goal-2",
+      "conductance": 0.75
+    },
+    {
+      "from": "relay-2",
+      "to": "goal-3",
+      "conductance": 0.75
+    },
+    {
+      "from": "relay-3",
+      "to": "goal-4",
+      "conductance": 0.75
+    }
+  ],
+  "authority": {
+    "tier": "R0",
+    "canDispatch": false,
+    "canMutateLiveWorld": false
+  },
+  "architectMeta": {
+    "sentinelCalls": 13,
+    "buildLatencyMs": 8323.24,
+    "playtestSentinel": {
+      "goalsCollected": 3,
+      "totalGoals": 4,
+      "hullRemaining": 90.9,
+      "energyRemaining": 100,
+      "solved": false,
+      "score": 345.4
+    },
+    "playtestRandom": {
+      "goalsCollected": 0,
+      "totalGoals": 4,
+      "hullRemaining": 100,
+      "energyRemaining": 100,
+      "solved": false,
+      "score": 50
+    },
+    "verifiedPlayable": true,
+    "sentinelBeatsRandom": true
+  }
+}
