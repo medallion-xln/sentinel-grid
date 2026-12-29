@@ -1,0 +1,61 @@
+{
+  "name": "Sentinel Grid",
+  "version": "0.1.1",
+  "releaseDate": "2026-12-28",
+  "versioningPolicy": "Patch increments (+0.0.1) by default until minor bump (+0.1) is explicitly requested",
+  "lineage": "Promoted from v0.2.0-rc2 (Win-Filtered Specialist Cross-Transfer + Warm-Started Zero-Gate Specialists on top of Sentinel Grid v0.1.0)",
+  "weights": {
+    "file": "sentinel_grid_v0_1_1_int8.json",
+    "format": "INT8 per-row quantized JSON",
+    "sizeBytes": 2010656,
+    "sha256": "c7d2e80a484e0dec885bd392fe97a63bc7d8a168143d56f15d66b94775970650",
+    "architecture": {
+      "nodeDim": 20,
+      "edgeDim": 8,
+      "dModel": 128,
+      "nHeads": 4,
+      "nLayers": 4,
+      "nThink": 2,
+      "effectiveHops": 8,
+      "nEnsemble": 4
+    }
+  },
+  "runtime": {
+    "nodeKernel": "platform/game-agnostic/src/neural/sentinel-grid-v0.1.1-kernel.mjs",
+    "authority": {
+      "tier": "R0",
+      "canDispatch": false,
+      "canMutateLiveWorld": false
+    }
+  },
+  "verifiedBenchmarks": {
+    "officialSolomon25LsGapPct": 18.92,
+    "officialTaillard15x15RawSingleShotGapPct": 20.45,
+    "officialTaillard15x15LsGapPct": 17.3,
+    "physics5NoImmBeatsGreedy": "5/5 (Kirchhoff -12.30, 2D PDE -759.83, Telemetry -51.79 improved over v0.1.0)",
+    "millenniumProxies": {
+      "3satRawPct": 97.61,
+      "3satLsPct": 99.65,
+      "vertexCoverRaw": -9.32,
+      "3coloringLs": 0.0,
+      "yangMillsSpinGlassRaw": 18.89,
+      "yangMillsSpinGlassLs": 23.98,
+      "navierStokesFlowRaw": -2202.9
+    },
+    "adapterDomainsGeneralist": {
+      "civic": -139.389,
+      "warehouse": 1030.767,
+      "aoe": 6.0,
+      "supply": 40.712,
+      "forge": 2.403
+    },
+    "specialistsHomeWithInvariantBridge": {
+      "forge": 2.54,
+      "warehouse": 935.633,
+      "supply": 39.765,
+      "aoe": 6.0,
+      "civic": -139.391
+    },
+    "node22Parity": "100/100"
+  }
+}
