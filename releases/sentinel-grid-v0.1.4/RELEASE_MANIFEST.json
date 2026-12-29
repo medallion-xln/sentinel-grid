@@ -1,0 +1,43 @@
+{
+  "name": "Sentinel Grid",
+  "version": "0.1.4",
+  "releaseDate": "2026-12-29",
+  "versioningPolicy": "Patch increments (+0.0.1) by default until minor bump (+0.1) is explicitly requested",
+  "lineage": "Imperfect-Information Paired-Experimentation & Zero-Conflict Coordination (cinema-grid) warm-started directly from official Sentinel Grid v0.1.3 INT8 with L2=0.65 anchoring + 5-physics replay",
+  "weights": {
+    "file": "sentinel_grid_v0_1_4_int8.json",
+    "format": "INT8 per-row quantized JSON",
+    "sizeBytes": 2010624,
+    "sha256": "d79fb2d0c02aa7a2341df7e499a97e86ac73b8e810f55369a8699447f951d0f4",
+    "architecture": {
+      "nodeDim": 20,
+      "edgeDim": 8,
+      "dModel": 128,
+      "nHeads": 4,
+      "nLayers": 4,
+      "nThink": 2,
+      "effectiveHops": 8,
+      "nEnsemble": 4
+    }
+  },
+  "runtime": {
+    "nodeKernel": "platform/game-agnostic/src/neural/sentinel-grid-v0.1.4-kernel.mjs",
+    "authority": {
+      "tier": "R0",
+      "canDispatch": false,
+      "canMutateLiveWorld": false
+    }
+  },
+  "verifiedBenchmarks": {
+    "cinemaGridHeldOut": {
+      "standardFullCorrectPct": 88.89,
+      "standardFullConflicts": 0.0,
+      "standardNoImmCorrectPct": 85.45,
+      "standardNoImmLearning": 3.3651,
+      "disruptionNoImmCorrectPct": 82.54,
+      "disruptionNoImmLearning": 3.3968
+    },
+    "warmStartBase": "sentinel-grid-v0.1.3",
+    "node22Parity": "100/100"
+  }
+}
