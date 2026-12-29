@@ -58,7 +58,7 @@ AGENT_SPECS = {
     "picasso": {
         "name": "Picasso",
         "role": "Generative 3D, World-Model, Architecture & Simulation Architect",
-        "actions": ["video-game", "world-model", "advanced-architecture", "simulation", "simulated-environment"],
+        "actions": ["video-game", "world-model", "advanced-architecture", "simulation", "simulated-environment", "animated-newsletter"],
         "profile_vec": [0.85, 0.92, 0.90, 0.99, 0.82, 0.94, 0.92, 0.84],
         "physics_idx": [0, 2, 3],
     },
