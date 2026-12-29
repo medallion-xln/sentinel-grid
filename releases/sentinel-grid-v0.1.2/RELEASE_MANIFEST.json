@@ -1,0 +1,65 @@
+{
+  "name": "Sentinel Grid",
+  "version": "0.1.2",
+  "releaseDate": "2026-12-28",
+  "versioningPolicy": "Patch increments (+0.0.1) by default until minor bump (+0.1) is explicitly requested",
+  "lineage": "AlphaProof Nexus Proof-DAG Structural Distillation on top of Sentinel Grid v0.1.1 (source: google-deepmind/alphaproof-nexus-results, Apache-2.0 / CC-BY 4.0)",
+  "weights": {
+    "file": "sentinel_grid_v0_1_2_int8.json",
+    "format": "INT8 per-row quantized JSON",
+    "sizeBytes": 2010478,
+    "sha256": "2f9f3742a5f994e435345551a6621a12f0f97f899d3de48f20703f4d07a1d751",
+    "architecture": {
+      "nodeDim": 20,
+      "edgeDim": 8,
+      "dModel": 128,
+      "nHeads": 4,
+      "nLayers": 4,
+      "nThink": 2,
+      "effectiveHops": 8,
+      "nEnsemble": 4
+    }
+  },
+  "runtime": {
+    "nodeKernel": "platform/game-agnostic/src/neural/sentinel-grid-v0.1.2-kernel.mjs",
+    "authority": {
+      "tier": "R0",
+      "canDispatch": false,
+      "canMutateLiveWorld": false
+    }
+  },
+  "verifiedBenchmarks": {
+    "alphaproofNexusHeldOutErdosAndGraphs": {
+      "steps": 243,
+      "criticalConeFullPct": 97.94,
+      "criticalConeNoImmPct": 98.35,
+      "exactNextLemmaPct": 69.96,
+      "localGreedyConePct": 83.54,
+      "localGreedyExactPct": 50.62
+    },
+    "llmReasoning4": {
+      "blocksworldPct": 86.7,
+      "zebraLogicLsPct": 80.0,
+      "arc2dPct": 100.0,
+      "bbhSpatialNavPct": 100.0
+    },
+    "officialSolomon25LsGapPct": 18.71,
+    "officialTaillard15x15LsGapPct": 17.44,
+    "millenniumProxies": {
+      "3satLsPct": 99.65,
+      "vertexCoverLs": -9.3,
+      "3coloringRaw": -0.7,
+      "3coloringLs": 0.0,
+      "yangMillsSpinGlassLs": 24.067,
+      "navierStokesFlowRaw": -2214.2
+    },
+    "physics5NoImm": {
+      "gravity": -12.426,
+      "kirchhoff": -12.28,
+      "trussFem": -951.601,
+      "heatWavePde": -756.033,
+      "telemetry": -51.746
+    },
+    "node22Parity": "100/100"
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "version": "0.1.2",
+  "source": "google-deepmind/alphaproof-nexus-results (Apache-2.0 / CC-BY 4.0)",
+  "device": "mps",
+  "elapsed_sec": 348.8,
+  "weights_sha256": "2f9f3742a5f994e435345551a6621a12f0f97f899d3de48f20703f4d07a1d751",
+  "weights_kb": 1963.4,
+  "apn_corpus": {
+    "total_dags": 68,
+    "categories": {
+      "AI_AdditiveCombinatorics": 1,
+      "AI_AlgebraicGeometry": 7,
+      "AI_Graphs": 2,
+      "AI_Optimization": 1,
+      "ErdosProblems": 9,
+      "OEIS": 37,
+      "StacksProject": 11
+    },
+    "train_dags": 57,
+    "held_out_unseen_field_dags": 11,
+    "held_out_fields": [
+      "AI_Graphs",
+      "AI_QuantumOptics",
+      "ErdosProblems"
+    ]
+  },
+  "apn_held_out_before_vs_after": {
+    "local_greedy": {
+      "n_steps": 243,
+      "critical_cone_acc_pct": 83.54,
+      "exact_next_lemma_acc_pct": 50.62
+    },
+    "v0_1_1_full": {
+      "n_steps": 243,
+      "critical_cone_acc_pct": 81.07,
+      "exact_next_lemma_acc_pct": 47.74
+    },
+    "v0_1_1_noimm": {
+      "n_steps": 243,
+      "critical_cone_acc_pct": 51.03,
+      "exact_next_lemma_acc_pct": 20.99
+    },
+    "v0_1_2_full": {
+      "n_steps": 243,
+      "critical_cone_acc_pct": 97.94,
+      "exact_next_lemma_acc_pct": 69.96
+    },
+    "v0_1_2_noimm": {
+      "n_steps": 243,
+      "critical_cone_acc_pct": 98.35,
+      "exact_next_lemma_acc_pct": 69.96
+    }
+  },
+  "llm_reasoning_v0_1_1": [
+    {
+      "benchmark": "1. PlanBench: Blocksworld (4-Block Multi-Step)",
+      "ugt_v9_5_solved_pct": 86.7,
+      "greedy_solved_pct": 66.7,
+      "qwen3_4b_solved_pct": 6.7,
+      "ugt_p50_ms": 32.8,
+      "qwen3_p50_ms": 609.5
+    },
+    {
+      "benchmark": "2. ZebraLogic: 4-House Constraint Logic (CSP)",
+      "ugt_v9_5_raw_pct": 46.7,
+      "ugt_v9_5_plus_ls_pct": 80.0,
+      "qwen3_4b_solved_pct": 80.0,
+      "ugt_p50_ms": 31.7,
+      "qwen3_p50_ms": 796.2
+    },
+    {
+      "benchmark": "3. ARC-Style 2D Geometric Grid Transformation",
+      "ugt_v9_5_solved_pct": 93.3,
+      "qwen3_4b_solved_pct": 0.0,
+      "ugt_p50_ms": 17.7,
+      "qwen3_p50_ms": 1915.5
+    },
+    {
+      "benchmark": "4. BBH-Style 2D Spatial Navigation (5x5 Walls)",
+      "ugt_v9_5_solved_pct": 93.3,
+      "greedy_solved_pct": 46.7,
+      "qwen3_4b_solved_pct": 0.0,
+      "ugt_p50_ms": 60.7,
+      "qwen3_p50_ms": 966.0
+    }
+  ],
+  "llm_reasoning_v0_1_2": [
+    {
+      "benchmark": "1. PlanBench: Blocksworld (4-Block Multi-Step)",
+      "ugt_v9_5_solved_pct": 86.7,
+      "greedy_solved_pct": 66.7,
+      "qwen3_4b_solved_pct": 6.7,
+      "ugt_p50_ms": 37.2,
+      "qwen3_p50_ms": 606.0
+    },
+    {
+      "benchmark": "2. ZebraLogic: 4-House Constraint Logic (CSP)",
+      "ugt_v9_5_raw_pct": 33.3,
+      "ugt_v9_5_plus_ls_pct": 80.0,
+      "qwen3_4b_solved_pct": 80.0,
+      "ugt_p50_ms": 31.8,
+      "qwen3_p50_ms": 743.3
+    },
+    {
+      "benchmark": "3. ARC-Style 2D Geometric Grid Transformation",
+      "ugt_v9_5_solved_pct": 100.0,
+      "qwen3_4b_solved_pct": 0.0,
+      "ugt_p50_ms": 16.9,
+      "qwen3_p50_ms": 1235.6
+    },
+    {
+      "benchmark": "4. BBH-Style 2D Spatial Navigation (5x5 Walls)",
+      "ugt_v9_5_solved_pct": 100.0,
+      "greedy_solved_pct": 46.7,
+      "qwen3_4b_solved_pct": 0.0,
+      "ugt_p50_ms": 65.3,
+      "qwen3_p50_ms": 955.5
+    }
+  ],
+  "physics_5_v0_1_2": {
+    "1_gravity_orbital": -12.426,
+    "2_energy_flow_kirchhoff": -12.28,
+    "3_truss_geometry": -951.601,
+    "4_heat_wave_pde": -756.033,
+    "5_telemetry_fault_triage": -51.746
+  },
+  "or_and_millennium_v0_1_2": {
+    "solomon_25_raw_gap_pct": 54.93,
+    "solomon_25_ls_gap_pct": 18.71,
+    "taillard_15x15_raw_gap_pct": 21.72,
+    "taillard_15x15_ls_gap_pct": 17.44,
+    "millennium": {
+      "3sat": {
+        "raw": 97.49,
+        "ls": 99.647
+      },
+      "vertex_cover": {
+        "raw": -9.34,
+        "ls": -9.3
+      },
+      "3coloring": {
+        "raw": -0.7,
+        "ls": 0.0
+      },
+      "spin_glass": {
+        "raw": 18.409,
+        "ls": 24.067
+      },
+      "flow": {
+        "raw": -2214.222,
+        "ls": -2180.673
+      }
+    }
+  }
+}
