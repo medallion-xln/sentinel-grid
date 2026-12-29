@@ -9,6 +9,10 @@
  *   - Never publishes posts, sends messages, or mutates external social accounts.
  *   - Conforms strictly to Sentinel Grid R0 SDK (`runAdapterConformance`).
  */
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CONTRACT_VERSION } from '../../core/constants.js';
 import { actionKey } from '../../core/contracts.js';
 import { defineAdapter } from '../../sdk/define-adapter.js';
@@ -409,5 +413,183 @@ export function recommendSocialTurn({
       latencyMs: Number(out.latencyMs.toFixed(2)),
     }),
     authority: Object.freeze({ tier: 'R0', canDispatch: false, canMutateLiveWorld: false }),
+  });
+}
+
+// --- Live 8-Action T4-Trained Milo NL-Execution & Accessibility Head (`v0.1.4`) ---
+const __miloDir = path.dirname(fileURLToPath(import.meta.url));
+const MILO_NL_HEAD_PATH = path.join(__miloDir, 'weights', 'milo_nl_exec_a11y_v0_1_4_int8.json');
+const SQRT_2_PI = Math.sqrt(2 / Math.PI);
+let cachedMiloNLHead = null;
+
+const MILO_NL_LEXICONS = [
+  /\b(hey|hi|hello|morning|evening|haha|lol|vibe|chat|coffee|tea|buddy|glad|missed|cheered|sane|walk|energy|grind|survived|calm|appreciate)\b/gi,
+  /\b(priorit|deadline|budget|trade[- ]?off|feedback|scope|bottleneck|risk|debug|decide|weigh|urgent|pricing|conversion|contractor|qa|sequence|constraint|reality check|blunt)\b/gi,
+  /\b(post|caption|linkedin|instagram|announcement|mastodon|carousel|subscribers|update|copy|x\b|drop|workshop|founder note|celebration note)\b/gi,
+  /\b(video|reel|tiktok|script|shot|storyboard|clip|b-roll|voiceover|vertical|teaser|unboxing|demo|seconds?|20s|25s|30s|15-second|visual beats|camera cues)\b/gi,
+  /\b(comment|reply|respond|follower|dm|viewer|reader|thread|shoutout|thank|write back|message|fan|asked|answer)\b/gi,
+  /\b(small|strain|squint|dizzy|vertigo|motion|animation|keyboard|tab\b|arrow|contrast|glare|sunlight|screen reader|voiceover|silent|tiny|thumb|phone|iphone|bigger|font|cramped|low vision|headache|drifting|edges)\b/gi,
+  /\b(planet|solara|biome|desert|tundra|forest|highlands|trees|houses|cabins|sunset|dusk|snow|rain|warehouse|robots|carts|aisle|civic|facilities|pumps|celeste|campus|newsletter|game|arcade|gravity|bridge|arch|truss|ricci|curvature|sphere|surgery|aoe|citations|source|sandbox|rl\b|simulate|playable|level)\b/gi,
+];
+
+function decodeHeadMatrix(entry) {
+  const rows = entry.q.length;
+  const cols = entry.q[0].length;
+  const data = new Float32Array(rows * cols);
+  for (let r = 0; r < rows; r++) {
+    const qRow = entry.q[r];
+    const sc = entry.s[r];
+    for (let c = 0; c < cols; c++) data[r * cols + c] = qRow[c] * sc;
+  }
+  return { rows, cols, data };
+}
+
+function loadMiloNLHead() {
+  if (cachedMiloNLHead) return cachedMiloNLHead;
+  if (!existsSync(MILO_NL_HEAD_PATH)) return null;
+  const raw = readFileSync(MILO_NL_HEAD_PATH, 'utf8');
+  const doc = JSON.parse(raw);
+  const sd = doc.state_dict;
+  cachedMiloNLHead = {
+    sha256: createHash('sha256').update(raw).digest('hex'),
+    actions: doc.actions,
+    profileVec: Float32Array.from(doc.profile_vec),
+    fc1W: decodeHeadMatrix(sd['fc1.weight']),
+    fc1B: Float32Array.from(sd['fc1.bias']),
+    ln1W: Float32Array.from(sd['ln1.weight']),
+    ln1B: Float32Array.from(sd['ln1.bias']),
+    fc2W: decodeHeadMatrix(sd['fc2.weight']),
+    fc2B: Float32Array.from(sd['fc2.bias']),
+    ln2W: Float32Array.from(sd['ln2.weight']),
+    ln2B: Float32Array.from(sd['ln2.bias']),
+    outW: { rows: sd['out.weight'].length, cols: sd['out.weight'][0].length, data: Float32Array.from(sd['out.weight'].flat()) },
+    outB: Float32Array.from(sd['out.bias']),
+  };
+  return cachedMiloNLHead;
+}
+
+/**
+ * Runs the T4-trained 8-action Milo NL-Execution & Accessibility INT8 head on top of
+ * frozen Sentinel Grid v0.1.4 in strict R0 mode.
+ */
+export function classifyMiloIntentLive({ query = '', history = [], simLoad = 0.3 } = {}) {
+  const head = loadMiloNLHead();
+  if (!head) throw new Error('Milo NL-Exec & A11y INT8 head weights not found');
+  const kernel = getKernel();
+  const ql = String(query).toLowerCase().trim();
+  const words = ql.match(/[a-z0-9']+/g) || [];
+  const nWords = words.length;
+  const isShort = nWords <= 5 ? 1 : 0;
+  const isLong = nWords >= 8 ? 1 : 0;
+  const hasQ = ql.includes('?') ? 1 : 0;
+  const hasNum = /\d/.test(ql) ? 1 : 0;
+  const hits = MILO_NL_LEXICONS.map((re) => (ql.match(re) || []).length);
+  const totalHits = hits.reduce((a, b) => a + b, 0);
+  const ambig = Math.max(0, (nWords <= 5 && totalHits === 0 ? 1.4 : 0) + (nWords <= 4 && totalHits <= 1 ? 0.75 : 0) - 0.5 * isLong);
+  const raw = [...hits.map((h) => Math.min(3, h) / 1.5), ambig];
+
+  const hProj = [0, 0, 0, 0];
+  for (const w of words) {
+    for (let i = 0; i < Math.max(1, w.length - 2); i++) {
+      const hv = parseInt(createHash('md5').update(w.slice(i, i + 3)).digest('hex').slice(0, 8), 16);
+      hProj[hv % 4] += (hv >> 4) & 1 ? 1 : -1;
+    }
+  }
+  const denom = Math.max(1, Math.sqrt(nWords));
+  for (let i = 0; i < 4; i++) hProj[i] = Math.tanh(hProj[i] / denom);
+
+  const meanR = raw.reduce((a, b) => a + b, 0) / raw.length;
+  const stdR = Math.sqrt(raw.reduce((a, v) => a + (v - meanR) ** 2, 0) / raw.length) + 1e-5;
+  const z = raw.map((v) => Math.max(-2.5, Math.min(2.5, (v - meanR) / stdR)));
+  const pv = head.profileVec;
+  const nEnt = 5;
+  const nAct = head.actions.length;
+  const M = nEnt + nAct;
+  const hLen = Math.min(1, (history?.length || 0) / 6);
+
+  const nf = [
+    [1, 0, pv[0], pv[1], pv[2], pv[3], pv[4], pv[5], 1, pv[6], 0, pv[7], 0, 0, 0.9, 0.1, hProj[0], hProj[1], 1, 0.95],
+    [1, 0, Math.min(1, nWords / 25), isShort, hasQ, hasNum, Math.min(1, totalHits / 4), Number(hits[5] > 0), 1, 1, 0.1, 0.9, 0, 0, hProj[0], hProj[1], hProj[2], hProj[3], 1, 0.9],
+    [1, 0, hLen, isShort, ambig / 2, isLong, 0.8, 0.5, 1, 1, 0, 0.9, 0, 0, 0.7, 0.2, hProj[2], hProj[3], 1, 0.9],
+    [1, 0, raw[5], Number(hits[5] > 0), isShort, hasQ, 1, 0.9, 1, 1, 0, 1, 0, 0, 0.9, raw[5], 0, 0, 1, 0.95],
+    [1, 0, raw[6], simLoad, Number(hits[6] > 0), hasNum, 0.9, 0.7, 1, 1, 0, 0.9, 0, 0, 0.8, raw[6], 0, 0, 1, 0.9],
+  ];
+  for (let i = 0; i < nAct; i++) {
+    nf.push([
+      0, 1, Number(i === 0), Number(i === 1), Number(i === 2), Number(i === 3),
+      Number(i === 4), Number(i === 5), Number(i === 6), Number(i === 7),
+      raw[i], i === 7 ? ambig : raw[i] * 0.7, z[i], 0, z[i] * 0.4,
+      Number(totalHits === 0 && isShort > 0.5), hProj[0], hProj[1], 1, 0.9,
+    ]);
+  }
+  const ef = Array.from({ length: M }, () => Array.from({ length: M }, () => [0, 0, 0, 0, 0, 0, 0, 0]));
+  ef[0][1] = ef[1][0] = [1, 0, 0, Math.min(1, nWords / 20), isShort, hasQ, 0.8, 1];
+  ef[2][1] = ef[1][2] = [0, 1, 0, hLen, ambig / 2, isLong, 0.6, 0.9];
+  ef[3][1] = ef[1][3] = [0, 0, 1, raw[5], Number(hits[5] > 0), 0.9, raw[5], 1];
+  ef[4][1] = ef[1][4] = [0, 0, 1, raw[6], simLoad, 0.9, raw[6], 1];
+  for (let i = 0; i < nAct; i++) {
+    const a = nEnt + i;
+    ef[a][1] = ef[1][a] = [0, 1, 0, raw[i], isShort, hasQ, z[i], 1];
+    ef[a][3] = ef[3][a] = [0, 0, 1, i === 5 ? raw[5] : 0, 0, 0.5, raw[5], 1];
+    ef[a][4] = ef[4][a] = [0, 0, 1, i === 6 ? raw[6] : 0, simLoad, 0.5, raw[6], 1];
+  }
+
+  const sOut = kernel.infer({
+    nodeFeats: nf,
+    edgeFeats: ef,
+    padMask: Array.from({ length: M }, () => true),
+    actionMask: Array.from({ length: M }, (_, idx) => idx >= nEnt),
+  });
+
+  const lin = (x, w, b, out) => {
+    for (let r = 0; r < w.rows; r++) {
+      let acc = b[r];
+      const off = r * w.cols;
+      for (let c = 0; c < w.cols; c++) acc += w.data[off + c] * x[c];
+      out[r] = acc;
+    }
+  };
+  const ln = (vec, w, b) => {
+    let mean = 0;
+    for (let i = 0; i < vec.length; i++) mean += vec[i];
+    mean /= vec.length;
+    let v = 0;
+    for (let i = 0; i < vec.length; i++) v += (vec[i] - mean) ** 2;
+    const inv = 1 / Math.sqrt(v / vec.length + 1e-5);
+    for (let i = 0; i < vec.length; i++) vec[i] = (vec[i] - mean) * inv * w[i] + b[i];
+  };
+  const gelu = (x) => 0.5 * x * (1 + Math.tanh(SQRT_2_PI * (x + 0.044715 * x * x * x)));
+
+  const inVec = new Float32Array(128 + 20 + 8);
+  const h1 = new Float32Array(96);
+  const h2 = new Float32Array(48);
+  const out = new Float32Array(1);
+  let bestIdx = 0;
+  let bestScore = -Infinity;
+  const scores = [];
+  for (let i = 0; i < nAct; i++) {
+    inVec.set(sOut.hidden[nEnt + i], 0);
+    inVec.set(nf[nEnt + i], 128);
+    inVec.set(pv, 148);
+    lin(inVec, head.fc1W, head.fc1B, h1);
+    for (let k = 0; k < 96; k++) h1[k] = gelu(h1[k]);
+    ln(h1, head.ln1W, head.ln1B);
+    lin(h1, head.fc2W, head.fc2B, h2);
+    for (let k = 0; k < 48; k++) h2[k] = gelu(h2[k]);
+    ln(h2, head.ln2W, head.ln2B);
+    lin(h2, head.outW, head.outB, out);
+    scores.push({ action: head.actions[i], score: Number(out[0].toFixed(4)) });
+    if (out[0] > bestScore) {
+      bestScore = out[0];
+      bestIdx = i;
+    }
+  }
+  return Object.freeze({
+    selectedAction: head.actions[bestIdx],
+    trainedHeadLoaded: true,
+    headSha256: head.sha256,
+    sentinelVersion: SENTINEL_GRID_VERSION,
+    authority: Object.freeze({ tier: 'R0', canDispatch: false, canMutateLiveWorld: false }),
+    ranking: scores.sort((a, b) => b.score - a.score),
   });
 }
