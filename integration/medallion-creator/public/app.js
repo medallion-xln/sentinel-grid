@@ -133,7 +133,8 @@ function bubble(m){
  const a=node('article',null,m.role)
  if(m.role==='assistant'){
   const name=node('strong')
-  name.append(icon('sparkles'),'Milo',node('small',labels[m.mode]+(m.used?' · '+m.used+' example'+(m.used===1?'':'s'):'')+(m.social?' · Grid v0.1.1':'')+(m.learned?' · Learned format':'')))
+  const gridVer=m.sentinel?.version||(m.social?'0.1.2':null)
+  name.append(icon('sparkles'),'Milo',node('small',labels[m.mode]+(m.used?' · '+m.used+' example'+(m.used===1?'':'s'):'')+(gridVer?' · Grid v'+gridVer:'')+(m.learned?' · Learned format':'')))
   a.append(name)
  }
  a.append(node('div',m.content,'copy'))
@@ -167,11 +168,19 @@ $('new').onclick=()=>{
  if(!confirm('Clear this conversation? Saved drafts and training examples will stay.'))return
  stopVoice();db.messages=[];input.value='';$('format').value='auto';input.oninput();render()
 }
-const starters={post:'Write a social post about ',video:'Write a 20-second UGC script for ',reply:'Help me reply to this comment — '}
+const starters={
+ onboard:'Hey Milo! I’m new here — give me a quick interactive tour of Sentinel Grid and show me how to prompt you.',
+ decide:'I have 6 hours and 4 competing tasks with deadlines and dependencies — help me pick the smartest order: ',
+ post:'Write a social post about ',
+ video:'Write a 20-second UGC script for ',
+ reply:'Help me reply to this comment — '
+}
 for(const b of document.querySelectorAll('[data-kind]'))b.onclick=()=>{
- $('format').value=b.dataset.kind
- if(!input.value||Object.values(starters).includes(input.value))input.value=starters[b.dataset.kind]
+ const kind=b.dataset.kind
+ $('format').value=['onboard','decide'].includes(kind)?'chat':kind
+ if(!input.value||Object.values(starters).includes(input.value))input.value=starters[kind]
  input.focus();input.oninput()
+ if(kind==='onboard'&&!active){stage?.wave();$('compose').requestSubmit()}
 }
 function controls(){
  $('new').disabled=!!(active||recording||transcribing)

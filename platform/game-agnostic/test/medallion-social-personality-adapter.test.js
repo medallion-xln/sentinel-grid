@@ -46,6 +46,15 @@ test('Sentinel Grid v0.1.2 routes personality banter, drafting, and clarifying t
   const vague = recommendSocialTurn({ query: 'write a post', history: [], samples: [] });
   assert.equal(vague.strategy, 'ask-clarifying-question');
   assert.equal(vague.miloStageCue.mood, 'curious');
+
+  const onboard = recommendSocialTurn({
+    query: 'Hey Milo! I’m new here — give me a quick interactive tour of Sentinel Grid and show me how to prompt you.',
+    history: [],
+  });
+  assert.equal(onboard.onboarding, true);
+  assert.equal(onboard.mode, 'chat');
+  assert.equal(onboard.miloStageCue.wave, true);
+  assert.match(onboard.personaDirective, /Sentinel Grid v0\.1\.2/);
 });
 
 test('Milo adapter integrates Sentinel Grid v0.1.2 personality context and Pixal3D status without breaking contract', () => {

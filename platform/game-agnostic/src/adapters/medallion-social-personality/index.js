@@ -98,8 +98,10 @@ function extractTurnSignals({ query = '', voice = '', history = [], samples = []
   const words = ql.match(/[\p{L}\p{N}]+/gu) ?? [];
   const wordCount = words.length;
 
+  const isOnboarding =
+    /\b(new here|introduce me|interactive tour|get started|how do i (?:use|prompt)|what is sentinel grid|tour of sentinel grid|onboard)\b/i.test(ql);
   const isGreetingOrBanter =
-    /\b(hey|hi|hello|yo|sup|how are you|what'?s up|vibe|joke|laugh|chat|hang|bored|coffee|mood|milo)\b/i.test(ql) &&
+    (isOnboarding || /\b(hey|hi|hello|yo|sup|how are you|what'?s up|vibe|joke|laugh|chat|hang|bored|coffee|mood|milo)\b/i.test(ql)) &&
     !/\b(post|caption|ugc|reel|tiktok|script|reply|comment)\b/i.test(ql);
   const isPostSignal = /\b(post|caption|launch|announcement|instagram|linkedin|thread|carousel|feed)\b/i.test(ql);
   const isVideoSignal = /\b(ugc|video|reel|tiktok|shorts?|storyboard|shot|b-roll|script|30 ?sec|60 ?sec)\b/i.test(ql);
@@ -118,6 +120,7 @@ function extractTurnSignals({ query = '', voice = '', history = [], samples = []
 
   return {
     wordCount,
+    isOnboarding: Number(isOnboarding),
     isGreetingOrBanter: Number(isGreetingOrBanter),
     isPostSignal: Number(isPostSignal),
     isVideoSignal: Number(isVideoSignal),
@@ -380,16 +383,20 @@ export function recommendSocialTurn({
     score: Number(out.scores[graph.nEnt + idx].toFixed(4)),
   })).sort((a, b) => b.score - a.score);
 
+  const onboardingDirective =
+    'Welcome the new user warmly as Milo, powered by Sentinel Grid v0.1.2. Explain in two short plain sentences that Sentinel Grid shines when you share goals, constraints (time, budget, deadlines), and dependencies—or when crafting authentic social content. Then ask one inviting question about what they want to try first (a social post, a priority trade-off, or checking a claim) instead of lecturing.';
+
   return Object.freeze({
     actionId: `${SOCIAL_GAME_ID}/${chosen.id}`,
     strategy: chosen.id,
     mode: forcedMode && forcedMode !== 'auto' ? forcedMode : chosen.mode,
+    onboarding: Boolean(signals.isOnboarding),
     persona: DEFAULT_MILO_PERSONA.name,
-    personaDirective: chosen.directive,
+    personaDirective: signals.isOnboarding ? onboardingDirective : chosen.directive,
     miloStageCue: Object.freeze({
-      mood: chosen.mood,
-      accentColor: chosen.accentColor,
-      wave: chosen.id === 'chat-warm-banter' || signals.isGreetingOrBanter === 1,
+      mood: signals.isOnboarding ? 'playful' : chosen.mood,
+      accentColor: signals.isOnboarding ? '#79ffed' : chosen.accentColor,
+      wave: Boolean(signals.isOnboarding) || chosen.id === 'chat-warm-banter' || signals.isGreetingOrBanter === 1,
       nodIntensity: chosen.id === 'ask-clarifying-question' ? 0.35 : 0.75,
     }),
     ranking: Object.freeze(ranking),
