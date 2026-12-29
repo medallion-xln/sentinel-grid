@@ -1,0 +1,89 @@
+{
+  "version": "0.1.4",
+  "device": "mps",
+  "elapsed_sec": 282.6,
+  "weights_sha256": "a0e6ef499a5e240e4b53bc3ff7e915b06312b18eabcf7b34f4a73b9408d1ea78",
+  "weights_kb": 1963.5,
+  "alphaproof_nexus_held_out": {
+    "full": {
+      "n_steps": 243,
+      "critical_cone_acc_pct": 98.77,
+      "exact_next_lemma_acc_pct": 66.67
+    },
+    "noimm": {
+      "n_steps": 243,
+      "critical_cone_acc_pct": 99.59,
+      "exact_next_lemma_acc_pct": 68.31
+    }
+  },
+  "poincare_held_out": {
+    "full_beats_greedy": "2/3",
+    "noimm_beats_greedy": "2/3",
+    "benchmarks": {
+      "1_ricci_flow_surgery": {
+        "label": "Poincar\u00e9 / Perelman: Discrete Ricci Flow with Surgery",
+        "v0_1_3_full": -8.045,
+        "v0_1_3_noimm": -8.007,
+        "greedy": -10.448,
+        "exact_solver": -8.007,
+        "random": -10.543,
+        "pct_of_exact_full": 98.5,
+        "pct_of_exact_noimm": 100.0,
+        "full_beats_greedy": true,
+        "noimm_beats_greedy": true
+      },
+      "2_sphere_pachner_simplification": {
+        "label": "Poincar\u00e9 Proxy: Sphere Triangulation (Pachner Moves)",
+        "v0_1_3_full": -17.086,
+        "v0_1_3_noimm": -17.036,
+        "greedy": -28.986,
+        "exact_solver": -17.436,
+        "random": -30.786,
+        "pct_of_exact_full": 102.6,
+        "pct_of_exact_noimm": 103.0,
+        "full_beats_greedy": true,
+        "noimm_beats_greedy": true
+      },
+      "3_homotopy_loop_contraction": {
+        "label": "Poincar\u00e9 Proxy: Homotopy Loop Contraction (pi_1 = 0)",
+        "v0_1_3_full": -6.753,
+        "v0_1_3_noimm": -6.753,
+        "greedy": -6.736,
+        "exact_solver": -6.753,
+        "random": -9.529,
+        "pct_of_exact_full": 100.0,
+        "pct_of_exact_noimm": 100.0,
+        "full_beats_greedy": false,
+        "noimm_beats_greedy": false
+      }
+    }
+  },
+  "or_and_millennium": {
+    "solomon_25_raw_gap_pct": 51.42,
+    "solomon_25_ls_gap_pct": 13.52,
+    "taillard_15x15_raw_gap_pct": 25.92,
+    "taillard_15x15_ls_gap_pct": 20.81,
+    "millennium": {
+      "3sat": {
+        "raw": 97.608,
+        "ls": 99.608
+      },
+      "vertex_cover": {
+        "raw": -9.32,
+        "ls": -9.26
+      },
+      "3coloring": {
+        "raw": -0.56,
+        "ls": 0.0
+      },
+      "spin_glass": {
+        "raw": 16.712,
+        "ls": 23.801
+      },
+      "flow": {
+        "raw": -2215.603,
+        "ls": -2192.084
+      }
+    }
+  }
+}

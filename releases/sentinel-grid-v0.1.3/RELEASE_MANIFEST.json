@@ -1,0 +1,60 @@
+{
+  "name": "Sentinel Grid",
+  "version": "0.1.3",
+  "releaseDate": "2026-12-29",
+  "versioningPolicy": "Patch increments (+0.0.1) by default until minor bump (+0.1) is explicitly requested",
+  "lineage": "Discrete Forman-Ricci Flow & Computational Topology (Poincare/Perelman) upgrade on top of Sentinel Grid v0.1.2 (AlphaProof Nexus distilled)",
+  "weights": {
+    "file": "sentinel_grid_v0_1_3_int8.json",
+    "format": "INT8 per-row quantized JSON",
+    "sizeBytes": 2010664,
+    "sha256": "b3c4e58f1856f27c3cb8aaa72f0a8914b911edb0a64f3764ca2afc2c0d5eb55d",
+    "architecture": {
+      "nodeDim": 20,
+      "edgeDim": 8,
+      "dModel": 128,
+      "nHeads": 4,
+      "nLayers": 4,
+      "nThink": 2,
+      "effectiveHops": 8,
+      "nEnsemble": 4
+    }
+  },
+  "runtime": {
+    "nodeKernel": "platform/game-agnostic/src/neural/sentinel-grid-v0.1.3-kernel.mjs",
+    "authority": {
+      "tier": "R0",
+      "canDispatch": false,
+      "canMutateLiveWorld": false
+    }
+  },
+  "verifiedBenchmarks": {
+    "poincareRicciHeldOut": {
+      "ricciFlowSurgeryNoImm": -8.003,
+      "ricciFlowSurgeryPctExact": 100.2,
+      "spherePachnerNoImm": -16.786,
+      "spherePachnerPctExact": 104.9,
+      "homotopyLoopContractionNoImm": -6.753,
+      "homotopyLoopContractionPctExact": 100.0
+    },
+    "officialSolomon25LsGapPct": 9.71,
+    "officialTaillard15x15LsGapPct": 17.8,
+    "alphaproofNexusHeldOutErdosNoImmConePct": 99.18,
+    "millenniumProxies": {
+      "3satRawPct": 97.65,
+      "3satLsPct": 99.65,
+      "vertexCoverLs": -9.28,
+      "3coloringRaw": -0.6,
+      "3coloringLs": 0.0,
+      "yangMillsSpinGlassLs": 23.9
+    },
+    "physics5NoImm": {
+      "gravity": -12.183,
+      "kirchhoff": -12.313,
+      "trussFem": -962.081,
+      "heatWavePde": -761.195,
+      "telemetry": -52.102
+    },
+    "node22Parity": "100/100"
+  }
+}
