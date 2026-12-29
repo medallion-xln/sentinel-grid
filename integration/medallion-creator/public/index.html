@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milo · Medallion XLN</title><link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"/warehouse/three.js"}}</script>
+<script src="/warehouse/icons.js"></script></head>
+<body>
+<main>
+<section id="studio" aria-label="Milo, your animated copilot">
+<div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#fff"/><path d="M10 30V14l12 12 12-12v16M22 16v-5" stroke="#5054cb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><div>Medallion XLN<small>Creator studio</small></div></div>
+<div id="scene" title="Drag to turn Milo"></div>
+<div id="tools"><button id="wave" aria-label="Wave to Milo" title="Wave to Milo"><i data-lucide="hand"></i></button><button id="reset" aria-label="Reset view" title="Reset view"><i data-lucide="rotate-ccw"></i></button></div>
+<div class="identity"><div class="nameline"><h1>Milo</h1><span id="status">Ready</span></div><p><button id="signalLink">Community insights →</button></p></div>
+<button id="sound" aria-pressed="false" title="Read replies aloud"><i data-lucide="volume-x"></i><span>Voice off</span></button>
+</section>
+<section id="workspace">
+<nav aria-label="Creator workspace"><button data-page="chat" aria-pressed="true"><i data-lucide="message-circle"></i>Chat</button><button data-page="drafts"><i data-lucide="files"></i>Drafts <small id="nd">0</small></button><button data-page="train"><i data-lucide="graduation-cap"></i>Train Milo</button><button data-page="live"><span id="pulse"></span>Live</button></nav>
+<section class="panel scroll" id="live" hidden>
+<div class="eyebrow">MEDALLION XLN · PUBLIC FEED</div>
+<h2>What Milo is learning</h2>
+<p id="sync" role="status">Checking the community…</p>
+<div id="insights"></div>
+</section>
+<section id="chat" class="panel">
+<div id="thread">
+<div id="intro">
+<div class="spark"><i data-lucide="sparkles"></i></div>
+<h2>What are we making?</h2>
+<p>Tell me what you create and who it’s for. We can start with a rough idea or shape something you’ve already written.</p>
+<div id="starters">
+<button data-kind="post"><i data-lucide="pen-line"></i><span>Write a social post<small>Turn an idea into a caption</small></span><i data-lucide="arrow-up-right"></i></button>
+<button data-kind="video"><i data-lucide="clapperboard"></i><span>Script a UGC video<small>Plan the hook, shots and voiceover</small></span><i data-lucide="arrow-up-right"></i></button>
+<button data-kind="reply"><i data-lucide="messages-square"></i><span>Reply to a comment<small>Find the right words for your community</small></span><i data-lucide="arrow-up-right"></i></button>
+</div>
+</div>
+<div id="messages" role="log" aria-label="Conversation"></div>
+</div>
+<form id="compose"><textarea id="query" aria-label="Message Milo" rows="2" placeholder="Message Milo…" maxlength="4000"></textarea>
+<div class="row"><select id="format" aria-label="Content format"><option value="auto">Auto format</option><option value="chat">Chat</option><option value="post">Social post</option><option value="video">UGC video</option><option value="reply">Comment reply</option></select>
+<button type="button" id="new" title="New conversation" aria-label="New conversation" hidden><i data-lucide="square-pen"></i></button>
+<button type="button" id="mic" title="Dictate in English on this Mac" aria-label="Dictate in English"><i data-lucide="mic"></i></button>
+<button id="send" aria-label="Send message" title="Send"><i data-lucide="arrow-up"></i></button></div></form>
+<footer><i data-lucide="lock-keyhole"></i><span id="local">Local Qwen3 4B · Drafts stay in this browser</span></footer>
+</section>
+<section class="panel scroll" id="drafts" hidden><h2>Saved drafts</h2><p>Keep your favorite replies, edit them, or teach Milo your version.</p><div id="library"></div></section>
+<section class="panel scroll" id="train" hidden>
+<h2>Train Milo</h2><p>Teach Milo your voice and the formats you use. Your lessons stay in this browser.</p>
+<label>Creator profile<textarea id="voice" rows="4" maxlength="900" placeholder="I’m a filmmaker reaching first-time directors. Keep it conversational, use short sentences and avoid hashtags."></textarea></label>
+<button class="primary" id="saveVoice">Save profile</button>
+<hr>
+<h3>Teach by example</h3><p>Milo learns which format to use for similar requests and references up to two examples when writing. Qwen’s weights stay unchanged.</p>
+<form id="teach">
+<label>Request<textarea required id="brief" rows="2" maxlength="1600" placeholder="Write an invitation to my first screening"></textarea></label>
+<label>Format<select id="lessonMode"><option value="post">Social post</option><option value="video">UGC video</option><option value="reply">Comment reply</option><option value="chat">Chat</option></select></label>
+<label>Ideal response<textarea required id="answer" rows="5" maxlength="3600" placeholder="Paste your own work or refine a reply from Milo"></textarea></label>
+<button class="primary" id="learn">Add example</button><button type="button" id="cancelLesson" hidden>Cancel edit</button>
+</form>
+<hr><h3>Learned examples <span id="ns"></span></h3><div id="samples"></div>
+</section>
+</section></main>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="./app.js"></script>
+</body></html>
