@@ -29,6 +29,7 @@ import {
   SENTINEL_GRID_VERSION,
   loadSentinelGridV012Kernel,
 } from '../../neural/sentinel-grid-v0.1.2-kernel.mjs';
+import { simulateCinemaGridEpisode } from '../cinema-grid-bridge/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEIGHTS_DIR = path.join(__dirname, 'weights');
@@ -461,3 +462,32 @@ export const MEDALLION_AGENT_ADAPTERS = Object.freeze({
   luna: lunaAdapter,
   scout: scoutAdapter,
 });
+
+/**
+ * Grounds Celeste (sole observer of `cinema-grid`) in a real 21-tick campus episode,
+ * routing her editorial stance through her trained INT8 personality adapter in strict R0 mode.
+ */
+export function narrateCinemaGridAsCeleste({ seed = 42, scenario = 'standard' } = {}) {
+  const episode = simulateCinemaGridEpisode({ seed, scenario, usePolicy: true });
+  const keyBeats = episode.scenes.filter((s) => s.isDeadline || s.highlights.length > 0).slice(0, 6);
+  const query = `Craft an animated newsletter story arc from Celeste's verified cinema-grid week (seed ${seed}, ${scenario}): ${keyBeats.map((b) => `${b.day} ${b.sessionTitle}: ${b.celesteAction}`).join('; ')}.`;
+  const decision = recommendForAgent('celeste', { query });
+  return Object.freeze({
+    agent: 'Celeste',
+    sourceEngine: 'cinema-grid',
+    seed,
+    scenario,
+    policyAction: decision.selectedAction,
+    directive: decision.directive,
+    authority: decision.authority,
+    celesteArc: episode.celesteArc,
+    verifiedMetrics: episode.metrics,
+    featuredBeats: keyBeats.map((b) => ({
+      day: b.day,
+      sessionTitle: b.sessionTitle,
+      location: b.location,
+      action: b.celesteAction,
+      highlights: b.highlights,
+    })),
+  });
+}

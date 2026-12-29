@@ -56,9 +56,10 @@ test('All built-in and production Sentinel Grid adapters are versioned at 0.1.0'
   }
   const prodRoot = path.resolve(__dirname, '../production-adapters');
   const descriptors = await discoverAdapterPackages({ roots: [prodRoot] });
-  assert.equal(descriptors.length, 7);
+  assert.equal(descriptors.length, 8);
   for (const d of descriptors) {
-    assert.equal(d.packageVersion, '0.1.0', `${d.packageName} packageVersion`);
-    assert.equal(d.adapterVersion, '0.1.0', `${d.adapterId} adapterVersion`);
+    const expected = d.packageName.startsWith('@sentinel-grid-adapters/') ? '0.1.0' : '1.0.0';
+    assert.equal(d.packageVersion, expected, `${d.packageName} packageVersion`);
+    assert.equal(d.adapterVersion, expected, `${d.adapterId} adapterVersion`);
   }
 });

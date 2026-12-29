@@ -242,7 +242,7 @@ test('generic document validation does not apply configuration defaults', () => 
 
 test('snapshot ingestion enforces record quotas without evicting accepted records', async () => {
   const { descriptors, lock, registry } = await makeContext();
-  assert.equal(descriptors.length, 7);
+  assert.equal(descriptors.length, 8);
   const ingestion = new ProductionSnapshotIngestion({ registry, maxRecords: 2 });
   const envelope = await tokenEnvelope();
   const batch = await ingestion.ingestBatch(Array.from({ length: 3 }, (_, index) => ({

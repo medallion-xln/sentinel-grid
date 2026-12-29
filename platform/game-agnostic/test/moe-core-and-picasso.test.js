@@ -9,6 +9,7 @@ import {
   recommendCoreAgent,
   picassoGenerate,
 } from '../src/adapters/moe-core-and-picasso/index.js';
+import { narrateCinemaGridAsCeleste } from '../src/adapters/medallion-agents/index.js';
 
 test('Nexus, Prime, Router, and Picasso adapters all pass strict R0 SDK conformance at v0.1.0', () => {
   assert.deepEqual(CORE_AGENT_IDS, ['nexus', 'prime', 'router', 'picasso']);
@@ -59,10 +60,27 @@ test('Picasso generates all 5 modalities (video-game, world-model, advanced-arch
   assert.equal(sim.modality, 'simulation');
   assert.ok(sim.artifact.surgeriesPerformed >= 4);
 
-  // 5. Simulated Environment (verify Picasso's GENERATED environment itself passes R0 conformance!)
+  // 5. Simulated Environment (verify Picasso's GENERATED environment itself passes R0 conformance
+  //    AND inherits cinema-grid's imperfect-information paired-shock anti-leakage contract!)
   const env = picassoGenerate({ prompt: 'Resource conservation RL benchmark environment', modality: 'simulated-environment', seed: 12 });
   assert.equal(env.modality, 'simulated-environment');
+  assert.equal(env.artifact.adapter.manifest().capabilities.imperfectInformation, true);
+  assert.equal(env.artifact.adapter.manifest().metadata.antiLeakageContract, 'cinema-grid-counter-draw-v1');
   const envReport = runAdapterConformance(env.artifact.adapter, { observerId: env.artifact.observerId });
   assert.deepEqual(envReport.checks.filter((c) => !c.pass), []);
   assert.equal(envReport.pass, true);
+
+  // 6. Animated Newsletter (powered by cinema-grid 21-scene deterministic episode engine!)
+  const newsletter = picassoGenerate({ prompt: 'Create an animated newsletter issue from Celeste campus week', modality: 'animated-newsletter', seed: 42 });
+  assert.equal(newsletter.modality, 'animated-newsletter');
+  assert.equal(newsletter.artifact.sourceEngine, 'cinema-grid');
+  assert.equal(newsletter.artifact.totalScenes, 21);
+  assert.equal(newsletter.artifact.verifiedMetrics.conflicts, 0);
+
+  // Celeste grounded narration from cinema-grid
+  const celesteBrief = narrateCinemaGridAsCeleste({ seed: 42, scenario: 'standard' });
+  assert.equal(celesteBrief.agent, 'Celeste');
+  assert.equal(celesteBrief.sourceEngine, 'cinema-grid');
+  assert.equal(celesteBrief.authority.tier, 'R0');
+  assert.ok(celesteBrief.featuredBeats.length >= 3);
 });

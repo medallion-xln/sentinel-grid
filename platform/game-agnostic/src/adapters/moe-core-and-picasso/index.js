@@ -22,6 +22,11 @@ import {
 } from '../../neural/sentinel-grid-v0.1.3-kernel.mjs';
 import { architect3DGameZeroShot } from '../../../../../integration/zero-shot-3d-game-builder/builder.mjs';
 import { runPoincareRicciSimulation } from '../../../../../integration/poincare-ricci-sim/generate-sim.mjs';
+import {
+  counterDraw,
+  nonLeakingStepReward,
+  simulateCinemaGridEpisode,
+} from '../cinema-grid-bridge/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEIGHTS_DIR = path.join(__dirname, 'weights');
@@ -36,6 +41,7 @@ export const PICASSO_MODALITIES = Object.freeze([
   'advanced-architecture',
   'simulation',
   'simulated-environment',
+  'animated-newsletter',
 ]);
 
 export const CORE_METADATA = Object.freeze({
@@ -175,12 +181,14 @@ function scoreTaskAffinities(agentId, prompt = '') {
     const isArch = Number(/\b(architect|bridge|truss|tower|building|span|structural|fem|cathedral|city design)\b/i.test(ql));
     const isSim = Number(/\b(simulation|ricci|poincare|fluid|pde|orbital|climate|epidemic|flow sim)\b/i.test(ql));
     const isEnv = Number(/\b(simulated environment|rl env|benchmark env|gym|sandbox env|training environment|adapter env)\b/i.test(ql));
+    const isNews = Number(/\b(newsletter|animated newsletter|storyboard|issue|episode|cinema-grid|campus story|digest)\b/i.test(ql));
     return [
       1.4 * isGame + 0.15,
       1.4 * isWorld + 0.12,
       1.4 * isArch + 0.12,
       1.4 * isSim + 0.12,
       1.4 * isEnv + 0.12,
+      1.45 * isNews + 0.12,
     ];
   }
   if (agentId === 'nexus') {
@@ -411,7 +419,43 @@ export function picassoGenerate({ prompt = 'Orbital gravity rescue game', modali
     });
   }
 
-  // 'simulated-environment': synthesizes a real, R0 SDK-conformant Sentinel Grid adapter!
+  if (chosenModality === 'animated-newsletter') {
+    const episode = simulateCinemaGridEpisode({ seed, scenario: 'standard', usePolicy: true });
+    const storyboard = episode.scenes.map((sc, idx) => ({
+      sceneIndex: idx,
+      day: sc.day,
+      hour: sc.hour,
+      phase: sc.phase,
+      headline: `${sc.day} ${sc.hour}:00 — ${sc.sessionTitle} (${sc.location})`,
+      cameraCue: sc.isDeadline ? 'dolly-in-spotlight' : sc.phase === 'lab' ? 'overhead-bench-pan' : 'tracking-medium',
+      transition: sc.phase === 'infer' ? 'iris-reveal' : 'crossfade-300ms',
+      featuredObserver: 'Celeste',
+      action: sc.celesteAction,
+      instructor: sc.instructor,
+      evidenceBadge: `baseline:${sc.evidenceCounts.baseline} / trial:${sc.evidenceCounts.trial}`,
+      highlights: sc.highlights,
+    }));
+    return Object.freeze({
+      generator: 'picasso',
+      modality: 'animated-newsletter',
+      sentinelVersion: SENTINEL_GRID_VERSION,
+      authority: decision.authority,
+      artifact: Object.freeze({
+        schema: 'picasso.animated-newsletter.v1',
+        concept: prompt,
+        sourceEngine: 'cinema-grid',
+        observer: episode.observer,
+        seed,
+        totalScenes: storyboard.length,
+        celesteArc: episode.celesteArc,
+        verifiedMetrics: episode.metrics,
+        storyboard,
+      }),
+    });
+  }
+
+  // 'simulated-environment': synthesizes a real, R0 SDK-conformant Sentinel Grid adapter
+  // with cinema-grid's counter-based paired-shock PRNG & non-leaking step reward contract!
   const envId = `picasso-env-${Math.abs(seed)}`;
   const envObserver = 'picasso-env-agent';
   const generatedEnvAdapter = defineAdapter({
@@ -423,18 +467,30 @@ export function picassoGenerate({ prompt = 'Orbital gravity rescue game', modali
       deterministic: true,
       observationSchemas: [{ schemaId: `${envId}/observation`, schemaVersion: 1, variableSize: false }],
       capabilities: {
-        imperfectInformation: false,
+        imperfectInformation: true,
         stochasticTransitions: false,
         simultaneousActions: false,
         variableObservationSize: false,
       },
       authority: { tier: 'R0', executionInterface: false },
-      metadata: { generatedBy: 'picasso', concept: prompt, sentinelVersion: SENTINEL_GRID_VERSION },
+      metadata: {
+        generatedBy: 'picasso',
+        concept: prompt,
+        sentinelVersion: SENTINEL_GRID_VERSION,
+        antiLeakageContract: 'cinema-grid-counter-draw-v1',
+      },
     }),
-    initialState: () => ({ step: 0, maxSteps: 6, energy: 10, progress: 0 }),
+    initialState: (initSeed = BigInt(Math.abs(seed))) => {
+      const sNum = Number(BigInt.asUintN(31, BigInt(initSeed)));
+      const hiddenRegime = counterDraw(sNum, 0, 0, 51) < 0.5 ? -1 : 1;
+      return { seed: sNum, step: 0, maxSteps: 6, energy: 10, progress: 0, hiddenRegime, observations: [] };
+    },
     cloneState: (s) => structuredClone(s),
     observe(s, obs) {
       if (obs !== envObserver) throw new Error(`Unknown observer: ${obs}`);
+      const meanObs = s.observations.length
+        ? s.observations.reduce((a, b) => a + b, 0) / s.observations.length
+        : 0;
       return {
         contractVersion: CONTRACT_VERSION,
         gameId: envId,
@@ -442,9 +498,9 @@ export function picassoGenerate({ prompt = 'Orbital gravity rescue game', modali
         schemaVersion: 1,
         observerId: obs,
         sequence: s.step,
-        features: [s.step / s.maxSteps, s.energy / 10, s.progress / 10],
-        featureShape: [3],
-        metadata: { concept: prompt },
+        features: [s.step / s.maxSteps, s.energy / 10, s.progress / 10, meanObs],
+        featureShape: [4],
+        metadata: { concept: prompt, pairedShockSafe: true },
       };
     },
     legalActions(s, obs) {
@@ -460,13 +516,24 @@ export function picassoGenerate({ prompt = 'Orbital gravity rescue game', modali
     step(s, action, { observerId: obs, mode }) {
       if (mode !== 'detached-simulation') throw new Error('Picasso generated env requires detached simulation');
       const name = action.actionId.split('/').pop();
+      const actionIdx = name === 'stabilize' ? 0 : name === 'expand' ? 1 : 2;
+      // Counter-based paired shock: identical exogenous noise across counterfactual branches
+      const shock = counterDraw(s.seed, s.step, 0, 17) < 0.35 ? -0.5 : 0.5;
+      const noisySignal = Number((s.hiddenRegime * 0.5 + shock).toFixed(3));
       const next = {
         ...s,
         step: s.step + 1,
         energy: Math.max(0, Math.min(12, s.energy + (name === 'conserve' ? 2 : -1))),
         progress: s.progress + (name === 'expand' ? 2 : 1),
+        observations: [...s.observations, noisySignal],
       };
-      const reward = (next.progress - s.progress) * 0.1;
+      // Non-leaking immediate reward proxy (never exposes hiddenRegime during search)
+      const contemporaneousScores = [
+        s.energy < 4 ? 0.2 : 0.6,
+        s.energy >= 2 ? 0.9 : 0.1,
+        s.energy < 4 ? 0.95 : 0.3,
+      ];
+      const reward = nonLeakingStepReward(contemporaneousScores, actionIdx);
       return { state: next, reward, terminal: next.step >= next.maxSteps, events: [], info: {} };
     },
     isTerminal: (s) => s.step >= s.maxSteps,
