@@ -27,8 +27,8 @@ import { actionKey } from '../../core/contracts.js';
 import { defineAdapter } from '../../sdk/define-adapter.js';
 import {
   SENTINEL_GRID_VERSION,
-  loadSentinelGridV012Kernel,
-} from '../../neural/sentinel-grid-v0.1.2-kernel.mjs';
+  loadSentinelGridV014Kernel,
+} from '../../neural/sentinel-grid-v0.1.4-kernel.mjs';
 import { simulateCinemaGridEpisode } from '../cinema-grid-bridge/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -185,7 +185,7 @@ let cachedSentinel = null;
 const cachedHeads = new Map();
 
 function getSentinel() {
-  if (!cachedSentinel) cachedSentinel = loadSentinelGridV012Kernel();
+  if (!cachedSentinel) cachedSentinel = loadSentinelGridV014Kernel();
   return cachedSentinel;
 }
 

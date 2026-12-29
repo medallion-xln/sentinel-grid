@@ -25,3 +25,19 @@ test('reject invalid training labels and forged history roles',()=>{
  assert.throws(()=>prepare({query,history:[],format:'__proto__'}))
  assert.throws(()=>train(Array(33).fill(lesson)))
 })
+
+import {suggest} from './next.mjs'
+test('ranked continuation for a truncated reply',async()=>{
+ const s=await suggest({query,history:[]},'Here is','chat','',true,new AbortController().signal)
+ assert.equal(s.engine,'sentinel-grid-neural-v0.1.4')
+ assert.match(s.prompt,/Continue/)
+})
+test('follow-up ranking removes duplicates and rejects repeated prompts',async t=>{
+ const option=prompt=>({prompt,why:'Test the hook.',fit:4,value:4,effort:1})
+ const choices=[query,'Compare two hooks','Compare two hooks','Outline the first shot'].map(option)
+ t.mock.method(globalThis,'fetch',async()=>({json:async()=>({message:{content:JSON.stringify({choices})}})}))
+ const s=await suggest({query,history:[]},'A studio tour','video','',false,new AbortController().signal)
+ assert.equal(s.count,2)
+ assert.equal(s.source,'generated')
+ assert.notEqual(s.prompt,query)
+})

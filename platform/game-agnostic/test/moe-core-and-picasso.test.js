@@ -27,7 +27,7 @@ test('Nexus, Prime, Router, and Picasso adapters all pass strict R0 SDK conforma
 test('Nexus, Prime, and Router execute live R0 decisions on Sentinel Grid v0.1.3', () => {
   const nx = recommendCoreAgent('nexus', { prompt: 'Resolve the critical dependency chain and verify the causal cone.' });
   assert.equal(nx.authority.tier, 'R0');
-  assert.equal(nx.sentinel.version, '0.1.3');
+  assert.equal(nx.sentinel.version, '0.1.4');
 
   const pr = recommendCoreAgent('prime', { prompt: 'Replan around the horizon bottleneck before SLA deadline.' });
   assert.equal(pr.authority.tier, 'R0');

@@ -18,8 +18,8 @@ import { actionKey } from '../../core/contracts.js';
 import { defineAdapter } from '../../sdk/define-adapter.js';
 import {
   SENTINEL_GRID_VERSION,
-  loadSentinelGridV013Kernel,
-} from '../../neural/sentinel-grid-v0.1.3-kernel.mjs';
+  loadSentinelGridV014Kernel,
+} from '../../neural/sentinel-grid-v0.1.4-kernel.mjs';
 import { architect3DGameZeroShot } from '../../../../../integration/zero-shot-3d-game-builder/builder.mjs';
 import { runPoincareRicciSimulation } from '../../../../../integration/poincare-ricci-sim/generate-sim.mjs';
 import {
@@ -91,7 +91,7 @@ let cachedSentinel = null;
 const cachedHeads = new Map();
 
 function getSentinel() {
-  if (!cachedSentinel) cachedSentinel = loadSentinelGridV013Kernel();
+  if (!cachedSentinel) cachedSentinel = loadSentinelGridV014Kernel();
   return cachedSentinel;
 }
 
