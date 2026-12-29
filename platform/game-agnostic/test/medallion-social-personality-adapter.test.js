@@ -23,7 +23,7 @@ test('Medallion Social Personality adapter conforms strictly to Sentinel Grid R0
 
 test('Sentinel Grid v0.1.2 routes personality banter, drafting, and clarifying turns cleanly', () => {
   const banter = recommendSocialTurn({ query: 'Hey Milo! How is the creative vibe today?', history: [] });
-  assert.equal(banter.sentinel.version, '0.1.2');
+  assert.equal(banter.sentinel.version, '0.1.4');
   assert.equal(banter.authority.tier, 'R0');
   assert.equal(banter.authority.canDispatch, false);
   assert.equal(banter.mode, 'chat');
@@ -54,7 +54,7 @@ test('Sentinel Grid v0.1.2 routes personality banter, drafting, and clarifying t
   assert.equal(onboard.onboarding, true);
   assert.equal(onboard.mode, 'chat');
   assert.equal(onboard.miloStageCue.wave, true);
-  assert.match(onboard.personaDirective, /Sentinel Grid v0\.1\.2/);
+  assert.match(onboard.personaDirective, /Sentinel Grid v0\.1\.4/);
 });
 
 test('Milo adapter integrates Sentinel Grid v0.1.2 personality context and Pixal3D status without breaking contract', () => {
@@ -68,7 +68,7 @@ test('Milo adapter integrates Sentinel Grid v0.1.2 personality context and Pixal
     history: [],
     samples: [],
   });
-  assert.equal(out.sentinel.version, '0.1.2');
+  assert.equal(out.sentinel.version, '0.1.4');
   assert.equal(out.authority.tier, 'R0');
   assert.ok(out.miloStageCue.mood);
   assert.equal(out.pixal3d.provider, 'TencentARC/Pixal3D');

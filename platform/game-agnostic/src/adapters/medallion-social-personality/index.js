@@ -14,8 +14,8 @@ import { actionKey } from '../../core/contracts.js';
 import { defineAdapter } from '../../sdk/define-adapter.js';
 import {
   SENTINEL_GRID_VERSION,
-  loadSentinelGridV012Kernel,
-} from '../../neural/sentinel-grid-v0.1.2-kernel.mjs';
+  loadSentinelGridV014Kernel,
+} from '../../neural/sentinel-grid-v0.1.4-kernel.mjs';
 
 export const SOCIAL_GAME_ID = 'medallion-social-personality';
 export const SOCIAL_SCHEMA_ID = 'medallion-social-personality/observation';
@@ -82,7 +82,7 @@ export const DEFAULT_MILO_PERSONA = Object.freeze({
 
 let cachedKernel = null;
 function getKernel() {
-  if (!cachedKernel) cachedKernel = loadSentinelGridV012Kernel();
+  if (!cachedKernel) cachedKernel = loadSentinelGridV014Kernel();
   return cachedKernel;
 }
 
@@ -384,7 +384,7 @@ export function recommendSocialTurn({
   })).sort((a, b) => b.score - a.score);
 
   const onboardingDirective =
-    'Welcome the new user warmly as Milo, powered by Sentinel Grid v0.1.2. Explain in two short plain sentences that Sentinel Grid shines when you share goals, constraints (time, budget, deadlines), and dependencies—or when crafting authentic social content. Then ask one inviting question about what they want to try first (a social post, a priority trade-off, or checking a claim) instead of lecturing.';
+    'Welcome the new user warmly as Milo, powered by Sentinel Grid v0.1.4. Explain in two short plain sentences that Sentinel Grid shines when you share goals, constraints (time, budget, deadlines), and dependencies—or when crafting authentic social content. Then ask one inviting question about what they want to try first (a social post, a priority trade-off, or checking a claim) instead of lecturing.';
 
   return Object.freeze({
     actionId: `${SOCIAL_GAME_ID}/${chosen.id}`,

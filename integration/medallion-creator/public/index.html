@@ -1,47 +1,73 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Milo · Medallion XLN</title><link rel="stylesheet" href="./style.css">
+<title>Sentinel Chat · Milo</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./canvas.css">
 <script type="importmap">{"imports":{"three":"/warehouse/three.js"}}</script>
 <script src="/warehouse/icons.js"></script></head>
 <body>
+<a class="skipLink" href="#query">Skip to message Milo</a>
 <main>
 <section id="studio" aria-label="Milo, your animated copilot">
-<div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#fff"/><path d="M10 30V14l12 12 12-12v16M22 16v-5" stroke="#5054cb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><div>Medallion XLN<small>Creator studio</small></div></div>
-<div id="scene" title="Drag to turn Milo"></div>
-<div id="tools"><button id="wave" aria-label="Wave to Milo" title="Wave to Milo"><i data-lucide="hand"></i></button><button id="reset" aria-label="Reset view" title="Reset view"><i data-lucide="rotate-ccw"></i></button></div>
+<a class="brand" href="/#chat" target="_top" title="Back to Sentinel Chat"><svg viewBox="0 0 36 36" fill="#62ffce"><path d="M18 2 35 10 18 19 1 10Z"/><path d="M1 17l5-2.5 12 6 12-6 5 2.5-17 9zM1 24l5-2.5 12 6 12-6 5 2.5-17 9z"/></svg>Sentinel Chat</a>
+<div id="adapter"></div>
+<div id="transport">
+<button id="openMenu" aria-haspopup="dialog" aria-controls="studioMenu" aria-label="Menu" aria-keyshortcuts="Meta+k Control+k" title="Simulations, apps and games"><i data-lucide="layout-grid"></i><span>Menu</span></button>
+<button id="goHome" title="Back to Milo" aria-label="Back to Milo"><i data-lucide="house"></i></button>
+<button id="pause" aria-label="Pause" title="Pause"><i data-lucide="pause"></i></button>
+<button id="speed" type="button" aria-label="Simulation speed 1x" title="Change simulation speed">1×</button>
+<button id="fullscreen" aria-label="Full screen" title="Full screen"><i data-lucide="maximize"></i></button>
+<button id="settings" aria-label="Scene controls" title="Scene controls" aria-expanded="false"><i data-lucide="ellipsis"></i></button>
+</div>
+<div id="planet" hidden>
+<div class="sky"><i></i><i></i></div>
+<div class="planetBar"><b>Solara</b><button id="speakEdit" type="button" aria-label="Speak and apply a world edit" title="Speak and apply a world edit">Speak edit</button><button class="home" type="button" aria-label="Reset planet view">Reset view</button><button id="leave" type="button" aria-label="Leave planet and return to Milo">Back to Milo</button></div>
+<div class="atlas"><output></output><span class="population"></span><span class="trade"></span></div>
+</div>
+<div id="scene" role="img" tabindex="0" aria-label="Interactive 3D Milo copilot stage. Drag to turn Milo." title="Drag to turn Milo"></div>
+<div id="tools"><button id="generate" title="Generate 3D planet" aria-label="Create game landscape"><i data-lucide="gamepad-2"></i></button><button id="wave" aria-label="Wave to Milo" title="Wave to Milo"><i data-lucide="hand"></i></button><button id="reset" aria-label="Reset view" title="Reset view"><i data-lucide="rotate-ccw"></i></button></div>
 <div class="identity"><div class="nameline"><h1>Milo</h1><span id="status">Ready</span></div><p><button id="signalLink">Community insights →</button></p></div>
 <button id="sound" aria-pressed="false" title="Read replies aloud"><i data-lucide="volume-x"></i><span>Voice off</span></button>
 </section>
-<section id="workspace">
+
+<section id="workspace" hidden>
+<header class="dock"><strong><i data-lucide="sparkles"></i>Milo</strong><select id="format" aria-label="Content format"><option value="auto">Auto format</option><option value="chat">Chat</option><option value="post">Social post</option><option value="video">UGC video</option><option value="reply">Comment reply</option></select><button id="fold" title="Close panel" aria-label="Close panel"><i data-lucide="minus"></i></button></header>
 <nav aria-label="Creator workspace"><button data-page="chat" aria-pressed="true"><i data-lucide="message-circle"></i>Chat</button><button data-page="drafts"><i data-lucide="files"></i>Drafts <small id="nd">0</small></button><button data-page="train"><i data-lucide="graduation-cap"></i>Train Milo</button><button data-page="live"><span id="pulse"></span>Live</button></nav>
 <section class="panel scroll" id="live" hidden>
-<div class="eyebrow">MEDALLION XLN · PUBLIC FEED</div>
+<div class="eyebrow" id="sourceName">MEDALLIONXLN.APACHE · LOCAL DEVELOPMENT</div>
 <h2>What Milo is learning</h2>
 <p id="sync" role="status">Checking the community…</p>
+<div class="account"><button id="account" disabled>Local sign-in</button><span id="scope">Read only · Public posts on this Mac</span></div>
 <div id="insights"></div>
 </section>
 <section id="chat" class="panel">
+<div class="conversations">
+<button id="showChats" type="button" aria-label="Conversation history" title="Conversation history" aria-expanded="false" aria-controls="chatDrawer"><i data-lucide="history"></i><span id="chatTitle">History</span></button>
+<button id="new" type="button"><i data-lucide="plus"></i>New chat</button>
+</div>
+<div id="chatOverlay" inert>
+<aside id="chatDrawer" aria-label="Conversation history">
+<div class="historyHead"><strong>Conversations</strong><button id="closeChats" aria-label="Close history"><i data-lucide="x"></i></button></div>
+<input type="search" id="searchChats" aria-label="Search chats" placeholder="Search chats">
+<div id="chatList"></div>
+<button id="deleteChat" type="button"><i data-lucide="trash-2"></i>Delete current chat</button>
+</aside>
+</div>
 <div id="thread">
 <div id="intro">
-<div class="spark"><i data-lucide="sparkles"></i></div>
-<h2>Meet Milo · Sentinel Grid</h2>
-<p>I pair a creative personality with Sentinel Grid’s decision brain. Tell me what you’re making — or share your goals, limits, and trade-offs — and we’ll work through it in chat.</p>
+<h2>What can I help with?</h2>
+<p>Tell me what you’re working on. Use the menu to explore simulations, apps and games.</p>
 <div id="starters">
-<button data-kind="onboard"><i data-lucide="compass"></i><span>Take a 60-second tour<small>Learn how to prompt Sentinel Grid through chat</small></span><i data-lucide="arrow-up-right"></i></button>
-<button data-kind="decide"><i data-lucide="git-branch"></i><span>Prioritize competing goals<small>Balance budgets, deadlines & dependencies</small></span><i data-lucide="arrow-up-right"></i></button>
+<button data-kind="onboard"><i data-lucide="compass"></i><span>Meet Milo<small>Try a guided tour of Sentinel Chat</small></span><i data-lucide="arrow-up-right"></i></button>
+<button data-kind="decide"><i data-lucide="git-branch"></i><span>Plan my day<small>Prioritize tasks and deadlines</small></span><i data-lucide="arrow-up-right"></i></button>
 <button data-kind="post"><i data-lucide="pen-line"></i><span>Write a social post<small>Turn an idea into a caption</small></span><i data-lucide="arrow-up-right"></i></button>
-<button data-kind="video"><i data-lucide="clapperboard"></i><span>Script a UGC video<small>Plan the hook, shots and voiceover</small></span><i data-lucide="arrow-up-right"></i></button>
-<button data-kind="reply"><i data-lucide="messages-square"></i><span>Reply to a comment<small>Find the right words for your community</small></span><i data-lucide="arrow-up-right"></i></button>
 </div>
 </div>
-<div id="messages" role="log" aria-label="Conversation"></div>
+<div id="messages" aria-label="Conversation" role="region" aria-live="polite" aria-relevant="additions text"></div>
+<aside id="currentStep" class="nextStep" hidden>
+<small></small><b></b><p></p>
+<button type="button" aria-keyshortcuts="Tab">Use prompt → <kbd>Tab</kbd></button>
+</aside>
 </div>
-<form id="compose"><textarea id="query" aria-label="Message Milo" rows="2" placeholder="Message Milo…" maxlength="4000"></textarea>
-<div class="row"><select id="format" aria-label="Content format"><option value="auto">Auto format</option><option value="chat">Chat</option><option value="post">Social post</option><option value="video">UGC video</option><option value="reply">Comment reply</option></select>
-<button type="button" id="new" title="New conversation" aria-label="New conversation" hidden><i data-lucide="square-pen"></i></button>
-<button type="button" id="mic" title="Dictate in English on this Mac" aria-label="Dictate in English"><i data-lucide="mic"></i></button>
-<button id="send" aria-label="Send message" title="Send"><i data-lucide="arrow-up"></i></button></div></form>
-<footer><i data-lucide="lock-keyhole"></i><span id="local">Local Qwen3 4B · Drafts stay in this browser</span></footer>
+
 </section>
 <section class="panel scroll" id="drafts" hidden><h2>Saved drafts</h2><p>Keep your favorite replies, edit them, or teach Milo your version.</p><div id="library"></div></section>
 <section class="panel scroll" id="train" hidden>
@@ -58,7 +84,48 @@
 </form>
 <hr><h3>Learned examples <span id="ns"></span></h3><div id="samples"></div>
 </section>
-</section></main>
-<div id="notice" role="status" hidden></div>
+</section><section id="composer" aria-label="Scene editor">
+<div id="welcome">
+<h1>Hi, I’m Milo!</h1>
+<p>What’s on your mind?</p>
+<button id="resume" hidden>Resume last view</button>
+</div>
+<div id="viewName"></div>
+<button type="button" id="quickStep" hidden><strong>Next</strong><span></span><kbd>Tab</kbd></button>
+<div id="chips"></div>
+<input type="file" id="picker" multiple hidden>
+<form id="compose"><button id="reopen" type="button" aria-label="Milo chat and history" title="Milo chat and history" aria-controls="workspace" aria-expanded="false">
+<svg viewBox="0 0 64 58" aria-hidden="true">
+<defs><linearGradient id="ceramic" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#a9bdd1"/></linearGradient></defs>
+<path stroke="#7497a6" stroke-width="3" d="M17 17 12 5m35 12 5-12"/><g fill="#55fff1"><circle cx="12" cy="5" r="4"/><circle cx="52" cy="5" r="4"/></g>
+<rect y="24" width="64" height="21" rx="8" fill="#5edce5"/><rect x="4" y="10" width="56" height="45" rx="21" fill="url(#ceramic)"/><rect x="10" y="20" width="44" height="29" rx="14" fill="#091c33"/><path d="M18 35q4-9 9 0m10 0q5-9 9 0m-18 5q4 4 8 0" fill="none" stroke="#7bfff7" stroke-width="3" stroke-linecap="round"/></svg><i data-lucide="messages-square"></i></button>
+<textarea id="query" aria-label="Message Milo" rows="1" placeholder="Ask Milo to change the scene…" maxlength="4000"></textarea>
+<div class="row">
+<button type="button" id="attach" title="Add files" aria-label="Add files"><i data-lucide="plus"></i></button>
+<button type="button" class="fileTool" data-accept="image/*" title="Add image" aria-label="Add image"><i data-lucide="image"></i></button>
+<button type="button" class="fileTool" data-accept=".pdf,.txt,.csv,.json,.md" title="Add document" aria-label="Add document"><i data-lucide="file-text"></i></button>
+<button type="button" class="fileTool" data-accept="video/*" title="Add video" aria-label="Add video"><i data-lucide="video"></i></button>
+<button type="button" id="mic" title="Dictate in English on this Mac" aria-label="Dictate in English"><i data-lucide="mic"></i></button>
+<button id="send" aria-label="Send message" title="Send"><i data-lucide="arrow-up"></i></button></div></form>
+<div id="runProgress" hidden></div>
+<div id="work" hidden><span id="workAck"></span><span class="workBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="workLabel" role="status" aria-live="polite"></span><span id="elapsed" aria-hidden="true"></span></div>
+<footer><i data-lucide="lock-keyhole"></i><span id="local">Checking local graphics…</span></footer></section>
+</main>
+<dialog id="studioMenu" aria-labelledby="menuTitle">
+<section>
+<header><h2 id="menuTitle">Explore Studio</h2><button id="closeMenu" aria-label="Close menu"><i data-lucide="x"></i></button></header>
+<label class="menuFind"><i data-lucide="search"></i><input type="search" id="menuSearch" aria-label="Search Studio" placeholder="Search Studio…" autocomplete="off"></label>
+<div id="menuCategories" role="group" aria-label="Browse by category"></div>
+<div id="menuResults"></div>
+<details id="access"><summary>Accessibility</summary>
+<label><input type="checkbox" id="contrast"> High contrast</label>
+<label><input type="checkbox" id="larger"> Larger chat text</label>
+<label><input type="checkbox" id="lessMotion"> Reduce motion</label>
+<label><input type="checkbox" id="freeTab"> Tab navigates controls</label>
+</details>
+<a href="/#home" target="_top" class="menuAll">Full Studio library <i data-lucide="arrow-up-right"></i></a>
+</section>
+</dialog>
+<div class="srOnly" role="status" id="announcement" aria-live="polite" aria-atomic="true"></div><div id="notice" role="status" aria-live="polite" hidden></div>
 <script type="module" src="./app.js"></script>
 </body></html>
