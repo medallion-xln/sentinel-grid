@@ -306,6 +306,7 @@ export function loadUgtV9PhysicsKernel(weightsPath) {
       values,
       epistemicMean,
       epistemicStd,
+      hidden: x,
       latencyMs: performance.now() - t0,
     };
   }
