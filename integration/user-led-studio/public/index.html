@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentinel Studio · User Workspace</title>
+<style>
+:root{--bg:#f8fafc;--surface:#fff;--ink:#0f172a;--muted:#475569;--primary:#0284c7;--border:#cbd5e1}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.skipLink{position:fixed;top:-60px;left:12px;z-index:999;background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700}
+.skipLink:focus{top:12px}
+:is(button,a,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--border)}
+main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:18px;padding:18px;max-width:1440px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;border-radius:8px;border:1px solid var(--border);padding:8px 12px;min-height:44px}
+button{background:var(--surface);color:var(--ink);cursor:pointer;font-weight:600}
+button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+textarea{width:100%;min-height:84px;resize:vertical}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{border:1px solid var(--border);padding:8px;text-align:left}
+th{background:#f1f5f9}
+#chartPreview svg{width:100%;height:auto;border-radius:10px;border:1px solid var(--border)}
+.high-contrast{--bg:#fff;--surface:#fff;--ink:#000;--muted:#111;--primary:#003399;--border:#000}
+.larger-text{font-size:19px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skipLink" href="#promptInput">Skip to workspace prompt</a>
+<header>
+  <div>
+    <strong>Sentinel Studio · Blank User Workspace</strong>
+    <small id="localBadge" style="display:block;color:var(--muted)">On-device only · Private projects are never used for training · R0 Advisory</small>
+  </div>
+  <nav class="row" aria-label="Workspace controls">
+    <label>Depth <select id="depthMode" aria-label="Depth mode"><option>Guided</option><option selected>Direct</option><option>Analytical</option><option>Custom</option></select></label>
+    <button type="button" id="btnContrast" aria-pressed="false">High contrast</button>
+    <button type="button" id="btnLarger" aria-pressed="false">Larger text</button>
+    <a href="/medallion/" style="padding:10px 12px">Milo 3D Studio →</a>
+  </nav>
+</header>
+<main>
+  <section class="card" aria-label="Project brief and data input">
+    <h1 style="font-size:20px;margin:0 0 8px">What would you like to understand, make or try?</h1>
+    <p style="margin:0 0 12px;color:var(--muted)">You can describe it, paste a table or add a file.</p>
+    <label for="promptInput"><strong>Prompt or follow-up</strong></label>
+    <textarea id="promptInput" placeholder="Describe your goal, chart, brand palette, or simulation question…"></textarea>
+    <label for="tableInput" style="display:block;margin-top:10px"><strong>Paste CSV, TSV, or JSON table (stays on device)</strong></label>
+    <textarea id="tableInput" placeholder="group,demand,capacity&#10;Forest,1880,1880&#10;Marsh,1460,1420"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="primary" id="btnRun">Build / Update</button>
+      <button type="button" id="btnUndo">Undo</button>
+      <button type="button" id="btnRedo">Redo</button>
+      <button type="button" id="btnReset">Reset</button>
+    </div>
+    <p id="runStatus" role="status" aria-live="polite" style="margin-top:10px;color:var(--muted)"></p>
+    <p id="nextStepBox" style="margin-top:8px;font-size:14px"></p>
+  </section>
+  <section class="card" aria-label="Editable chart, brand preview, and accessible table">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <strong>Live Preview & Synchronized Accessible Table</strong>
+      <div class="row">
+        <button type="button" id="expSvg">SVG</button>
+        <button type="button" id="expHtml">Accessible HTML</button>
+        <button type="button" id="expCsv">CSV</button>
+        <button type="button" id="expJson">Project JSON</button>
+      </div>
+    </div>
+    <div id="chartPreview" role="region" aria-label="Chart preview"></div>
+    <div id="tablePreview" role="region" aria-label="Synchronized accessible data table"></div>
+  </section>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id)
+let projectId=null, revisionToken=null
+async function post(path,payload){
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+ if(!r.ok)throw Error(await r.text())
+ return r.json()
+}
+async function init(){
+ const res=await post('/workspace/api/new',{mode:$('depthMode').value})
+ projectId=res.project.projectId; revisionToken=res.project.revisionToken
+ $('runStatus').textContent='Ready · Blank project '+projectId
+}
+$('btnRun').onclick=async()=>{
+ $('runStatus').textContent='received → checking-data → building → rendering…'
+ const res=await post('/workspace/api/turn',{projectId,expectedRevisionToken:revisionToken,prompt:$('promptInput').value,csvOrJson:$('tableInput').value||null})
+ if(res.project){revisionToken=res.project.revisionToken}
+ $('chartPreview').innerHTML=res.svg||''
+ $('runStatus').textContent='verified · '+(res.derived?.summary||'Updated')
+ if(res.nextStep)$('nextStepBox').textContent='Next: '+res.nextStep.prompt+' — '+res.nextStep.benefit
+ if(res.project?.table){
+  const cols=res.project.table.columns
+  $('tablePreview').innerHTML='<table><caption>Synchronized accessible data table ('+res.project.table.rows.length+' rows)</caption><thead><tr>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+res.project.table.rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(r[c]??'missing')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ }
+}
+$('depthMode').onchange=async()=>{
+ if(!projectId)return
+ const res=await post('/workspace/api/mode',{projectId,mode:$('depthMode').value})
+ revisionToken=res.project.revisionToken
+ $('runStatus').textContent='Switched to '+$('depthMode').value+' mode without losing work.'
+}
+$('btnUndo').onclick=async()=>{const r=await post('/workspace/api/undo',{projectId});if(r.project){revisionToken=r.project.revisionToken;$('runStatus').textContent='Undid last edit.'}}
+$('btnRedo').onclick=async()=>{const r=await post('/workspace/api/redo',{projectId});if(r.project){revisionToken=r.project.revisionToken;$('runStatus').textContent='Redid edit.'}}
+$('btnReset').onclick=async()=>{const r=await post('/workspace/api/reset',{projectId});if(r.project){revisionToken=r.project.revisionToken;$('chartPreview').innerHTML='';$('tablePreview').innerHTML='';$('runStatus').textContent='Project reset.'}}
+$('btnContrast').onclick=()=>{const on=document.documentElement.classList.toggle('high-contrast');$('btnContrast').setAttribute('aria-pressed',String(on))}
+$('btnLarger').onclick=()=>{const on=document.documentElement.classList.toggle('larger-text');$('btnLarger').setAttribute('aria-pressed',String(on))}
+init()
+</script>
+</body>
+</html>

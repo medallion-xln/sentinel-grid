@@ -1,0 +1,45 @@
+{
+  "auditTimestamp": "2026-12-29T18:02:00-08:00",
+  "baseRevision": "1cce1a9d2530887073ab6446bc581f5141a1fa12",
+  "hardware": {
+    "os": "macOS 26.5.2 (25F84)",
+    "cpu": "Apple M1 Pro",
+    "ramBytes": 17179869184,
+    "nodeVersion": "v22.22.2"
+  },
+  "uncommittedDependencyHashes": {
+    "sentinel-studio/server.mjs": "ac7af31997b42ca01cd6b722fc6415c394c8df3a6c1622a2cd866c02d30f9c51",
+    "integration/medallion-creator/adapter.mjs": "f20d3c8f364309bcf2a7c84e99c107eeada2bb5b41949a1fd5bf6b0fe2cb8316",
+    "integration/medallion-creator/public/app.js": "5a034c8911463b7f71d48f2aef0bea523083f9c3815e84dcfec60672510f5e54",
+    "integration/medallion-creator/public/arcade.js": "5e4f3274e9309def402a143ed11cf36c301869e6654430dc47fe6ad15c67b1e8",
+    "integration/medallion-creator/public/experiences.js": "980cf7827e08268e96df0659f3a583911190a3815c67b1e8",
+    "releases/sentinel-grid-v0.1.4/sentinel_grid_v0_1_4_int8.json": "d79fb2d0c02aa7a2341df7e499a97e86ac73b8e810f55369a8699447f951d0f4",
+    "platform/game-agnostic/sentinel-grid.adapters.lock.json": "114a788f06439b508bc4480fd0b32e6da35747c1362f7c66647266c2bb22802e"
+  },
+  "honestModelRoleSeparation": {
+    "localDeclarativeGenerator": {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "runtime": "Ollama local HTTP (http://127.0.0.1:11434)",
+      "format": "GGUF Q4_K_M (ggml, 4.0B params, 262144 ctx)",
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "role": "Receives natural-language prompt and emits declarative sentinel.zeroshot-ir.v1 JSON",
+      "pretrainingProvenance": "Unknown (upstream Qwen3 base corpus; cannot claim zero pretraining exposure)",
+      "weightsModified": false
+    },
+    "sentinelGridCoordinator": {
+      "model": "Sentinel Grid v0.1.4",
+      "checkpoint": "releases/sentinel-grid-v0.1.4/sentinel_grid_v0_1_4_int8.json",
+      "sha256": "d79fb2d0c02aa7a2341df7e499a97e86ac73b8e810f55369a8699447f951d0f4",
+      "runtime": "Node 22 zero-dependency INT8 Float32Array kernel (8-hop Graph Transformer)",
+      "role": "Ranks candidate declarative IR rule/dependency graphs and scores epistemic coherence (R0 advisory). CANNOT autoregressively emit free-form JSON text alone.",
+      "authority": { "tier": "R0", "canDispatch": false, "canMutateLiveWorld": false },
+      "weightsModified": false
+    }
+  },
+  "allowedSharedDependencies": [
+    "Deterministic IR schema validator (ir-schema-validator.mjs)",
+    "Deterministic headless state-transition simulator (stepIR)",
+    "Generic Three.js WebGL renderer for declarative geometric primitives",
+    "Typed patch applier with rollback on invalid edit"
+  ]
+}
