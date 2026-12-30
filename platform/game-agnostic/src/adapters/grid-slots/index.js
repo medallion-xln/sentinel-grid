@@ -104,6 +104,20 @@ export const SPECIALIST_GRIDS = Object.freeze({
 
 export const SPECIALIST_GRID_IDS = Object.freeze(Object.keys(SPECIALIST_GRIDS));
 
+export const SYNERGY_COMBOS = Object.freeze([
+  { id: 'fortress-supply', requires: ['cyber-grid', 'enterprise-grid'], title: 'Fortress Supply Chain', bonus: '+Resilience Shield · Protects 30-day supply throughput against lateral disruption' },
+  { id: 'zero-trust-fleet', requires: ['cyber-grid', 'warehouse-grid'], title: 'Zero-Trust Fleet', bonus: '+Lateral Isolation · Segments autonomous robot dispatch from credential pivots' },
+  { id: 'critical-infra', requires: ['cyber-grid', 'civic-grid'], title: 'Critical Infra Defense', bonus: '+SLA Hardening · Preserves municipal maintenance deadlines under attack' },
+  { id: 'verified-threat-intel', requires: ['cyber-grid', 'aoe-grid'], title: 'Verified Threat Intel', bonus: '+Grounded Evidence · Eliminates false-positive alerts via span grounding' },
+  { id: 'cinematic-adventure', requires: ['film-crew', 'crystal-hunt'], title: 'Cinematic Adventure', bonus: '+Motion & Jolt FX · Pairs procedural Motion Bricks with emergent exploration' },
+  { id: 'secure-studio', requires: ['cyber-grid', 'creator-studio'], title: 'Local-First Vault Studio', bonus: '+Zero-Leakage Guard · Enforces offline data & brand invariance' },
+]);
+
+export function detectSynergies(activeSlots = []) {
+  const set = new Set(normalizeSlotList(activeSlots));
+  return SYNERGY_COMBOS.filter((c) => c.requires.every((id) => set.has(id)));
+}
+
 export function normalizeSlotList(slots = ['sentinel-grid']) {
   const list = Array.isArray(slots) ? slots : ['sentinel-grid'];
   const valid = [];
@@ -119,11 +133,12 @@ export function normalizeSlotList(slots = ['sentinel-grid']) {
  * When `cyber-grid` is slotted, Cyber Grid explicitly frames the prompt inside the chosen
  * environment (e.g. Enterprise Grid, Warehouse Grid, Civic Grid, or custom 3D stage).
  */
-export function framePromptWithSlots(prompt, { activeSlots = ['sentinel-grid'], environment = 'sentinel-studio' } = {}) {
+export function framePromptWithSlots(prompt, { activeSlots = ['sentinel-grid'], environment = 'sentinel-studio', placement = null } = {}) {
   const cleanPrompt = String(prompt || '').trim();
   const slots = normalizeSlotList(activeSlots);
   const envLabel = SPECIALIST_GRIDS[environment]?.name || String(environment || 'Sentinel Studio');
   const hasCyber = slots.includes('cyber-grid');
+  const synergies = detectSynergies(slots);
 
   if (slots.length === 1 && slots[0] === 'sentinel-grid') {
     return Object.freeze({
@@ -132,6 +147,8 @@ export function framePromptWithSlots(prompt, { activeSlots = ['sentinel-grid'], 
       activeSlots: slots,
       environment: envLabel,
       cyberFramed: false,
+      synergies: [],
+      placement: placement || { '1,1': 'sentinel-grid' },
       framingNotes: [],
       authority: Object.freeze({ tier: 'R0', canDispatch: false, canExecuteNetworkActions: false }),
     });
@@ -142,7 +159,7 @@ export function framePromptWithSlots(prompt, { activeSlots = ['sentinel-grid'], 
     .map((id) => `${SPECIALIST_GRIDS[id].name}: ${SPECIALIST_GRIDS[id].framingCue}`);
 
   const cyberDirective = hasCyber
-    ? `[Cyber Grid · Environment: ${envLabel}] Frame this scenario as a detached Red-vs-Blue Purple-Team resilience simulation inside ${envLabel}: model exposed nodes, lateral-movement dependencies, segment isolation, deception honeypots, credential rotation, and telemetry visibility while protecting the primary objective.`
+    ? `[Cyber Grid · Environment: ${envLabel}${synergies.length ? ` · Synergies: ${synergies.map((s) => s.title).join(', ')}` : ''}] Frame this scenario as a detached Red-vs-Blue Purple-Team resilience simulation inside ${envLabel}: model exposed nodes, lateral-movement dependencies, segment isolation, deception honeypots, credential rotation, and telemetry visibility while protecting the primary objective.`
     : null;
 
   const framedPrompt = [
@@ -157,6 +174,8 @@ export function framePromptWithSlots(prompt, { activeSlots = ['sentinel-grid'], 
     activeSlots: slots,
     environment: envLabel,
     cyberFramed: hasCyber,
+    synergies,
+    placement: placement || { '1,1': 'sentinel-grid' },
     framingNotes,
     authority: Object.freeze({ tier: 'R0', canDispatch: false, canExecuteNetworkActions: false }),
   });
