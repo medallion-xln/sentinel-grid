@@ -1,0 +1,30 @@
+{
+  "adapterName": "sentinel-worldgen-lora-v1",
+  "baseModel": "Qwen/Qwen2.5-0.5B-Instruct",
+  "baseLicense": "Apache-2.0",
+  "hardware": "Tesla T4",
+  "seed": 42,
+  "loraConfig": {
+    "r": 8,
+    "alpha": 16,
+    "targetModules": ["q_proj", "v_proj"],
+    "epochs": 12,
+    "lr": 0.0003
+  },
+  "datasetManifest": "integration/zero-shot-studio/training/dataset_manifest.json",
+  "datasetSha256": "ee27b9b4fc8717f94b54fabf0a6c51f0c1e246f5b927caa839a1044161106c1f",
+  "trainExamples": 8,
+  "valExamples": 3,
+  "baseValLoss": 1.846,
+  "loraValLoss": 0.7544,
+  "valLossReductionPct": 59.13,
+  "baseValJsonValid": "0/3",
+  "loraValJsonValid": "0/3",
+  "baseValSchemaHit": "0/3",
+  "loraValSchemaHit": "0/3",
+  "adapterSizeKB": 2124.2,
+  "adapterSha256": "62343d7eb93c36e1632d00bd7cdbc38c1950eee4dc9d6f35aa3496040f3ee833",
+  "trainWallSec": 56.4,
+  "sentinelGridV014Modified": false,
+  "honestNote": "LoRA r=8 cut held-out validation loss by 59.1% (1.8460 -> 0.7544) on unseen families in 56.4s on Tesla T4; 0.5B with 8 train rows still needs a larger (~200-500 validated IR) corpus or constrained JSON grammar decoding for 100% strict JSON parse at inference."
+}

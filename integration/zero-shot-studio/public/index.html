@@ -53,11 +53,13 @@ textarea{width:100%;min-height:74px;resize:vertical}
   </section>
   <div id="controlsBar" role="group" aria-label="Interactive world controls">
     <button type="button" id="btnPause" aria-pressed="false">Pause</button>
+    <button type="button" id="btnMute" aria-pressed="false">Sound: On</button>
     <button type="button" id="btnRestart">Restart</button>
     <button type="button" id="btnUndo">Undo</button>
     <button type="button" id="btnExport">Export JSON</button>
     <div id="actionButtons" class="row"></div>
   </div>
+  <div id="visualCueBanner" role="status" aria-live="polite" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(56,189,248,.18);border:1px solid var(--accent);font-size:13px;font-weight:700;display:none;z-index:6"></div>
   <aside id="miloOverlay" aria-label="Milo Zero-Shot Chat Overlay">
     <label for="promptInput"><strong>Describe a game, simulation, math proof, data tool, or story</strong></label>
     <textarea id="promptInput" placeholder="Example: Pilot a floating greenhouse over a canyon. Wind shifts as water is collected. Deliver seedlings before the tank empties."></textarea>
@@ -69,6 +71,10 @@ textarea{width:100%;min-height:74px;resize:vertical}
       <button type="button" class="primary" id="btnGenerate">Generate from my prompt</button>
     </div>
     <p id="statusMsg" role="status" aria-live="polite" style="font-size:13px;color:var(--muted);margin:0">Local-first · No network uploads · R0 advisory</p>
+    <div class="row" style="margin-top:4px">
+      <input id="patchInput" type="text" placeholder="Edit active world (e.g. Change the reveal to 3 seconds)" style="flex:1;min-width:180px" aria-label="Edit active world">
+      <button type="button" id="btnPatch">Apply Edit</button>
+    </div>
     <pre id="traceBox" style="font-size:11px;background:#061326;padding:8px;border-radius:8px;overflow:auto;max-height:240px;margin:0"></pre>
   </aside>
 </main>
@@ -90,6 +96,62 @@ scene.add(new THREE.GridHelper(60,24,0x24476e,0x102947))
 const group=new THREE.Group(); scene.add(group)
 const meshes=new Map()
 let currentIR=null, prevIR=null, rtState=null, paused=false, reducedMotion=false
+let audioCtx=null, muted=false, revealTimerHandle=null, revealActive=false, revealDurationMs=1000, playerYaw=0
+const audioState=window.__zeroshotAudioState={unlocked:false,muted:false,lastPan:0,lastGain:0,cueCount:0,revealActive:false,revealDurationMs:1000,revealUntilMs:0}
+
+function unlockAudio(){
+ if(audioCtx)return
+ const AC=window.AudioContext||window.webkitAudioContext
+ if(!AC)return
+ audioCtx=new AC()
+ if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})
+ audioState.unlocked=true
+}
+function playSpatialCue({pan=0,proximity=0.7,freq=620}={}){
+ audioState.lastPan=Number(Math.max(-1,Math.min(1,pan)).toFixed(3))
+ audioState.lastGain=muted?0:Number(Math.max(0.05,Math.min(0.45,proximity*0.4)).toFixed(3))
+ audioState.cueCount++
+ const banner=$('visualCueBanner')
+ const dir=audioState.lastPan<-0.2?'← Left':audioState.lastPan>0.2?'Right →':'↑ Ahead'
+ banner.textContent=`Visual cue · ${dir} · proximity ${Math.round(proximity*100)}%${muted?' (Muted)':''}`
+ banner.style.display='block'
+ setTimeout(()=>{if(!revealActive)banner.style.display='none'},1400)
+ if(muted)return
+ unlockAudio()
+ if(!audioCtx)return
+ const now=audioCtx.currentTime
+ const osc=audioCtx.createOscillator(), gain=audioCtx.createGain()
+ osc.type='sine'; osc.frequency.setValueAtTime(freq,now)
+ gain.gain.setValueAtTime(audioState.lastGain,now)
+ gain.gain.exponentialRampToValueAtTime(0.001,now+0.28)
+ if(typeof audioCtx.createStereoPanner==='function'){
+  const panner=audioCtx.createStereoPanner()
+  panner.pan.setValueAtTime(audioState.lastPan,now)
+  osc.connect(gain).connect(panner).connect(audioCtx.destination)
+ }else{
+  osc.connect(gain).connect(audioCtx.destination)
+ }
+ osc.start(now); osc.stop(now+0.3)
+}
+function setWallVisibility(visible){
+ revealActive=visible
+ audioState.revealActive=visible
+ for(const m of meshes.values()){
+  if(m.userData.role==='hazard'||m.userData.role==='landmark'||m.userData.role==='bridge'){
+   m.material.transparent=true
+   m.material.opacity=visible?1.0:0.06
+  }
+ }
+}
+function triggerReveal(ms){
+ const dur=Math.max(100,Math.min(15000,Number(ms)||revealDurationMs||1000))
+ revealDurationMs=dur
+ audioState.revealDurationMs=dur
+ audioState.revealUntilMs=Date.now()+dur
+ setWallVisibility(true)
+ clearTimeout(revealTimerHandle)
+ revealTimerHandle=setTimeout(()=>{setWallVisibility(false)},dur)
+}
 
 function resize(){
  const w=host.clientWidth||window.innerWidth, h=host.clientHeight||window.innerHeight
@@ -145,12 +207,71 @@ function renderHUD(){
 
 async function sendStep(event){
  if(!currentIR||!rtState)return
+ unlockAudio()
+ const prevRes={...(rtState.resources||{})}
  const r=await fetch('/zeroshot/api/step',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ir:currentIR,state:rtState,event})})
  const data=await r.json()
  rtState=data.state
  compileIRToThree(currentIR,rtState)
  renderHUD()
+ // Check IR rules for reveal_timer / emit_audio_cue / emit_visual_cue or sensory cues
+ const firedRules=(currentIR.rules||[]).filter(rule=>rule.actionId===event.actionId)
+ const hasReveal=firedRules.some(r=>r.op==='reveal_timer')||/clap|echo|sonar|flash|reveal/i.test(event.actionId||'')
+ if(hasReveal){
+  const rRule=firedRules.find(r=>r.op==='reveal_timer')
+  triggerReveal(rRule?.durationMs||revealDurationMs)
+ }
+ const goalMesh=[...meshes.values()].find(m=>m.userData.role==='target')
+ const playerMesh=[...meshes.values()].find(m=>m.userData.role==='player'||m.userData.role==='vehicle')
+ const dx=(goalMesh?.position.x||2)-(playerMesh?.position.x||0)
+ const dz=(goalMesh?.position.z||-6)-(playerMesh?.position.z||0)
+ const dist=Math.hypot(dx,dz)
+ const bearing=Math.atan2(dx,-dz)-playerYaw
+ const pan=Math.sin(bearing)
+ const proximity=Math.max(0.15,Math.min(1,1-(dist/24)))
+ const resChanged=Object.entries(rtState.resources||{}).some(([k,v])=>v!==prevRes[k]&&/sound|drip|audio|visual|echo/i.test(k))
+ if(hasReveal||resChanged||firedRules.some(r=>r.op==='emit_audio_cue'||r.op==='emit_visual_cue')){
+  playSpatialCue({pan,proximity,freq:480+proximity*360})
+ }
 }
+
+$('btnMute').onclick=()=>{
+ muted=!muted; audioState.muted=muted
+ $('btnMute').setAttribute('aria-pressed',String(muted))
+ $('btnMute').textContent=muted?'Sound: Muted':'Sound: On'
+}
+$('btnPatch').onclick=async()=>{
+ const txt=$('patchInput').value.trim()
+ if(!txt||!currentIR)return
+ const m=txt.match(/(\d+(?:\.\d+)?|one|two|three|four|five)\s*(ms|milliseconds?|secs?|seconds?)/i)
+ const words={one:1,two:2,three:3,four:4,five:5}
+ let newMs=null
+ if(m){
+  const n=words[m[1].toLowerCase()]??Number(m[1])
+  newMs=/ms|milli/i.test(m[2])?n:Math.round(n*1000)
+ }
+ if(newMs){
+  revealDurationMs=newMs; audioState.revealDurationMs=newMs
+  const rRule=(currentIR.rules||[]).find(r=>(r.effects||[]).some(ef=>ef.op==='reveal_timer'))
+  if(rRule){
+   const nextEffects=(rRule.effects||[]).map(ef=>ef.op==='reveal_timer'?{...ef,value:newMs}:ef)
+   const resp=await fetch('/zeroshot/api/patch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ir:currentIR,patch:{ops:[{type:'update-rule',id:rRule.id,fields:{effects:nextEffects}}]}})})
+   const out=await resp.json()
+   if(out.applied&&out.ir){prevIR=currentIR;currentIR=out.ir}
+  }
+  $('statusMsg').textContent=`Patched reveal duration to ${newMs} ms while preserving position and layout.`
+  $('patchInput').value=''
+ }else{
+  $('statusMsg').textContent='Unsupported edit — specify a bounded rule or timing change (e.g. "Change the reveal to 3 seconds").'
+ }
+}
+window.addEventListener('keydown',(e)=>{
+ if(document.activeElement?.tagName==='TEXTAREA'||document.activeElement?.tagName==='INPUT')return
+ if(e.code==='Space'&&currentIR?.controls?.[0]){e.preventDefault();sendStep({type:'action',actionId:currentIR.controls[0].actionId})}
+ if(e.code==='ArrowLeft'||e.code==='KeyA'){playerYaw-=0.35;playSpatialCue({pan:Math.sin(-playerYaw),proximity:0.65})}
+ if(e.code==='ArrowRight'||e.code==='KeyD'){playerYaw+=0.35;playSpatialCue({pan:Math.sin(-playerYaw),proximity:0.65})}
+})
+window.addEventListener('beforeunload',()=>{clearTimeout(revealTimerHandle);audioCtx?.close?.().catch(()=>{})})
 
 $('btnGenerate').onclick=async()=>{
  const prompt=$('promptInput').value.trim()

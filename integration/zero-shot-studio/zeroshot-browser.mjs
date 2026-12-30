@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '../medallion-creator/node_modules/playwright-core/index.mjs';
 import { generateZeroShotIR } from './generator-and-ranker.mjs';
-import { createRuntimeState, stepIR } from './ir-schema-validator.mjs';
+import { createRuntimeState, stepIR, applyTypedPatch } from './ir-schema-validator.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHOTS = path.join(__dirname, 'screenshots');
@@ -51,6 +51,8 @@ const server = http.createServer((req, res) => {
         out = { state: createRuntimeState(payload.ir, payload.seed ?? 42) };
       } else if (u.pathname === '/zeroshot/api/step') {
         out = { state: stepIR(payload.ir, payload.state, payload.event) };
+      } else if (u.pathname === '/zeroshot/api/patch') {
+        out = applyTypedPatch(payload.ir, payload.patch);
       }
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(out));
@@ -83,13 +85,42 @@ try {
   const title = await page.locator('#worldTitle').textContent();
   const beforeHud = await page.locator('#resourcesBox').textContent();
 
-  // Click first generated interactive control and verify real state update
+  // Click first generated interactive control and verify real state + WebAudio + visual cue
   const firstBtn = page.locator('#actionButtons button').first();
   if ((await firstBtn.count()) > 0) {
     await firstBtn.click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(250);
   }
   const afterHud = await page.locator('#resourcesBox').textContent();
+  const audioAfterClap = await page.evaluate(() => ({ ...window.__zeroshotAudioState }));
+
+  // Test orientation panning change via ArrowLeft -> ArrowRight
+  await page.keyboard.press('ArrowLeft');
+  const panLeft = await page.evaluate(() => window.__zeroshotAudioState.lastPan);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  const panRight = await page.evaluate(() => window.__zeroshotAudioState.lastPan);
+  assert.notEqual(panLeft, panRight, 'Spatial audio pan must change with orientation');
+
+  // Test muted play (gain drops to 0 while visual cue still renders)
+  await page.click('#btnMute');
+  await page.keyboard.press('ArrowLeft');
+  const mutedState = await page.evaluate(() => ({
+    muted: window.__zeroshotAudioState.muted,
+    lastGain: window.__zeroshotAudioState.lastGain,
+    bannerVisible: document.getElementById('visualCueBanner')?.style.display !== 'none',
+  }));
+  assert.equal(mutedState.muted, true);
+  assert.equal(mutedState.lastGain, 0);
+  assert.equal(mutedState.bannerVisible, true);
+
+  // Test chat-edit reveal timer patch ("Change the reveal to three seconds") preserving layout
+  await page.fill('#patchInput', 'Change the reveal to three seconds');
+  await page.click('#btnPatch');
+  await page.waitForTimeout(250);
+  const patchedRevealMs = await page.evaluate(() => window.__zeroshotAudioState.revealDurationMs);
+  assert.equal(patchedRevealMs, 3000, 'Patch must update revealDurationMs to 3000 ms');
+
   await page.screenshot({ path: path.join(SHOTS, 'zeroshot-stage.png') });
   assert.equal(errors.length, 0, `Browser page errors: ${errors.join('; ')}`);
 
@@ -99,6 +130,11 @@ try {
     generatedTitle: title,
     beforeHud,
     afterHud,
+    audioAfterClap,
+    panLeft,
+    panRight,
+    mutedState,
+    patchedRevealMs,
     screenshot: 'screenshots/zeroshot-stage.png',
   }, null, 2));
 } finally {
