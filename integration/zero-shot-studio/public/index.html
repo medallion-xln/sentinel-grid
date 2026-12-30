@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentinel Studio · Zero-Shot Declarative World Builder</title>
+<script type="importmap">{"imports":{"three":"/warehouse/three.js"}}</script>
+<style>
+:root{--bg:#061326;--panel:#0d1f3a;--ink:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--border:#1e3a5f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;height:100dvh;display:grid;grid-template-rows:auto 1fr}
+.skipLink{position:fixed;top:-60px;left:12px;z-index:999;background:#fff;color:#061326;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}
+.skipLink:focus{top:12px}
+:is(button,a,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border);z-index:10}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,textarea,input{font:inherit;border-radius:8px;border:1px solid var(--border);background:#0a1930;color:var(--ink);padding:8px 12px;min-height:44px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);color:#061326;border-color:var(--accent)}
+.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;text-transform:uppercase;background:#1e293b;color:var(--muted)}
+.badge.generated{background:#064e3b;color:#6ee7b7}.badge.repaired{background:#78350f;color:#fde68a}.badge.rejected{background:#7f1d1d;color:#fecaca}.badge.authored{background:#1e3a8a;color:#93c5fd}
+#stageWrap{position:relative;width:100%;height:100%;overflow:hidden}
+#canvasHost{position:absolute;inset:0}
+#miloOverlay{position:absolute;right:14px;top:14px;bottom:14px;width:min(390px,calc(100vw - 28px));background:rgba(13,31,58,.93);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;z-index:5}
+#hud{position:absolute;left:14px;top:14px;max-width:min(360px,calc(100vw - 430px));background:rgba(13,31,58,.88);border:1px solid var(--border);border-radius:12px;padding:12px;z-index:4}
+#controlsBar{position:absolute;left:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;z-index:4}
+textarea{width:100%;min-height:74px;resize:vertical}
+.high-contrast{--bg:#000;--panel:#000;--ink:#fff;--muted:#fff;--border:#fff}
+.less-motion *{animation:none!important;transition:none!important}
+@media(max-width:860px){#miloOverlay{top:auto;height:52dvh;left:10px;right:10px;width:auto}#hud{max-width:calc(100vw - 28px)}}
+</style>
+</head>
+<body>
+<a class="skipLink" href="#promptInput">Skip to Generate from my prompt</a>
+<header>
+  <div class="row">
+    <strong>Sentinel Studio · Zero-Shot Stage</strong>
+    <span id="provBadge" class="badge">Blank</span>
+    <small id="modelLabel" style="color:var(--muted)">Generator: qwen3:4b-instruct-2507-q4_K_M · Ranker: Sentinel Grid v0.1.4 (R0)</small>
+  </div>
+  <nav class="row" aria-label="Studio navigation">
+    <a href="/medallion/" style="color:var(--accent);padding:10px 8px">Built-in examples (10 Authored Arcade) →</a>
+    <a href="/workspace/" style="color:var(--accent);padding:10px 8px">Data Studio</a>
+    <button type="button" id="btnContrast" aria-pressed="false">High contrast</button>
+    <button type="button" id="btnMotion" aria-pressed="false">Reduce motion</button>
+  </nav>
+</header>
+<main id="stageWrap">
+  <div id="canvasHost" role="img" tabindex="0" aria-label="Interactive Three.js Zero-Shot Declarative World Stage"></div>
+  <section id="hud" aria-label="Live world state and resources">
+    <h1 id="worldTitle" style="font-size:18px;margin:0 0 4px">Ready for your prompt</h1>
+    <p id="worldObj" style="font-size:13px;color:var(--muted);margin:0 0 8px">Click "Generate from my prompt" to synthesize a declarative 3D world locally. Never silently falls back to a preset.</p>
+    <div id="resourcesBox" role="status" aria-live="polite" style="font-size:13px"></div>
+  </section>
+  <div id="controlsBar" role="group" aria-label="Interactive world controls">
+    <button type="button" id="btnPause" aria-pressed="false">Pause</button>
+    <button type="button" id="btnRestart">Restart</button>
+    <button type="button" id="btnUndo">Undo</button>
+    <button type="button" id="btnExport">Export JSON</button>
+    <div id="actionButtons" class="row"></div>
+  </div>
+  <aside id="miloOverlay" aria-label="Milo Zero-Shot Chat Overlay">
+    <label for="promptInput"><strong>Describe a game, simulation, math proof, data tool, or story</strong></label>
+    <textarea id="promptInput" placeholder="Example: Pilot a floating greenhouse over a canyon. Wind shifts as water is collected. Deliver seedlings before the tank empties."></textarea>
+    <div class="row">
+      <select id="armSelect" aria-label="Generation mode">
+        <option value="generator-plus-grid" selected>qwen3:4b + Sentinel Grid v0.1.4 Ranker</option>
+        <option value="generator-alone">qwen3:4b Generator Alone</option>
+      </select>
+      <button type="button" class="primary" id="btnGenerate">Generate from my prompt</button>
+    </div>
+    <p id="statusMsg" role="status" aria-live="polite" style="font-size:13px;color:var(--muted);margin:0">Local-first · No network uploads · R0 advisory</p>
+    <pre id="traceBox" style="font-size:11px;background:#061326;padding:8px;border-radius:8px;overflow:auto;max-height:240px;margin:0"></pre>
+  </aside>
+</main>
+<script type="module">
+import * as THREE from 'three'
+const $=id=>document.getElementById(id)
+const host=$('canvasHost')
+const renderer=new THREE.WebGLRenderer({antialias:true})
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
+host.appendChild(renderer.domElement)
+const scene=new THREE.Scene()
+scene.background=new THREE.Color('#07172e')
+const camera=new THREE.PerspectiveCamera(55,1,0.1,400)
+camera.position.set(0,18,28); camera.lookAt(0,0,0)
+scene.add(new THREE.AmbientLight(0xffffff,0.75))
+const sun=new THREE.DirectionalLight(0xfff1d6,1.25); sun.position.set(14,24,12); scene.add(sun)
+scene.add(new THREE.GridHelper(60,24,0x24476e,0x102947))
+
+const group=new THREE.Group(); scene.add(group)
+const meshes=new Map()
+let currentIR=null, prevIR=null, rtState=null, paused=false, reducedMotion=false
+
+function resize(){
+ const w=host.clientWidth||window.innerWidth, h=host.clientHeight||window.innerHeight
+ camera.aspect=w/Math.max(1,h); camera.updateProjectionMatrix(); renderer.setSize(w,h,false)
+}
+new ResizeObserver(resize).observe(host); resize()
+
+function makeGeom(shape,size){
+ const [w,h,d]=size||[2,2,2]
+ if(shape==='sphere')return new THREE.SphereGeometry(Math.max(w,h,d)/2,20,16)
+ if(shape==='cylinder')return new THREE.CylinderGeometry(w/2,w/2,h,18)
+ if(shape==='cone')return new THREE.ConeGeometry(w/2,h,18)
+ if(shape==='torus')return new THREE.TorusGeometry(w/2,Math.max(0.2,h/6),12,24)
+ if(shape==='plane')return new THREE.PlaneGeometry(w,d)
+ return new THREE.BoxGeometry(w,h,d)
+}
+
+function compileIRToThree(ir, state){
+ while(group.children.length)group.remove(group.children[0])
+ meshes.clear()
+ for(const e of ir.entities||[]){
+  const geom=makeGeom(e.shape,e.size)
+  const mat=new THREE.MeshStandardMaterial({color:e.color||'#38bdf8',roughness:0.45,metalness:0.15})
+  const m=new THREE.Mesh(geom,mat)
+  const pos=state?.entities?.[e.id]?.position||e.position||[0,0,0]
+  m.position.set(pos[0],pos[1],pos[2])
+  m.userData={id:e.id,role:e.role}
+  group.add(m); meshes.set(e.id,m)
+ }
+ // Render dependency links as 3D lines
+ for(const d of ir.dependencies||[]){
+  const a=meshes.get(d.from), b=meshes.get(d.to)
+  if(!a||!b)continue
+  const geo=new THREE.BufferGeometry().setFromPoints([a.position,b.position])
+  const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:d.active===false?0xf87171:0x60a5fa}))
+  group.add(line)
+ }
+}
+
+function renderHUD(){
+ if(!currentIR||!rtState)return
+ $('worldTitle').textContent=currentIR.title
+ $('worldObj').textContent=currentIR.objective
+ const resLines=Object.entries(rtState.resources||{}).map(([k,v])=>`${k}: ${v}`).join(' · ')
+ $('resourcesBox').textContent=`Tick ${rtState.tick} · Status: ${rtState.status.toUpperCase()} · ${resLines}`
+ const bar=$('actionButtons'); bar.innerHTML=''
+ for(const c of currentIR.controls||[]){
+  const b=document.createElement('button'); b.type='button'; b.textContent=`${c.label} (${c.key})`
+  b.onclick=()=>sendStep({type:'action',actionId:c.actionId})
+  bar.appendChild(b)
+ }
+}
+
+async function sendStep(event){
+ if(!currentIR||!rtState)return
+ const r=await fetch('/zeroshot/api/step',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ir:currentIR,state:rtState,event})})
+ const data=await r.json()
+ rtState=data.state
+ compileIRToThree(currentIR,rtState)
+ renderHUD()
+}
+
+$('btnGenerate').onclick=async()=>{
+ const prompt=$('promptInput').value.trim()
+ if(!prompt)return
+ $('statusMsg').textContent='Generating declarative IR locally via qwen3:4b + Sentinel Grid v0.1.4…'
+ const r=await fetch('/zeroshot/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,arm:$('armSelect').value,seed:42})})
+ const res=await r.json()
+ const badge=$('provBadge')
+ badge.className='badge '+(res.provenance||'rejected')
+ badge.textContent=res.provenance||'rejected'
+ if(!res.ok){
+  $('statusMsg').textContent='Rejected (previous working world preserved): '+(res.error||res.validation?.errors?.join('; '))
+  $('traceBox').textContent=JSON.stringify(res,null,2)
+  return
+ }
+ prevIR=currentIR; currentIR=res.ir; rtState=res.runtimeState
+ compileIRToThree(currentIR,rtState)
+ renderHUD()
+ $('statusMsg').textContent=`Verified (${res.provenance}) in ${res.latencyMs}ms · ${res.generatorModel}${res.rankerModel?' + '+res.rankerModel:''}`
+ $('traceBox').textContent=JSON.stringify({provenance:res.provenance,firstPassValid:res.firstPassValid,latencyMs:res.latencyMs,ruleGraph:res.ruleGraph,gridRanking:res.gridRanking},null,2)
+}
+
+$('btnPause').onclick=()=>{paused=!paused;$('btnPause').setAttribute('aria-pressed',String(paused));$('btnPause').textContent=paused?'Resume':'Pause'}
+$('btnRestart').onclick=async()=>{if(!currentIR)return;const r=await fetch('/zeroshot/api/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ir:currentIR,seed:42})});rtState=(await r.json()).state;compileIRToThree(currentIR,rtState);renderHUD()}
+$('btnUndo').onclick=()=>{if(!prevIR)return;currentIR=prevIR;prevIR=null;compileIRToThree(currentIR,rtState);renderHUD();$('statusMsg').textContent='Restored previous working world.'}
+$('btnExport').onclick=()=>{if(!currentIR)return;const blob=new Blob([JSON.stringify({ir:currentIR,runtimeState:rtState},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sentinel-zeroshot-project.json';a.click()}
+$('btnContrast').onclick=()=>{const on=document.documentElement.classList.toggle('high-contrast');$('btnContrast').setAttribute('aria-pressed',String(on))}
+$('btnMotion').onclick=()=>{reducedMotion=document.documentElement.classList.toggle('less-motion');$('btnMotion').setAttribute('aria-pressed',String(reducedMotion))}
+
+function animate(){
+ requestAnimationFrame(animate)
+ if(!paused&&!reducedMotion)group.rotation.y+=0.0025
+ renderer.render(scene,camera)
+}
+animate()
+</script>
+</body></html>
