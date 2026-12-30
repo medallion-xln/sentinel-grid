@@ -1,0 +1,14 @@
+# Ollama Modelfile for Sentinel Grid Zero-Shot World Generator (1.5B LoRA v2)
+# Download `/content/sentinel-worldgen-1.5b-v2-q8_0.gguf` from Colab into this directory, then run:
+#   ollama create sentinel-worldgen-1.5b -f notebooks/zero-shot-worldgen-lora/Modelfile
+#   ZEROSHOT_MODEL=sentinel-worldgen-1.5b ZEROSHOT_SCHEMA_GRAMMAR=1 node integration/zero-shot-studio/zeroshot-browser.mjs
+
+FROM ./sentinel-worldgen-1.5b-v2-q8_0.gguf
+
+PARAMETER temperature 0.15
+PARAMETER num_ctx 2048
+PARAMETER num_predict 1400
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|endoftext|>"
+
+SYSTEM """Emit strict sentinel.zeroshot-ir.v1 JSON only. Never emit JavaScript, HTML, URLs, or prose."""
