@@ -71,13 +71,13 @@ try {
   await page.waitForSelector('#canvasHost canvas');
   await page.fill(
     '#promptInput',
-    'Pilot a floating greenhouse over a canyon. Wind changes direction as water is collected. Deliver living seedlings before the tank empties.',
+    'Put me in a dark cave where I can only see the walls for a second after I clap. Let me find the exit by listening for dripping water. Give me a visual cue too.',
   );
   await page.click('#btnGenerate');
   await page.waitForFunction(() => {
     const b = document.getElementById('provBadge')?.textContent?.trim().toLowerCase();
     return b === 'generated' || b === 'repaired';
-  }, null, { timeout: 90000 });
+  }, null, { timeout: 180000 });
 
   const prov = await page.locator('#provBadge').textContent();
   const title = await page.locator('#worldTitle').textContent();

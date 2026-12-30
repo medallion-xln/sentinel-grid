@@ -77,6 +77,13 @@ const DEV_TASKS = [
     prompt:
       "Build a branching novel editor where changing the witness's testimony changes only scenes that depend on it.",
   },
+  {
+    id: 'DEV-06',
+    split: 'DEVELOPMENT_ONLY',
+    domain: 'game',
+    prompt:
+      'Put me in a dark cave where I can only see the walls for a second after I clap. Let me find the exit by listening for dripping water. Give me a visual cue too.',
+  },
 ];
 
 // Counterfactual pair: same theme, varied mechanic vs varied theme, same mechanic

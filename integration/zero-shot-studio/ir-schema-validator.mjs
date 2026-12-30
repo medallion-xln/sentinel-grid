@@ -5,7 +5,9 @@
  * Strictly declarative — NEVER executes generated JS, HTML, shaders, shell, imports,
  * or remote URLs. All worlds are independently replayable from (ir, seed).
  */
-import { createHash } from 'node:crypto';
+// Same deterministic digest in the browser and the headless simulator.
+import { sha256 } from '../user-led-studio/public/noble/sha2.js';
+import { bytesToHex } from '../user-led-studio/public/noble/utils.js';
 
 export const IR_VERSION = 'sentinel.zeroshot-ir.v1';
 
@@ -20,6 +22,7 @@ export const ALLOWED_DEP_KINDS = Object.freeze([
 export const ALLOWED_TRIGGERS = Object.freeze(['tick', 'action', 'collision', 'edit', 'drag']);
 export const ALLOWED_OPS = Object.freeze([
   'add', 'set', 'clamp', 'toggle', 'invalidate', 'propagate', 'move', 'win', 'lose', 'filter',
+  'reveal_timer', 'emit_audio_cue', 'emit_visual_cue',
 ]);
 
 export const WORK_BUDGET = Object.freeze({
@@ -35,7 +38,7 @@ export const WORK_BUDGET = Object.freeze({
 const FORBIDDEN_CODE_RE = /<script|javascript:|eval\s*\(|new\s+Function|import\s*\(|require\s*\(|fetch\s*\(|https?:\/\/|\bon[a-z]+\s*=/i;
 
 export function hashObject(obj) {
-  return createHash('sha256').update(JSON.stringify(obj)).digest('hex');
+  return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(obj))));
 }
 
 function scanStringsForForbidden(obj, pathStr = '$', errors = []) {
@@ -172,6 +175,22 @@ export function validateIR(ir) {
     errors.push(`Total rule effects (${totalEffects}) exceed per-frame work budget (${WORK_BUDGET.maxOpsPerFrame})`);
   }
 
+  // Headless playtest non-triviality check: reject IRs that win/lose at tick 0 OR after 1 trivial action!
+  if (errors.length === 0 && (ir.domain === 'game' || ir.domain === 'simulation')) {
+    const rt0 = createRuntimeState(ir, 42);
+    if (rt0.status !== 'running') {
+      errors.push(`Playtest check failed: IR starts already in terminal status "${rt0.status}"`);
+    } else if (controls.length > 0) {
+      for (const ctrl of controls) {
+        const rt1 = stepIR(ir, rt0, { type: 'action', actionId: ctrl.actionId });
+        if (rt1.status === 'won') {
+          errors.push(`Playtest non-triviality failed: single click on "${ctrl.actionId}" immediately triggers win`);
+          break;
+        }
+      }
+    }
+  }
+
   return { valid: errors.length === 0, errors, isClarification: false };
 }
 
@@ -299,7 +318,7 @@ export function stepIR(ir, runtimeState, event = { type: 'tick' }) {
   for (const rule of ir.rules || []) {
     const triggerMatch =
       rule.trigger === event.type &&
-      (!rule.when || !event.actionId || rule.when === event.actionId || rule.when === event.targetId || rule.when === 'always');
+      (!rule.when || rule.when === event.actionId || rule.when === event.targetId || rule.when === 'always');
     if (!triggerMatch) continue;
     appliedRules.push(rule.id);
     for (const ef of rule.effects || []) {
@@ -333,6 +352,14 @@ export function stepIR(ir, runtimeState, event = { type: 'tick' }) {
         const src = event.targetId || ef.target;
         const affected = propagateDependencies(rt, src, ef.value === 'restore' ? 'restore' : 'dirty');
         rt.state.propagatedNodes = affected;
+      } else if (ef.op === 'reveal_timer') {
+        const ms = Math.max(100, Math.min(10000, Number(ef.value || 1000)));
+        rt.state.visibilityTimerMs = ms;
+        rt.state.wallsVisible = true;
+      } else if (ef.op === 'emit_audio_cue') {
+        rt.state.lastAudioCue = String(ef.value || ef.target || 'ping');
+      } else if (ef.op === 'emit_visual_cue') {
+        rt.state.lastVisualCue = String(ef.value || ef.target || 'pulse');
       } else if (ef.op === 'win') {
         rt.status = 'won';
       } else if (ef.op === 'lose') {

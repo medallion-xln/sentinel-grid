@@ -25,8 +25,11 @@ import {
   hashObject,
 } from './ir-schema-validator.mjs';
 
-export const GENERATOR_MODEL = 'qwen3:4b-instruct-2507-q4_K_M';
-export const GENERATOR_DIGEST = '0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0';
+export const GENERATOR_MODEL = process.env.ZEROSHOT_MODEL || 'qwen3:4b-instruct-2507-q4_K_M';
+export const GENERATOR_DIGEST =
+  GENERATOR_MODEL === 'qwen2.5-coder:7b'
+    ? 'dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364'
+    : '0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0';
 export const DEFAULT_OLLAMA_URL = 'http://127.0.0.1:11434/api/chat';
 
 /**
@@ -48,7 +51,7 @@ Otherwise return ONLY valid JSON with these exact top-level fields:
 - "resources": array (1 to 6 items) of {"id":string,"label":string,"unit":string,"min":number,"max":number,"initial":number (min<=initial<=max),"ratePerTick":number}
 - "controls": array (1 to 6 items) of {"key":string,"actionId":string,"label":string}
 - "rules": array (2 to 10 items) of {"id":string,"trigger":one of ${JSON.stringify(ALLOWED_TRIGGERS)},"when":string (matching an actionId, entity id, or "always"),"effects":array of {"op":one of ${JSON.stringify(ALLOWED_OPS)},"target":entityOrResourceOrStateId,"value":number|string|boolean|[dx,dy,dz]},"description":string}
-- "winConditions": array of {"target":resourceId,"op":">="|"=="|"<=","value":number}
+- "winConditions": array of {"target":resourceId,"op":">="|"=="|"<=","value":number} (IMPORTANT: must require at least 2-3 actions to win, NEVER winnable on a single click!)
 - "lossConditions": array of {"target":resourceId,"op":"<="|">=","value":number}
 - "state": object of bounded initial variables
 - "accessibility": {"ariaSummary":string,"reducedMotionSafe":true}`;
@@ -105,10 +108,10 @@ async function callLocalOllama({
   messages,
   seed = 42,
   temperature = 0.2,
-  numPredict = 900,
+  numPredict = 1600,
   ollamaUrl = DEFAULT_OLLAMA_URL,
   model = GENERATOR_MODEL,
-  timeoutMs = 75000,
+  timeoutMs = 120000,
 }) {
   const t0 = performance.now();
   const ac = new AbortController();
