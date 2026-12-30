@@ -108,7 +108,7 @@ async function callLocalOllama({
   messages,
   seed = 42,
   temperature = 0.2,
-  numPredict = 1600,
+  numPredict = 1500,
   ollamaUrl = DEFAULT_OLLAMA_URL,
   model = GENERATOR_MODEL,
   timeoutMs = 120000,
@@ -127,7 +127,8 @@ async function callLocalOllama({
         stream: false,
         think: false,
         format: 'json',
-        options: { temperature, seed, num_predict: numPredict, num_ctx: 4096 },
+        keep_alive: '10m',
+        options: { temperature, seed, num_predict: numPredict, num_ctx: 2048 },
       }),
     });
     if (!res.ok) {
@@ -285,7 +286,7 @@ async function generateOneCandidate({ prompt, localDataSummary = '', seed = 42, 
     { role: 'assistant', content: JSON.stringify(first.ir) },
     { role: 'user', content: `Fix ONLY these schema validation errors and return valid JSON:\n- ${v1.errors.join('\n- ')}` },
   ];
-  const rep = await callLocalOllama({ messages: repairMessages, seed: seed + 1, temperature: 0.1, ollamaUrl });
+  const rep = await callLocalOllama({ messages: repairMessages, seed: seed + 1, temperature: 0.1, numPredict: 1500, ollamaUrl });
   if (!rep.ok) {
     return {
       ok: false,
@@ -341,7 +342,9 @@ export async function generateZeroShotIR({
     };
   }
 
-  // generator-plus-grid: paired candidate #1 + diverse candidate #2 ranked by frozen Sentinel Grid v0.1.4
+  // generator-plus-grid (Tier 1 Adaptive K=1->2):
+  // Run candidate #1 first, validate + score with frozen Sentinel Grid v0.1.4.
+  // Only pay for candidate #2 if candidate #1 fails validation OR is structurally thin!
   const c1 = firstCandidate || await generateOneCandidate({ prompt, localDataSummary, seed, temperature: 0.15, ollamaUrl, maxRepairs });
   if (!c1.ok && c1.error?.includes('unavailable')) {
     return {
@@ -353,6 +356,24 @@ export async function generateZeroShotIR({
       ...c1,
       ruleGraph: null,
     };
+  }
+  if (c1.ok && c1.ir && !c1.validation?.isClarification) {
+    const rg1 = normalizeRuleGraph(c1.ir);
+    if (rg1.entityCount >= 3 && rg1.depCount >= 2 && rg1.ruleCount >= 2) {
+      const ranking1 = rankCandidatesWithSentinelGrid([c1], prompt);
+      return {
+        arm,
+        generatorModel: GENERATOR_MODEL,
+        generatorDigest: GENERATOR_DIGEST,
+        rankerModel: 'Sentinel Grid v0.1.4',
+        seed,
+        ...c1,
+        adaptiveSkippedSecondCandidate: true,
+        latencyMs: Number(((c1.latencyMs || 0) + ranking1.latencyMs).toFixed(1)),
+        gridRanking: ranking1,
+        ruleGraph: rg1,
+      };
+    }
   }
   const c2 = await generateOneCandidate({ prompt, localDataSummary, seed: seed + 17, temperature: 0.35, ollamaUrl, maxRepairs });
   const pool = [c1, c2].filter((c) => c.ir && !c.validation?.isClarification);
