@@ -6,9 +6,9 @@
  * - Generates sanitized SVG, valid offline PNG (via Node zlib), accessible HTML
  *   with synchronized <table>, formula-safe CSV, and portable project JSON
  */
-import { deflateSync } from 'node:zlib';
+const {deflateSync} = typeof window === 'undefined' ? await import('node:zlib') : {};
 import { ACCESSIBLE_PALETTES } from './project-document.mjs';
-import { escapeXml, sanitizeSpreadsheetCell, sanitizeSvgFragment, sanitizeText } from './data-engine.mjs';
+import { detectGeography, escapeXml, sanitizeSpreadsheetCell, sanitizeSvgFragment, sanitizeText } from './data-engine.mjs';
 
 export const CANVAS_PRESETS = Object.freeze({
   square: { width: 1080, height: 1080, label: 'Square (1080×1080)' },
@@ -85,6 +85,7 @@ export function detectChartType(prompt = '', fallback = 'column chart') {
     ['histogram', /histogram/],
     ['relationship graph', /relationship graph|network graph/],
     ['linked dashboard', /linked dashboard|dashboard/],
+    ['geographic map', /choropleth|geographic map|\bmap\b/],
   ];
   for (const [name, re] of ordered) {
     if (re.test(ql)) return name;
@@ -123,7 +124,34 @@ export function renderChartSvg(project) {
   const plotW = Math.max(200, plotRight - plotLeft);
   const plotH = Math.max(160, plotBottom - plotTop);
 
-  if (derived?.kind === 'capacity-shortfall') {
+  if (project.chartSpec.chartType === 'geographic map' && project.table) {
+    const geo = detectGeography(project.table);
+    if (geo.valid) {
+      const lats = geo.points.map((p) => p.lat);
+      const lons = geo.points.map((p) => p.lon);
+      const minLat = Math.min(...lats) - 1;
+      const maxLat = Math.max(...lats) + 1;
+      const minLon = Math.min(...lons) - 1;
+      const maxLon = Math.max(...lons) + 1;
+      const valCol = project.table.schema.find((s) => s.type === 'number' && s.name !== geo.latCol && s.name !== geo.lonCol)?.name;
+      const lblCol = project.table.schema.find((s) => s.type === 'category')?.name || project.table.columns[0];
+      const maxV = valCol ? Math.max(1, ...geo.points.map((p) => Math.abs(Number(p.row[valCol] ?? 0)))) : 1;
+      // Graticule frame
+      marks.push(`<rect x="${plotLeft}" y="${plotTop}" width="${plotW}" height="${plotH}" rx="8" fill="${c.surface}" stroke="${c.border}" stroke-width="2" />`);
+      for (const p of geo.points) {
+        const x = Math.round(plotLeft + 40 + ((p.lon - minLon) / Math.max(1e-6, maxLon - minLon)) * (plotW - 80));
+        const y = Math.round(plotBottom - 40 - ((p.lat - minLat) / Math.max(1e-6, maxLat - minLat)) * (plotH - 80));
+        const v = valCol ? Number(p.row[valCol] ?? 0) : 1;
+        const r = Math.max(10, Math.min(34, Math.round(10 + (Math.abs(v) / maxV) * 22)));
+        const lbl = escapeXml(`${p.row[lblCol] ?? ''}${valCol ? `: ${v}` : ''}`);
+        marks.push(`<circle data-mark="geo-point" data-lat="${p.lat}" data-lon="${p.lon}" cx="${x}" cy="${y}" r="${r}" fill="${primary}" fill-opacity="0.78" stroke="${ink}" stroke-width="2" />`);
+        marks.push(`<text x="${x}" y="${y - r - 6}" text-anchor="middle" font-size="15" font-weight="700" fill="${ink}">${lbl}</text>`);
+      }
+      marks.push(`<text x="${plotLeft}" y="${plotTop - 14}" font-size="15" font-weight="700" fill="${muted}">Equirectangular WGS84 projection (${geo.points.length} valid coordinates)</text>`);
+    } else {
+      marks.push(`<text x="${plotLeft}" y="${plotTop - 14}" font-size="15" font-weight="700" fill="#b45309">${escapeXml(geo.reason)}</text>`);
+    }
+  } else if (derived?.kind === 'capacity-shortfall') {
     const branches = derived.branches;
     const nGroups = branches[0].rows.length;
     const maxVal = Math.max(1, ...branches.flatMap((b) => b.values));
@@ -197,8 +225,9 @@ export function renderChartSvg(project) {
     marks.push(`<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="22" fill="${muted}">Blank canvas — add rows or describe a chart</text>`);
   }
 
-  const logoBlock =
-    project.brand.logoMode === 'initials'
+  const logoBlock = project.brand.logoData && /^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(project.brand.logoData)
+    ? `<image href="${project.brand.logoData}" x="40" y="22" width="64" height="64"/>`
+    : project.brand.logoMode === 'initials'
       ? `<g aria-label="Brand mark"><rect x="44" y="34" width="52" height="52" rx="12" fill="${primary}" /><text x="70" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#ffffff">${initials}</text></g>`
       : project.brand.logoMode === 'upload' && project.brand.logoSvg
         ? `<g transform="translate(44,34)">${sanitizeSvgFragment(project.brand.logoSvg)}</g>`

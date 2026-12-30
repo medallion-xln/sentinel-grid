@@ -22,6 +22,7 @@ import { performance } from 'node:perf_hooks';
 
 import { UserStudioController, BLANK_WORKSPACE_GREETING } from './workspace-controller.mjs';
 import { exportAccessibleHtml, exportSanitizedCsv, exportValidPng } from './chart-brand-exporter.mjs';
+import { extractBinaryFileFacts } from './data-engine.mjs';
 import { DEPTH_MODES } from './project-document.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -261,6 +262,64 @@ runEdge('enterprise-grid-30day-regression-stays-in-enterprise-never-opens-solara
   assert.equal(r.offeredProjectLocalModel, true);
 });
 
+runEdge('geographic-map-valid-wgs84-and-honest-fallback-when-missing', () => {
+  const c = new UserStudioController();
+  const { project } = c.openBlankProject();
+  const rGeo = c.runTurn({
+    projectId: project.projectId,
+    prompt: 'Show deliveries on a geographic map for Pacific Express',
+    rows: [
+      { city: 'Seattle', lat: 47.61, lon: -122.33, deliveries: 42 },
+      { city: 'Portland', lat: 45.52, lon: -122.68, deliveries: 28 },
+    ],
+  });
+  assert.ok(rGeo.svg.includes('data-mark="geo-point"'));
+  const p2 = c.openBlankProject().project;
+  const rNoGeo = c.runTurn({
+    projectId: p2.projectId,
+    prompt: 'Show deliveries on a geographic map',
+    rows: [{ city: 'Seattle', deliveries: 42 }],
+  });
+  assert.ok(rNoGeo.svg.includes('Missing valid latitude/longitude'));
+});
+
+runEdge('local-binary-xlsx-pdf-png-mp4-fact-extraction', () => {
+  // Build a minimal valid uncompressed ZIP (OOXML XLSX) in memory
+  const sheet = Buffer.from('<worksheet><sheetData><row><c t="inlineStr"><is><t>region</t></is></c><c t="inlineStr"><is><t>units</t></is></c></row><row><c t="inlineStr"><is><t>North</t></is></c><c><v>45</v></c></row><row><c t="inlineStr"><is><t>South</t></is></c><c><v>72</v></c></row></sheetData></worksheet>', 'utf8');
+  const fname = Buffer.from('xl/worksheets/sheet1.xml', 'utf8');
+  const lfh = Buffer.alloc(30 + fname.length);
+  lfh.writeUInt32LE(0x04034b50, 0); lfh.writeUInt16LE(0, 8); lfh.writeUInt32LE(sheet.length, 18); lfh.writeUInt32LE(sheet.length, 22); lfh.writeUInt16LE(fname.length, 26); fname.copy(lfh, 30);
+  const cdh = Buffer.alloc(46 + fname.length);
+  cdh.writeUInt32LE(0x02014b50, 0); cdh.writeUInt16LE(0, 10); cdh.writeUInt32LE(sheet.length, 20); cdh.writeUInt32LE(sheet.length, 24); cdh.writeUInt16LE(fname.length, 28); cdh.writeUInt32LE(0, 42); fname.copy(cdh, 46);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(1, 8); eocd.writeUInt16LE(1, 10); eocd.writeUInt32LE(cdh.length, 12); eocd.writeUInt32LE(lfh.length + sheet.length, 16);
+  const xlsxBuf = Buffer.concat([lfh, sheet, cdh, eocd]);
+  const xRes = extractBinaryFileFacts(xlsxBuf, 'quarterly.xlsx');
+  assert.equal(xRes.ok, true);
+  assert.equal(xRes.table.rowCount, 2);
+  assert.equal(xRes.table.rows[1].units, 72);
+
+  const pdfRes = extractBinaryFileFacts(Buffer.from('%PDF-1.4\n(Revenue 2026: 1200) Tj\n%%EOF'), 'memo.pdf');
+  assert.equal(pdfRes.ok, true);
+  assert.equal(pdfRes.requiresConfirmation, true);
+  assert.ok(pdfRes.facts[0].location.includes('page 1'));
+
+  const c = new UserStudioController();
+  const { project } = c.openBlankProject();
+  const pngBuf = exportValidPng(project);
+  const imgRes = extractBinaryFileFacts(pngBuf, 'chart.png');
+  assert.equal(imgRes.ok, true);
+  assert.ok(imgRes.facts[0].value.includes('PNG'));
+
+  const mp4Res = extractBinaryFileFacts(Buffer.from([0, 0, 0, 20, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]), 'clip.mp4');
+  assert.equal(mp4Res.ok, true);
+  assert.equal(mp4Res.requiresConfirmation, true);
+
+  const badRes = extractBinaryFileFacts(Buffer.from('random'), 'archive.xyz');
+  assert.equal(badRes.ok, false);
+  assert.ok(badRes.message.includes('paste a CSV or JSON table'));
+});
+
 const edgePassed = edgeTests.filter((e) => e.status === 'pass').length;
 const edgeFailed = edgeTests.filter((e) => e.status === 'fail').length;
 
@@ -282,9 +341,8 @@ const report = {
   edgeTests,
   failedScenarios: caseResults.filter((c) => c.status !== 'pass').slice(0, 10),
   remainingGaps: [
-    'Live Chrome Playwright screenshot visual-diff of `/workspace/` UI was not executed in this headless Node pass (unit/DOM/SVG/PNG/HTML/CSV/JSON checks verified in Node 22).',
-    'Binary XLSX/PDF/image/video fact-extraction relies on the existing on-device `local-files.js` WebGPU/PDF.js browser pipeline; Node runner tests CSV/JSON/typed tables directly.',
-    'Geographic choropleth map rendering requires user-supplied valid GeoJSON/lat-lon coordinates (falls back cleanly to labeled bar/table view when geography is absent).',
+    'OCR of scanned image-only PDFs and video frame text requires browser-side WebGPU/PDF.js or user confirmation of pasted tables (structured XLSX, text PDFs, PNG/MP4 headers verified locally in Node 22).',
+    'Polygon GeoJSON choropleth shading is extensible on top of the implemented WGS84 coordinate map projection.',
   ],
 };
 

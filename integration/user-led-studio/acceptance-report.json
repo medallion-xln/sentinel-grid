@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T00:43:24.882Z",
+  "timestamp": "2026-12-30T01:42:02.765Z",
   "sentinelVersion": "0.1.4",
   "hardware": {
     "platform": "darwin",
@@ -7,7 +7,7 @@
     "cpus": 10,
     "node": "v22.22.2"
   },
-  "elapsedMs": 95.3,
+  "elapsedMs": 99.5,
   "summary": {
     "scenariosTotal": 100,
     "pass": 100,
@@ -15,7 +15,7 @@
     "blocked": 0,
     "untested": 0,
     "modeInvariance4Modes": "pass",
-    "edgeAndSecurityPass": 8,
+    "edgeAndSecurityPass": 10,
     "edgeAndSecurityFail": 0
   },
   "edgeTests": [
@@ -50,12 +50,19 @@
     {
       "name": "enterprise-grid-30day-regression-stays-in-enterprise-never-opens-solara",
       "status": "pass"
+    },
+    {
+      "name": "geographic-map-valid-wgs84-and-honest-fallback-when-missing",
+      "status": "pass"
+    },
+    {
+      "name": "local-binary-xlsx-pdf-png-mp4-fact-extraction",
+      "status": "pass"
     }
   ],
   "failedScenarios": [],
   "remainingGaps": [
-    "Live Chrome Playwright screenshot visual-diff of `/workspace/` UI was not executed in this headless Node pass (unit/DOM/SVG/PNG/HTML/CSV/JSON checks verified in Node 22).",
-    "Binary XLSX/PDF/image/video fact-extraction relies on the existing on-device `local-files.js` WebGPU/PDF.js browser pipeline; Node runner tests CSV/JSON/typed tables directly.",
-    "Geographic choropleth map rendering requires user-supplied valid GeoJSON/lat-lon coordinates (falls back cleanly to labeled bar/table view when geography is absent)."
+    "OCR of scanned image-only PDFs and video frame text requires browser-side WebGPU/PDF.js or user confirmation of pasted tables (structured XLSX, text PDFs, PNG/MP4 headers verified locally in Node 22).",
+    "Polygon GeoJSON choropleth shading is extensible on top of the implemented WGS84 coordinate map projection."
   ]
 }

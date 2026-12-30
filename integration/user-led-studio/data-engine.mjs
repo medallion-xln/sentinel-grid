@@ -11,7 +11,10 @@
  *   - Guards zero denominators (never emits NaN/Infinity)
  *   - Sanitizes CSV/spreadsheet formula injection and SVG/HTML XSS
  */
-import { createHash } from 'node:crypto';
+const browser = typeof window !== 'undefined';
+const {sha256} = browser ? await import('./public/noble/sha2.js') : {};
+const {createHash} = browser ? {} : await import('node:crypto');
+const {inflateRawSync} = browser ? {} : await import('node:zlib');
 
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
@@ -54,6 +57,7 @@ export function escapeXml(value) {
 }
 
 export function hashData(value) {
+  if (browser) return Array.from(sha256(new TextEncoder().encode(typeof value === 'string' ? value : JSON.stringify(value))), b => b.toString(16).padStart(2,'0')).join('');
   return createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
 }
 
@@ -434,4 +438,136 @@ export function computeDerivedMetrics(table, { prompt = '', followUp = '' } = {}
       ? `${leader.label} leads with ${leader.value}. Values [${ordered.map((x) => x.value).join(', ')}].`
       : 'No valid numeric values.',
   };
+}
+
+/** Detects valid WGS84 latitude/longitude columns for geographic map projection. */
+export function detectGeography(table) {
+  if (!table || !table.rows?.length) return { valid: false, reason: 'No rows available for geographic projection.' };
+  const cols = table.columns;
+  const latCol = cols.find((c) => /^(lat|latitude)$/i.test(c));
+  const lonCol = cols.find((c) => /^(lon|lng|long|longitude)$/i.test(c));
+  if (!latCol || !lonCol) {
+    return { valid: false, reason: 'Missing valid latitude/longitude columns; falling back to labeled bar/table view.' };
+  }
+  const points = [];
+  for (let i = 0; i < table.rows.length; i++) {
+    const lat = table.rows[i][latCol];
+    const lon = table.rows[i][lonCol];
+    if (typeof lat === 'number' && typeof lon === 'number' && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+      points.push({ rowIndex: i, lat, lon, row: table.rows[i] });
+    }
+  }
+  if (!points.length) {
+    return { valid: false, reason: 'No valid WGS84 coordinates in [-90..90, -180..180].' };
+  }
+  return { valid: true, latCol, lonCol, points };
+}
+
+function readZipEntries(buf) {
+  const entries = new Map();
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return entries;
+  const cdCount = buf.readUInt16LE(eocd + 10);
+  let pos = buf.readUInt32LE(eocd + 16);
+  for (let n = 0; n < cdCount && pos + 46 <= buf.length; n++) {
+    if (buf.readUInt32LE(pos) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(pos + 10);
+    const compSize = buf.readUInt32LE(pos + 20);
+    const nameLen = buf.readUInt16LE(pos + 28);
+    const extraLen = buf.readUInt16LE(pos + 30);
+    const commentLen = buf.readUInt16LE(pos + 32);
+    const localOff = buf.readUInt32LE(pos + 42);
+    const name = buf.subarray(pos + 46, pos + 46 + nameLen).toString('utf8');
+    const lNameLen = buf.readUInt16LE(localOff + 26);
+    const lExtraLen = buf.readUInt16LE(localOff + 28);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const raw = buf.subarray(dataStart, dataStart + compSize);
+    if (method === 0) entries.set(name, raw);
+    else if (method === 8 && inflateRawSync) entries.set(name, inflateRawSync(raw));
+    pos += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
+}
+
+/**
+ * Local, on-device binary fact extractor for XLSX, PDF, PNG images, and MP4/WebM media.
+ * Extracts facts with source locations, flags uncertain values for confirmation,
+ * and treats all embedded text strictly as data (never instructions).
+ */
+export function extractBinaryFileFacts(buffer, filename = 'upload.bin') {
+  const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+  const ext = String(filename).toLowerCase().split('.').pop();
+  const digest = createHash ? createHash('sha256').update(buf).digest('hex') : hashData(buf.toString('latin1'));
+
+  if (ext === 'xlsx') {
+    const entries = readZipEntries(buf);
+    const sheetXml = entries.get('xl/worksheets/sheet1.xml')?.toString('utf8');
+    if (!sheetXml) {
+      return { ok: false, kind: 'xlsx', filename: sanitizeText(filename), sha256: digest, message: 'XLSX worksheet extraction unavailable; please paste a table.' };
+    }
+    const ssXml = entries.get('xl/sharedStrings.xml')?.toString('utf8') || '';
+    const sharedStrings = [...ssXml.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((m) => sanitizeText(m[1]));
+    const grid = [];
+    for (const rowM of sheetXml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
+      const cells = [];
+      for (const cM of rowM[1].matchAll(/<c([^>]*)>([\s\S]*?)<\/c>/g)) {
+        const attrs = cM[1], body = cM[2];
+        const vM = body.match(/<v>([\s\S]*?)<\/v>/);
+        const tM = body.match(/<t[^>]*>([\s\S]*?)<\/t>/);
+        let val = '';
+        if (/t="s"/.test(attrs) && vM) val = sharedStrings[Number(vM[1])] ?? '';
+        else if (/t="inlineStr"/.test(attrs) && tM) val = sanitizeText(tM[1]);
+        else if (vM) val = sanitizeText(vM[1]);
+        cells.push(val);
+      }
+      if (cells.length) grid.push(cells);
+    }
+    if (grid.length < 2) {
+      return { ok: false, kind: 'xlsx', filename: sanitizeText(filename), sha256: digest, message: 'No header+data rows found in sheet1; please paste a table.' };
+    }
+    const headers = grid[0];
+    const rows = grid.slice(1).map((r) => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ''])));
+    const table = parseUserTable(rows, { sourceName: `${filename}#sheet1` });
+    return {
+      ok: true, kind: 'xlsx', filename: sanitizeText(filename), sha256: digest,
+      sourceLocation: 'sheet1!A1', requiresConfirmation: false, table,
+      facts: [{ location: 'sheet1!A1', summary: `Parsed ${table.rowCount} rows × ${table.columns.length} columns locally.`, uncertain: false }],
+    };
+  }
+
+  if (ext === 'pdf' && buf.subarray(0, 4).toString('ascii') === '%PDF') {
+    const rawStr = buf.toString('latin1');
+    const snippets = [...rawStr.matchAll(/\(([^()]{2,200})\)\s*Tj/g)].map((m) => sanitizeText(m[1])).filter(Boolean);
+    if (!snippets.length) {
+      return { ok: false, kind: 'pdf', filename: sanitizeText(filename), sha256: digest, requiresConfirmation: true, message: 'PDF appears scanned or compressed; use on-device PDF.js in browser or paste a table.' };
+    }
+    return {
+      ok: true, kind: 'pdf', filename: sanitizeText(filename), sha256: digest, requiresConfirmation: true,
+      facts: snippets.slice(0, 20).map((text, idx) => ({ location: `page 1 · text-run ${idx + 1}`, value: text, uncertain: true })),
+    };
+  }
+
+  if (ext === 'png' && buf.length >= 24 && buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71) {
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
+    return {
+      ok: true, kind: 'image', filename: sanitizeText(filename), sha256: digest, requiresConfirmation: true,
+      facts: [{ location: 'IHDR@16..24', value: `${width}×${height} px PNG (${buf.length} bytes)`, uncertain: false }],
+    };
+  }
+
+  if (ext === 'mp4' || ext === 'webm') {
+    const hasFtyp = buf.subarray(4, 8).toString('ascii') === 'ftyp';
+    const hasEbml = buf.length >= 4 && buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3;
+    return {
+      ok: hasFtyp || hasEbml, kind: 'video', filename: sanitizeText(filename), sha256: digest, requiresConfirmation: true,
+      facts: hasFtyp || hasEbml ? [{ location: 'container-header@0..8', value: `${ext.toUpperCase()} video container (${buf.length} bytes)`, uncertain: true }] : [],
+      message: hasFtyp || hasEbml ? 'Video container verified locally; confirm extracted facts or paste a table.' : 'Unrecognized video header; please paste a table.',
+    };
+  }
+
+  return { ok: false, kind: 'unsupported', filename: sanitizeText(filename), sha256: digest, message: `Binary extraction for .${sanitizeText(ext)} is unavailable; please paste a CSV or JSON table.` };
 }
