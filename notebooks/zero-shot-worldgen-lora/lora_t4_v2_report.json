@@ -1,0 +1,29 @@
+{
+  "adapterName": "sentinel-worldgen-lora-1.5b-v2",
+  "baseModel": "Qwen/Qwen2.5-1.5B-Instruct",
+  "baseLicense": "Apache-2.0",
+  "hardware": "Tesla T4",
+  "seed": 42,
+  "loraConfig": {
+    "r": 16,
+    "alpha": 32,
+    "targetModules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "epochs": 3,
+    "lr": 0.00025
+  },
+  "datasetManifest": "integration/zero-shot-studio/training/dataset_manifest_v2.json",
+  "datasetSha256": "faafa94d23698e3bfc00a14e19b912d55d2a5ccd737509a5b03403441b79ae54",
+  "trainExamples": 70,
+  "valExamples": 25,
+  "baseValLoss": 1.4976,
+  "loraValLoss": 0.1976,
+  "valLossReductionPct": 86.81,
+  "baseValJsonValid": "0/5",
+  "loraValJsonValid": "2/5",
+  "baseValSchemaHit": "0/5",
+  "loraValSchemaHit": "2/5",
+  "adapterSizeKB": 17053.2,
+  "adapterSha256": "add4a75086031f143ca7531cc57e7993aa796c128862f129d76db2fdc1d22703",
+  "trainWallSec": 306.6,
+  "sentinelGridV014Modified": false
+}

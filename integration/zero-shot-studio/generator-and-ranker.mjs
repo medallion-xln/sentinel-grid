@@ -58,6 +58,137 @@ Otherwise return ONLY valid JSON with these exact top-level fields:
 
 export const ZERO_SHOT_PROMPT_HASH = hashObject(ZERO_SHOT_SYSTEM_PROMPT);
 
+/**
+ * Native Ollama JSON-Schema Grammar (`format: IR_JSON_SCHEMA`) for fast, 100%-syntactic
+ * structured generation on compact local models (e.g. qwen2.5:1.5b / LoRA GGUF).
+ */
+export const IR_JSON_SCHEMA = Object.freeze({
+  type: 'object',
+  required: ['irVersion', 'domain', 'title', 'objective', 'entities', 'dependencies', 'resources', 'controls', 'rules', 'winConditions', 'lossConditions', 'state', 'accessibility'],
+  properties: {
+    irVersion: { type: 'string', enum: [IR_VERSION] },
+    domain: { type: 'string', enum: [...ALLOWED_DOMAINS] },
+    title: { type: 'string' },
+    objective: { type: 'string' },
+    entities: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['id', 'label', 'shape', 'role', 'position', 'size', 'color'],
+        properties: {
+          id: { type: 'string' },
+          label: { type: 'string' },
+          shape: { type: 'string', enum: [...ALLOWED_SHAPES] },
+          role: { type: 'string', enum: [...ALLOWED_ROLES] },
+          position: { type: 'array', items: { type: 'number' } },
+          size: { type: 'array', items: { type: 'number' } },
+          color: { type: 'string' },
+        },
+      },
+    },
+    dependencies: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['from', 'to', 'kind'],
+        properties: {
+          from: { type: 'string' },
+          to: { type: 'string' },
+          kind: { type: 'string', enum: [...ALLOWED_DEP_KINDS] },
+        },
+      },
+    },
+    resources: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['id', 'label', 'unit', 'min', 'max', 'initial', 'ratePerTick'],
+        properties: {
+          id: { type: 'string' },
+          label: { type: 'string' },
+          unit: { type: 'string' },
+          min: { type: 'number' },
+          max: { type: 'number' },
+          initial: { type: 'number' },
+          ratePerTick: { type: 'number' },
+        },
+      },
+    },
+    controls: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['key', 'actionId', 'label'],
+        properties: {
+          key: { type: 'string' },
+          actionId: { type: 'string' },
+          label: { type: 'string' },
+        },
+      },
+    },
+    rules: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['id', 'trigger', 'when', 'effects', 'description'],
+        properties: {
+          id: { type: 'string' },
+          trigger: { type: 'string', enum: [...ALLOWED_TRIGGERS] },
+          when: { type: 'string' },
+          effects: {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['op', 'target', 'value'],
+              properties: {
+                op: { type: 'string', enum: [...ALLOWED_OPS] },
+                target: { type: 'string' },
+                value: {},
+              },
+            },
+          },
+          description: { type: 'string' },
+        },
+      },
+    },
+    winConditions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['target', 'op', 'value'],
+        properties: {
+          target: { type: 'string' },
+          op: { type: 'string', enum: ['>=', '==', '<='] },
+          value: { type: 'number' },
+        },
+      },
+    },
+    lossConditions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['target', 'op', 'value'],
+        properties: {
+          target: { type: 'string' },
+          op: { type: 'string', enum: ['<=', '>=', '=='] },
+          value: { type: 'number' },
+        },
+      },
+    },
+    state: { type: 'object' },
+    accessibility: {
+      type: 'object',
+      required: ['ariaSummary', 'reducedMotionSafe'],
+      properties: {
+        ariaSummary: { type: 'string' },
+        reducedMotionSafe: { type: 'boolean' },
+      },
+    },
+  },
+});
+
+export const USE_SCHEMA_GRAMMAR = process.env.ZEROSHOT_SCHEMA_GRAMMAR === '1';
+
 let cachedKernel = null;
 function getSentinelKernel() {
   if (!cachedKernel) cachedKernel = loadSentinelGridV014Kernel();
@@ -126,7 +257,7 @@ async function callLocalOllama({
         messages,
         stream: false,
         think: false,
-        format: 'json',
+        format: USE_SCHEMA_GRAMMAR ? IR_JSON_SCHEMA : 'json',
         keep_alive: '10m',
         options: { temperature, seed, num_predict: numPredict, num_ctx: 2048 },
       }),
