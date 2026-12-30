@@ -25,7 +25,8 @@ test('Cyber Grid frames the user prompt directly in the chosen environment (Ente
   });
   assert.equal(entFramed.cyberFramed, true);
   assert.equal(entFramed.environment, 'Enterprise Grid');
-  assert.match(entFramed.framedPrompt, /\[Cyber Grid · Environment: Enterprise Grid\]/);
+  assert.match(entFramed.framedPrompt, /\[Cyber Grid · Environment: Enterprise Grid/);
+  assert.match(entFramed.framedPrompt, /Synergies: Fortress Supply Chain/);
   assert.match(entFramed.framedPrompt, /Compare overtime and backup trucks over 30 days/);
 
   const rec = recommendWithGridSlots({
@@ -52,7 +53,7 @@ test('Milo chat planIntent() integrates Cyber Grid prompt framing in the chosen 
   assert.ok(res.gridFrame);
   assert.equal(res.gridFrame.cyberFramed, true);
   assert.equal(res.gridFrame.environment, 'Enterprise Grid');
-  assert.match(res.gridFrame.framedPrompt, /\[Cyber Grid · Environment: Enterprise Grid\]/);
+  assert.match(res.gridFrame.framedPrompt, /\[Cyber Grid · Environment: Enterprise Grid/);
 
   // Explicit mention of Cyber Grid auto-slots Cyber Grid even when activeSlots is omitted
   const autoCyber = planIntent({
