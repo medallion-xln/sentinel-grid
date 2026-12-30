@@ -14,6 +14,7 @@
 import {renderPrompt} from '../medallion-creator/public/cinema-profile.js';
 import { createHash, createHmac } from 'node:crypto';
 import { parseMotionBrickFromPrompt, evaluateMotionBrick } from './motion-bricks.mjs';
+import { simulateCinemaPhysics } from './jolt-physics-world.mjs';
 
 export const VIDEO_RENDERER_VERSION = '0.1.0';
 
@@ -98,6 +99,7 @@ export async function renderCinemaVideo({
   provider = 'local-threejs',
   prompt,
   motionBrick = null,
+  joltPhysics = null,
   startKeyframePngBase64 = null,
   endKeyframePngBase64 = null,
   durationSec = 5,
@@ -131,6 +133,7 @@ export async function renderCinemaVideo({
         sampleMid: evaluateMotionBrick(resolvedBrick, clampedDuration / 2).slice(0, 3).map((x) => x.position),
       }
     : null;
+  const joltSim = joltPhysics ? await simulateCinemaPhysics(joltPhysics) : null;
 
   // 1. Default Offline Local Three.js Stage (zero network traffic)
   if (provider === 'local-threejs') {
@@ -146,10 +149,12 @@ export async function renderCinemaVideo({
       uploadedToCloud: false,
       promptSha256,
       motionBrick: brickTelemetry,
+      joltPhysics: joltSim,
       renderPlan: {
         engine: 'threejs-webgl-local',
         prompt: directedPrompt,
         motionBrick: resolvedBrick,
+        joltPhysics: joltSim,
         hasStartKeyframe: Boolean(startKeyframePngBase64),
         hasEndKeyframe: Boolean(endKeyframePngBase64),
         seed,

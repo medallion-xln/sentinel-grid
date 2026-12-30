@@ -5,6 +5,7 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {fileURLToPath} from 'node:url'
 import {appendMotionBricksToFilmFrame} from './motion-bricks.mjs'
+import {simulateCinemaPhysics,appendJoltBodiesToFilmFrame} from './jolt-physics-world.mjs'
 
 let busy=false
 const script=fileURLToPath(new URL('./film.py',import.meta.url))
@@ -24,6 +25,7 @@ export function validFrame(f){
 }
 export async function film(frame,res){
  if(frame?.motionBrick)frame=appendMotionBricksToFilmFrame(frame,frame.motionBrick,frame.timeSec??0)
+ if(frame?.joltPhysics)frame=appendJoltBodiesToFilmFrame(frame,await simulateCinemaPhysics(frame.joltPhysics))
  if(!validFrame(frame))return res.writeHead(400).end('Scene exceeds film limits or has invalid geometry.')
  if(busy)return res.writeHead(429).end('A film frame is already rendering.')
  busy=true
