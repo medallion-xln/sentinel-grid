@@ -13,14 +13,14 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '../medallion-creator/node_modules/playwright-core/index.mjs';
-import { generateZeroShotIR } from './generator-and-ranker.mjs';
-import { createRuntimeState, stepIR, applyTypedPatch } from './ir-schema-validator.mjs';
+import { handleZeroShotApi } from './api-handler.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHOTS = path.join(__dirname, 'screenshots');
 mkdirSync(SHOTS, { recursive: true });
 
 const html = readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const shellMjs = readFileSync(path.join(__dirname, 'public', 'sentinel-shell.mjs'), 'utf8');
 const threeJs = readFileSync(path.resolve(__dirname, '../warehouse-robotics/observatory/node_modules/three/build/three.module.js'));
 const threeCore = readFileSync(path.resolve(__dirname, '../warehouse-robotics/observatory/node_modules/three/build/three.core.js'));
 
@@ -29,6 +29,10 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && u.pathname === '/zeroshot/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(html);
+  }
+  if (req.method === 'GET' && u.pathname === '/zeroshot/sentinel-shell.mjs') {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    return res.end(shellMjs);
   }
   if (req.method === 'GET' && u.pathname === '/warehouse/three.js') {
     res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
@@ -43,17 +47,7 @@ const server = http.createServer((req, res) => {
     req.on('data', (c) => chunks.push(c));
     req.on('end', async () => {
       const payload = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
-      let out;
-      if (u.pathname === '/zeroshot/api/generate') {
-        const resObj = await generateZeroShotIR(payload);
-        out = { ...resObj, runtimeState: resObj.ok && resObj.ir ? createRuntimeState(resObj.ir, payload.seed ?? 42) : null };
-      } else if (u.pathname === '/zeroshot/api/init') {
-        out = { state: createRuntimeState(payload.ir, payload.seed ?? 42) };
-      } else if (u.pathname === '/zeroshot/api/step') {
-        out = { state: stepIR(payload.ir, payload.state, payload.event) };
-      } else if (u.pathname === '/zeroshot/api/patch') {
-        out = applyTypedPatch(payload.ir, payload.patch);
-      }
+      const out = await handleZeroShotApi(u.pathname, payload);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(out));
     });

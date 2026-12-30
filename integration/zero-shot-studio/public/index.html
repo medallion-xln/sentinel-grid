@@ -1,86 +1,167 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-depth="direct">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sentinel Studio · Zero-Shot Declarative World Builder</title>
 <script type="importmap">{"imports":{"three":"/warehouse/three.js"}}</script>
 <style>
-:root{--bg:#061326;--panel:#0d1f3a;--ink:#f1f5f9;--muted:#94a3b8;--accent:#38bdf8;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--border:#1e3a5f}
+:root{--bg:#061326;--panel:#0d1f3a;--ink:#f1f5f9;--muted:#cbd5e1;--accent:#38bdf8;--good:#34d399;--warn:#fbbf24;--bad:#f87171;--border:#23446e;--fs:15px;--btn-min:44px}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;height:100dvh;display:grid;grid-template-rows:auto 1fr}
+html,body{margin:0;padding:0;max-width:100vw;overflow-x:hidden;font-family:system-ui,-apple-system,sans-serif;font-size:var(--fs);background:var(--bg);color:var(--ink);height:100dvh;display:grid;grid-template-rows:auto 1fr}
+html.larger-text{--fs:18px}
+html[data-depth="guided"]{--btn-min:48px}
 .skipLink{position:fixed;top:-60px;left:12px;z-index:999;background:#fff;color:#061326;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none}
 .skipLink:focus{top:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 :is(button,a,input,textarea,select,[tabindex]):focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border);z-index:10}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,select,textarea,input{font:inherit;border-radius:8px;border:1px solid var(--border);background:#0a1930;color:var(--ink);padding:8px 12px;min-height:44px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);z-index:20}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+a.navLink{display:inline-flex;align-items:center;min-height:var(--btn-min);padding:0 10px;border-radius:8px;color:var(--accent);text-decoration:none;font-weight:600;border:1px solid transparent}
+a.navLink:hover{border-color:var(--border);background:#0a1930}
+button,select,textarea,input{font:inherit;border-radius:8px;border:1px solid var(--border);background:#0a1930;color:var(--ink);padding:8px 12px;min-height:var(--btn-min)}
 button{cursor:pointer;font-weight:600}
 button.primary{background:var(--accent);color:#061326;border-color:var(--accent)}
+button.danger{background:#7f1d1d;color:#fecaca;border-color:#ef4444}
+button.chip{background:#102544;color:#e2e8f0;border-color:#2b4c77;font-size:13px;padding:6px 10px}
 .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;text-transform:uppercase;background:#1e293b;color:var(--muted)}
 .badge.generated{background:#064e3b;color:#6ee7b7}.badge.repaired{background:#78350f;color:#fde68a}.badge.rejected{background:#7f1d1d;color:#fecaca}.badge.authored{background:#1e3a8a;color:#93c5fd}
 #stageWrap{position:relative;width:100%;height:100%;overflow:hidden}
 #canvasHost{position:absolute;inset:0}
-#miloOverlay{position:absolute;right:14px;top:14px;bottom:14px;width:min(390px,calc(100vw - 28px));background:rgba(13,31,58,.93);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;z-index:5}
-#hud{position:absolute;left:14px;top:14px;max-width:min(360px,calc(100vw - 430px));background:rgba(13,31,58,.88);border:1px solid var(--border);border-radius:12px;padding:12px;z-index:4}
-#controlsBar{position:absolute;left:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:6px;z-index:4}
+#hud{position:absolute;left:12px;top:12px;max-width:min(360px,calc(100vw - 440px));background:rgba(13,31,58,.9);border:1px solid var(--border);border-radius:12px;padding:12px;z-index:4}
+#controlsBar{position:absolute;left:12px;bottom:12px;right:420px;display:flex;flex-wrap:wrap;gap:6px;z-index:6}
+#miloOverlay{position:absolute;right:12px;top:12px;bottom:12px;width:min(395px,calc(100vw - 24px));background:rgba(13,31,58,.95);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;z-index:10}
+#btnToggleMilo{display:none}
+#briefCard{background:#08162b;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:13px;display:none}
+#briefSpans{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.spanTag{background:#132b4f;border:1px solid #2b4c77;border-radius:999px;padding:2px 8px;font-size:12px;color:#bae6fd}
+#progressSteps{display:none;flex-wrap:wrap;gap:4px}
+.stepPill{font-size:12px;padding:4px 8px;border-radius:999px;background:#0a1930;border:1px solid var(--border);color:var(--muted)}
+.stepPill.active{background:#0c4a6e;color:#e0f2fe;border-color:var(--accent)}
+.stepPill.done{background:#064e3b;color:#a7f3d0;border-color:var(--good)}
 textarea{width:100%;min-height:74px;resize:vertical}
-.high-contrast{--bg:#000;--panel:#000;--ink:#fff;--muted:#fff;--border:#fff}
+#traceBox{font-size:11px;background:#061326;padding:8px;border-radius:8px;overflow:auto;max-height:200px;margin:0}
+html[data-depth="guided"] #traceBox{display:none}
+html[data-depth="direct"] #traceBox{max-height:110px}
+#guidedHint{display:none;font-size:13px;color:#bae6fd;background:#0b2447;border:1px solid var(--accent);border-radius:8px;padding:8px}
+html[data-depth="guided"] #guidedHint{display:block}
+.high-contrast{--bg:#000;--panel:#000;--ink:#fff;--muted:#fff;--border:#fff;--accent:#7dd3fc}
 .less-motion *{animation:none!important;transition:none!important}
-@media(max-width:860px){#miloOverlay{top:auto;height:52dvh;left:10px;right:10px;width:auto}#hud{max-width:calc(100vw - 28px)}}
+@media(max-width:860px){
+  header{padding:6px 10px}
+  #modelLabel{display:none}
+  #hud{left:8px;top:8px;right:8px;max-width:none;padding:8px 10px}
+  #controlsBar{left:8px;right:8px;bottom:8px;max-width:none}
+  #btnToggleMilo{display:inline-flex;align-items:center}
+  #miloOverlay{top:auto;left:8px;right:8px;bottom:68px;width:auto;max-height:58dvh;border-radius:14px}
+  #miloOverlay.collapsed{display:none}
+}
 </style>
 </head>
 <body>
 <a class="skipLink" href="#promptInput">Skip to Generate from my prompt</a>
+<div id="srAnnouncer" class="sr-only" role="status" aria-live="polite"></div>
 <header>
   <div class="row">
-    <strong>Sentinel Studio · Zero-Shot Stage</strong>
+    <strong>Sentinel Studio</strong>
     <span id="provBadge" class="badge">Blank</span>
-    <small id="modelLabel" style="color:var(--muted)">Generator: qwen3:4b-instruct-2507-q4_K_M · Ranker: Sentinel Grid v0.1.4 (R0)</small>
+    <small id="modelLabel" style="color:var(--muted)">qwen3:4b + Sentinel Grid v0.1.4 (R0)</small>
   </div>
-  <nav class="row" aria-label="Studio navigation">
-    <a href="/medallion/" style="color:var(--accent);padding:10px 8px">Built-in examples (10 Authored Arcade) →</a>
-    <a href="/workspace/" style="color:var(--accent);padding:10px 8px">Data Studio</a>
-    <button type="button" id="btnContrast" aria-pressed="false">High contrast</button>
-    <button type="button" id="btnMotion" aria-pressed="false">Reduce motion</button>
+  <nav class="row" aria-label="Unified Sentinel Studio shell">
+    <a class="navLink" href="/medallion/">Home &amp; Apps</a>
+    <a class="navLink" href="/workspace/">Data Studio</a>
+    <label class="sr-only" for="depthSelect">Interface depth mode</label>
+    <select id="depthSelect" aria-label="Interface depth mode">
+      <option value="guided">Mode: Guided</option>
+      <option value="direct" selected>Mode: Direct</option>
+      <option value="analytical">Mode: Analytical</option>
+      <option value="custom">Mode: Custom</option>
+    </select>
+    <button type="button" id="btnContrast" aria-pressed="false">Contrast</button>
+    <button type="button" id="btnMotion" aria-pressed="false">Motion</button>
+    <button type="button" id="btnLarger" aria-pressed="false">Text+</button>
+    <button type="button" id="btnToggleMilo" aria-expanded="true" aria-controls="miloOverlay">Milo Panel</button>
   </nav>
 </header>
 <main id="stageWrap">
   <div id="canvasHost" role="img" tabindex="0" aria-label="Interactive Three.js Zero-Shot Declarative World Stage"></div>
+  <div id="visualCueBanner" role="status" aria-live="polite" style="position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(13,31,58,.92);border:2px solid var(--accent);font-size:13px;font-weight:700;display:none;z-index:12;white-space:nowrap"></div>
   <section id="hud" aria-label="Live world state and resources">
-    <h1 id="worldTitle" style="font-size:18px;margin:0 0 4px">Ready for your prompt</h1>
-    <p id="worldObj" style="font-size:13px;color:var(--muted);margin:0 0 8px">Click "Generate from my prompt" to synthesize a declarative 3D world locally. Never silently falls back to a preset.</p>
-    <div id="resourcesBox" role="status" aria-live="polite" style="font-size:13px"></div>
+    <h1 id="worldTitle" style="font-size:17px;margin:0 0 4px">Ready for your prompt</h1>
+    <p id="worldObj" style="font-size:13px;color:var(--muted);margin:0 0 6px">Describe any interactive world or pick a starter chip. Runs locally with zero silent preset fallbacks.</p>
+    <div id="resourcesBox" role="status" aria-live="polite" style="font-size:13px;font-weight:600"></div>
   </section>
   <div id="controlsBar" role="group" aria-label="Interactive world controls">
-    <button type="button" id="btnPause" aria-pressed="false">Pause</button>
+    <button type="button" id="btnTurnLeft" aria-label="Turn left">← Turn</button>
+    <button type="button" id="btnTurnRight" aria-label="Turn right">Turn →</button>
     <button type="button" id="btnMute" aria-pressed="false">Sound: On</button>
+    <button type="button" id="btnPause" aria-pressed="false">Pause</button>
     <button type="button" id="btnRestart">Restart</button>
     <button type="button" id="btnUndo">Undo</button>
     <button type="button" id="btnExport">Export JSON</button>
     <div id="actionButtons" class="row"></div>
   </div>
-  <div id="visualCueBanner" role="status" aria-live="polite" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(56,189,248,.18);border:1px solid var(--accent);font-size:13px;font-weight:700;display:none;z-index:6"></div>
   <aside id="miloOverlay" aria-label="Milo Zero-Shot Chat Overlay">
-    <label for="promptInput"><strong>Describe a game, simulation, math proof, data tool, or story</strong></label>
-    <textarea id="promptInput" placeholder="Example: Pilot a floating greenhouse over a canyon. Wind shifts as water is collected. Deliver seedlings before the tank empties."></textarea>
+    <div id="guidedHint">Guided mode: Describe what you want in plain English, then tap <strong>Generate</strong>. Every button is enlarged for easy tapping.</div>
+    <label for="promptInput"><strong>What would you like to build or play?</strong></label>
+    <textarea id="promptInput" placeholder="Describe a game, simulation, math proof, data tool, or story…"></textarea>
     <div class="row">
-      <select id="armSelect" aria-label="Generation mode">
-        <option value="generator-plus-grid" selected>qwen3:4b + Sentinel Grid v0.1.4 Ranker</option>
+      <select id="armSelect" aria-label="Generation mode" style="flex:1;min-width:160px">
+        <option value="generator-plus-grid" selected>qwen3:4b + Sentinel Grid v0.1.4</option>
         <option value="generator-alone">qwen3:4b Generator Alone</option>
       </select>
       <button type="button" class="primary" id="btnGenerate">Generate from my prompt</button>
+      <button type="button" class="danger" id="btnCancel" style="display:none">Cancel</button>
     </div>
+    <div id="progressSteps" aria-label="Generation progress">
+      <span class="stepPill" data-step="1">1. Brief verified</span>
+      <span class="stepPill" data-step="2">2. Drafting worlds</span>
+      <span class="stepPill" data-step="3">3. Sentinel Grid rank &amp; playtest</span>
+      <span class="stepPill" data-step="4">4. Verified &amp; live</span>
+      <span id="elapsedTimer" class="stepPill">0s</span>
+    </div>
+    <section id="briefCard" aria-label="Extracted project brief">
+      <div><strong>Live Brief (AOE-grounded R0):</strong> <span id="briefRoute"></span></div>
+      <div id="briefSpans"></div>
+    </section>
     <p id="statusMsg" role="status" aria-live="polite" style="font-size:13px;color:var(--muted);margin:0">Local-first · No network uploads · R0 advisory</p>
-    <div class="row" style="margin-top:4px">
-      <input id="patchInput" type="text" placeholder="Edit active world (e.g. Change the reveal to 3 seconds)" style="flex:1;min-width:180px" aria-label="Edit active world">
+    <div id="nextStepChips" class="row" aria-label="Suggested next steps"></div>
+    <div class="row" style="margin-top:2px">
+      <input id="patchInput" type="text" placeholder="Edit active world (e.g. Change the reveal to 3 seconds)" style="flex:1;min-width:150px" aria-label="Edit active world">
       <button type="button" id="btnPatch">Apply Edit</button>
     </div>
-    <pre id="traceBox" style="font-size:11px;background:#061326;padding:8px;border-radius:8px;overflow:auto;max-height:240px;margin:0"></pre>
+    <pre id="traceBox" aria-label="Sentinel Grid technical trace"></pre>
   </aside>
 </main>
 <script type="module">
 import * as THREE from 'three'
+import { loadStudioPrefs, saveStudioPrefs, applyStudioPrefs, buildGroundedNextSteps } from './sentinel-shell.mjs'
+
 const $=id=>document.getElementById(id)
+const announce=msg=>{$('srAnnouncer').textContent=msg}
+
+// Synced Depth & Accessibility preferences across Studio views
+const prefs=loadStudioPrefs()
+function syncPrefsUI(){
+ applyStudioPrefs(prefs)
+ $('depthSelect').value=prefs.depth
+ $('btnContrast').setAttribute('aria-pressed',String(prefs.highContrast))
+ $('btnMotion').setAttribute('aria-pressed',String(prefs.reducedMotion))
+ $('btnLarger').setAttribute('aria-pressed',String(prefs.largerText))
+ saveStudioPrefs(prefs)
+}
+syncPrefsUI()
+$('depthSelect').onchange=()=>{prefs.depth=$('depthSelect').value;syncPrefsUI();announce(`Switched to ${prefs.depth} mode`)}
+$('btnContrast').onclick=()=>{prefs.highContrast=!prefs.highContrast;syncPrefsUI();announce(`High contrast ${prefs.highContrast?'enabled':'disabled'}`)}
+$('btnMotion').onclick=()=>{prefs.reducedMotion=!prefs.reducedMotion;syncPrefsUI();announce(`Reduced motion ${prefs.reducedMotion?'enabled':'disabled'}`)}
+$('btnLarger').onclick=()=>{prefs.largerText=!prefs.largerText;syncPrefsUI();announce(`Larger text ${prefs.largerText?'enabled':'disabled'}`)}
+
+// Mobile Milo drawer toggle + Escape to collapse cleanly
+function setMiloOpen(open){
+ $('miloOverlay').classList.toggle('collapsed',!open)
+ $('btnToggleMilo').setAttribute('aria-expanded',String(open))
+}
+$('btnToggleMilo').onclick=()=>setMiloOpen($('miloOverlay').classList.contains('collapsed'))
+
 const host=$('canvasHost')
 const renderer=new THREE.WebGLRenderer({antialias:true})
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
@@ -95,9 +176,15 @@ scene.add(new THREE.GridHelper(60,24,0x24476e,0x102947))
 
 const group=new THREE.Group(); scene.add(group)
 const meshes=new Map()
-let currentIR=null, prevIR=null, rtState=null, paused=false, reducedMotion=false
+let currentIR=null, prevIR=null, rtState=null, paused=false, activeJob=null, elapsedHandle=null
 let audioCtx=null, muted=false, revealTimerHandle=null, revealActive=false, revealDurationMs=1000, playerYaw=0
 const audioState=window.__zeroshotAudioState={unlocked:false,muted:false,lastPan:0,lastGain:0,cueCount:0,revealActive:false,revealDurationMs:1000,revealUntilMs:0}
+
+function resize(){
+ const w=host.clientWidth||window.innerWidth, h=host.clientHeight||window.innerHeight
+ camera.aspect=w/Math.max(1,h); camera.updateProjectionMatrix(); renderer.setSize(w,h,false)
+}
+new ResizeObserver(resize).observe(host); resize()
 
 function unlockAudio(){
  if(audioCtx)return
@@ -134,8 +221,7 @@ function playSpatialCue({pan=0,proximity=0.7,freq=620}={}){
  osc.start(now); osc.stop(now+0.3)
 }
 function setWallVisibility(visible){
- revealActive=visible
- audioState.revealActive=visible
+ revealActive=visible; audioState.revealActive=visible
  for(const m of meshes.values()){
   if(m.userData.role==='hazard'||m.userData.role==='landmark'||m.userData.role==='bridge'){
    m.material.transparent=true
@@ -145,19 +231,11 @@ function setWallVisibility(visible){
 }
 function triggerReveal(ms){
  const dur=Math.max(100,Math.min(15000,Number(ms)||revealDurationMs||1000))
- revealDurationMs=dur
- audioState.revealDurationMs=dur
- audioState.revealUntilMs=Date.now()+dur
+ revealDurationMs=dur; audioState.revealDurationMs=dur; audioState.revealUntilMs=Date.now()+dur
  setWallVisibility(true)
  clearTimeout(revealTimerHandle)
  revealTimerHandle=setTimeout(()=>{setWallVisibility(false)},dur)
 }
-
-function resize(){
- const w=host.clientWidth||window.innerWidth, h=host.clientHeight||window.innerHeight
- camera.aspect=w/Math.max(1,h); camera.updateProjectionMatrix(); renderer.setSize(w,h,false)
-}
-new ResizeObserver(resize).observe(host); resize()
 
 function makeGeom(shape,size){
  const [w,h,d]=size||[2,2,2]
@@ -168,7 +246,6 @@ function makeGeom(shape,size){
  if(shape==='plane')return new THREE.PlaneGeometry(w,d)
  return new THREE.BoxGeometry(w,h,d)
 }
-
 function compileIRToThree(ir, state){
  while(group.children.length)group.remove(group.children[0])
  meshes.clear()
@@ -181,17 +258,38 @@ function compileIRToThree(ir, state){
   m.userData={id:e.id,role:e.role}
   group.add(m); meshes.set(e.id,m)
  }
- // Render dependency links as 3D lines
  for(const d of ir.dependencies||[]){
   const a=meshes.get(d.from), b=meshes.get(d.to)
   if(!a||!b)continue
   const geo=new THREE.BufferGeometry().setFromPoints([a.position,b.position])
-  const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:d.active===false?0xf87171:0x60a5fa}))
-  group.add(line)
+  group.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:d.active===false?0xf87171:0x60a5fa})))
+ }
+}
+
+function renderNextStepChips(){
+ const wrap=$('nextStepChips'); wrap.innerHTML=''
+ for(const chip of buildGroundedNextSteps(currentIR,rtState,audioState)){
+  const b=document.createElement('button')
+  b.type='button'; b.className='chip'; b.textContent=chip.label; b.title=chip.benefit
+  b.onclick=()=>{
+   if(chip.kind==='fill-prompt'){
+    if($('promptInput').value.trim()){$('statusMsg').textContent='Kept your existing prompt draft intact.';return}
+    $('promptInput').value=chip.value; $('promptInput').focus()
+   }else if(chip.kind==='fill-patch'){
+    if($('patchInput').value.trim()){$('statusMsg').textContent='Kept your existing edit draft intact.';return}
+    $('patchInput').value=chip.value; $('patchInput').focus()
+   }else if(chip.kind==='toggle-mute'){
+    $('btnMute').click()
+   }else if(chip.kind==='export'){
+    $('btnExport').click()
+   }
+  }
+  wrap.appendChild(b)
  }
 }
 
 function renderHUD(){
+ renderNextStepChips()
  if(!currentIR||!rtState)return
  $('worldTitle').textContent=currentIR.title
  $('worldObj').textContent=currentIR.objective
@@ -204,6 +302,16 @@ function renderHUD(){
   bar.appendChild(b)
  }
 }
+renderNextStepChips()
+
+function setProgress(stepNum){
+ $('progressSteps').style.display='flex'
+ for(const el of $('progressSteps').querySelectorAll('[data-step]')){
+  const n=Number(el.dataset.step)
+  el.classList.toggle('done',n<stepNum)
+  el.classList.toggle('active',n===stepNum)
+ }
+}
 
 async function sendStep(event){
  if(!currentIR||!rtState)return
@@ -214,31 +322,87 @@ async function sendStep(event){
  rtState=data.state
  compileIRToThree(currentIR,rtState)
  renderHUD()
- // Check IR rules for reveal_timer / emit_audio_cue / emit_visual_cue or sensory cues
  const firedRules=(currentIR.rules||[]).filter(rule=>rule.actionId===event.actionId)
- const hasReveal=firedRules.some(r=>r.op==='reveal_timer')||/clap|echo|sonar|flash|reveal/i.test(event.actionId||'')
+ const hasReveal=firedRules.some(r=>(r.effects||[]).some(ef=>ef.op==='reveal_timer'))||/clap|echo|sonar|flash|reveal/i.test(event.actionId||'')
  if(hasReveal){
-  const rRule=firedRules.find(r=>r.op==='reveal_timer')
-  triggerReveal(rRule?.durationMs||revealDurationMs)
+  const rEf=firedRules.flatMap(r=>r.effects||[]).find(ef=>ef.op==='reveal_timer')
+  triggerReveal(rEf?.value||revealDurationMs)
  }
  const goalMesh=[...meshes.values()].find(m=>m.userData.role==='target')
  const playerMesh=[...meshes.values()].find(m=>m.userData.role==='player'||m.userData.role==='vehicle')
  const dx=(goalMesh?.position.x||2)-(playerMesh?.position.x||0)
  const dz=(goalMesh?.position.z||-6)-(playerMesh?.position.z||0)
  const dist=Math.hypot(dx,dz)
- const bearing=Math.atan2(dx,-dz)-playerYaw
- const pan=Math.sin(bearing)
+ const pan=Math.sin(Math.atan2(dx,-dz)-playerYaw)
  const proximity=Math.max(0.15,Math.min(1,1-(dist/24)))
  const resChanged=Object.entries(rtState.resources||{}).some(([k,v])=>v!==prevRes[k]&&/sound|drip|audio|visual|echo/i.test(k))
- if(hasReveal||resChanged||firedRules.some(r=>r.op==='emit_audio_cue'||r.op==='emit_visual_cue')){
+ if(hasReveal||resChanged||firedRules.some(r=>(r.effects||[]).some(ef=>ef.op==='emit_audio_cue'||ef.op==='emit_visual_cue'))){
   playSpatialCue({pan,proximity,freq:480+proximity*360})
  }
+ announce($('resourcesBox').textContent)
 }
 
+$('btnGenerate').onclick=async()=>{
+ const prompt=$('promptInput').value.trim()
+ if(!prompt)return
+ activeJob?.abort()
+ const job=activeJob=new AbortController()
+ const tStart=Date.now()
+ $('btnCancel').style.display='inline-flex'
+ clearInterval(elapsedHandle)
+ $('elapsedTimer').textContent='0s'
+ elapsedHandle=setInterval(()=>{$('elapsedTimer').textContent=`${Math.floor((Date.now()-tStart)/1000)}s`},1000)
+
+ try{
+  setProgress(1)
+  $('statusMsg').textContent='1/4 Reading brief via AOE-grounded Experience-Intent (R0)…'
+  const bRes=await fetch('/zeroshot/api/brief',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:job.signal})
+  const bData=await bRes.json()
+  if(bData.ok&&bData.brief){
+   $('briefCard').style.display='block'
+   $('briefRoute').textContent=`${bData.brief.requestedOutput} (${bData.latencyMs} ms)`
+   const tags=[...bData.brief.setting,...bData.brief.playerVerbs,...bData.brief.timingAndUnits,...bData.brief.sensoryFeedback].slice(0,8)
+   $('briefSpans').innerHTML=tags.map(t=>`<span class="spanTag">${String(t).replace(/</g,'&lt;')}</span>`).join('')
+  }
+  setProgress(2)
+  $('statusMsg').textContent='2/4 Drafting declarative world candidates locally (qwen3:4b)…'
+  const rankTimer=setTimeout(()=>{if(!job.signal.aborted){setProgress(3);$('statusMsg').textContent='3/4 Sentinel Grid v0.1.4 ranking & headless playtest check…'}},4000)
+  const r=await fetch('/zeroshot/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,arm:$('armSelect').value,seed:42}),signal:job.signal})
+  clearTimeout(rankTimer)
+  const res=await r.json()
+  const badge=$('provBadge')
+  badge.className='badge '+(res.provenance||'rejected')
+  badge.textContent=res.provenance||'rejected'
+  if(!res.ok){
+   $('statusMsg').textContent='Rejected (previous working world preserved): '+(res.error||res.validation?.errors?.join('; '))
+   $('traceBox').textContent=JSON.stringify(res,null,2)
+   return
+  }
+  setProgress(4)
+  prevIR=currentIR; currentIR=res.ir; rtState=res.runtimeState
+  compileIRToThree(currentIR,rtState)
+  renderHUD()
+  $('statusMsg').textContent=`4/4 Verified (${res.provenance}) in ${res.latencyMs}ms · ${res.generatorModel}${res.rankerModel?' + '+res.rankerModel:''}`
+  $('traceBox').textContent=JSON.stringify({provenance:res.provenance,firstPassValid:res.firstPassValid,latencyMs:res.latencyMs,ruleGraph:res.ruleGraph,gridRanking:res.gridRanking},null,2)
+  announce(`World ready: ${currentIR.title}`)
+ }catch(err){
+  if(err.name==='AbortError'){$('statusMsg').textContent='Generation cancelled. Previous working world preserved.';announce('Generation cancelled')}
+  else{$('statusMsg').textContent='Error: '+err.message}
+ }finally{
+  clearInterval(elapsedHandle)
+  $('btnCancel').style.display='none'
+  if(activeJob===job)activeJob=null
+ }
+}
+$('btnCancel').onclick=()=>{activeJob?.abort()}
+$('btnTurnLeft').onclick=()=>{playerYaw-=0.35;playSpatialCue({pan:Math.sin(-playerYaw),proximity:0.65})}
+$('btnTurnRight').onclick=()=>{playerYaw+=0.35;playSpatialCue({pan:Math.sin(-playerYaw),proximity:0.65})}
 $('btnMute').onclick=()=>{
  muted=!muted; audioState.muted=muted
  $('btnMute').setAttribute('aria-pressed',String(muted))
  $('btnMute').textContent=muted?'Sound: Muted':'Sound: On'
+ renderNextStepChips()
+ announce(muted?'Audio muted; visual cues remain active':'Audio enabled')
 }
 $('btnPatch').onclick=async()=>{
  const txt=$('patchInput').value.trim()
@@ -261,49 +425,29 @@ $('btnPatch').onclick=async()=>{
   }
   $('statusMsg').textContent=`Patched reveal duration to ${newMs} ms while preserving position and layout.`
   $('patchInput').value=''
+  renderNextStepChips()
+  announce(`Reveal duration updated to ${newMs} milliseconds`)
  }else{
   $('statusMsg').textContent='Unsupported edit — specify a bounded rule or timing change (e.g. "Change the reveal to 3 seconds").'
  }
 }
-window.addEventListener('keydown',(e)=>{
- if(document.activeElement?.tagName==='TEXTAREA'||document.activeElement?.tagName==='INPUT')return
- if(e.code==='Space'&&currentIR?.controls?.[0]){e.preventDefault();sendStep({type:'action',actionId:currentIR.controls[0].actionId})}
- if(e.code==='ArrowLeft'||e.code==='KeyA'){playerYaw-=0.35;playSpatialCue({pan:Math.sin(-playerYaw),proximity:0.65})}
- if(e.code==='ArrowRight'||e.code==='KeyD'){playerYaw+=0.35;playSpatialCue({pan:Math.sin(-playerYaw),proximity:0.65})}
-})
-window.addEventListener('beforeunload',()=>{clearTimeout(revealTimerHandle);audioCtx?.close?.().catch(()=>{})})
-
-$('btnGenerate').onclick=async()=>{
- const prompt=$('promptInput').value.trim()
- if(!prompt)return
- $('statusMsg').textContent='Generating declarative IR locally via qwen3:4b + Sentinel Grid v0.1.4…'
- const r=await fetch('/zeroshot/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,arm:$('armSelect').value,seed:42})})
- const res=await r.json()
- const badge=$('provBadge')
- badge.className='badge '+(res.provenance||'rejected')
- badge.textContent=res.provenance||'rejected'
- if(!res.ok){
-  $('statusMsg').textContent='Rejected (previous working world preserved): '+(res.error||res.validation?.errors?.join('; '))
-  $('traceBox').textContent=JSON.stringify(res,null,2)
-  return
- }
- prevIR=currentIR; currentIR=res.ir; rtState=res.runtimeState
- compileIRToThree(currentIR,rtState)
- renderHUD()
- $('statusMsg').textContent=`Verified (${res.provenance}) in ${res.latencyMs}ms · ${res.generatorModel}${res.rankerModel?' + '+res.rankerModel:''}`
- $('traceBox').textContent=JSON.stringify({provenance:res.provenance,firstPassValid:res.firstPassValid,latencyMs:res.latencyMs,ruleGraph:res.ruleGraph,gridRanking:res.gridRanking},null,2)
-}
-
 $('btnPause').onclick=()=>{paused=!paused;$('btnPause').setAttribute('aria-pressed',String(paused));$('btnPause').textContent=paused?'Resume':'Pause'}
 $('btnRestart').onclick=async()=>{if(!currentIR)return;const r=await fetch('/zeroshot/api/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ir:currentIR,seed:42})});rtState=(await r.json()).state;compileIRToThree(currentIR,rtState);renderHUD()}
 $('btnUndo').onclick=()=>{if(!prevIR)return;currentIR=prevIR;prevIR=null;compileIRToThree(currentIR,rtState);renderHUD();$('statusMsg').textContent='Restored previous working world.'}
 $('btnExport').onclick=()=>{if(!currentIR)return;const blob=new Blob([JSON.stringify({ir:currentIR,runtimeState:rtState},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sentinel-zeroshot-project.json';a.click()}
-$('btnContrast').onclick=()=>{const on=document.documentElement.classList.toggle('high-contrast');$('btnContrast').setAttribute('aria-pressed',String(on))}
-$('btnMotion').onclick=()=>{reducedMotion=document.documentElement.classList.toggle('less-motion');$('btnMotion').setAttribute('aria-pressed',String(reducedMotion))}
+
+window.addEventListener('keydown',(e)=>{
+ if(e.key==='Escape'&&window.innerWidth<=860){setMiloOpen(false);return}
+ if(document.activeElement?.tagName==='TEXTAREA'||document.activeElement?.tagName==='INPUT')return
+ if(e.code==='Space'&&currentIR?.controls?.[0]){e.preventDefault();sendStep({type:'action',actionId:currentIR.controls[0].actionId})}
+ if(e.code==='ArrowLeft'||e.code==='KeyA'){$('btnTurnLeft').click()}
+ if(e.code==='ArrowRight'||e.code==='KeyD'){$('btnTurnRight').click()}
+})
+window.addEventListener('beforeunload',()=>{clearTimeout(revealTimerHandle);clearInterval(elapsedHandle);activeJob?.abort();audioCtx?.close?.().catch(()=>{})})
 
 function animate(){
  requestAnimationFrame(animate)
- if(!paused&&!reducedMotion)group.rotation.y+=0.0025
+ if(!paused&&!document.documentElement.classList.contains('less-motion'))group.rotation.y+=0.0025
  renderer.render(scene,camera)
 }
 animate()
