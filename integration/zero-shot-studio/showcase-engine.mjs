@@ -25,7 +25,7 @@ export const LEAKED_SUFFIX_RE = /\((fixed|counterfactual|sensory|beta|variant|v\
 const BOILERPLATE_ID_RE = /^(player_1|hazard_1|target_1)$/i;
 
 export const SHOWCASE_SYSTEM_PROMPT = `You are a 3D Creative Director & Technical Artist for Sentinel Grid Studio.
-Given a visual experience brief (architectural visualization, animated storytelling, interactive educational exhibit, fantasy world, or product visualization), emit ONLY a single valid JSON object (no markdown fences, no commentary) following sentinel-showcase/v1.
+Given a visual experience brief (architectural visualization, animated storytelling, interactive educational exhibit, fantasy world, or product visualization), emit ONLY a single compact minified JSON object on one line (no markdown fences, no indentation/pretty-printing, no commentary) following sentinel-showcase/v1.
 
 STRICT RULES:
 - This is a VISUAL SHOWCASE, NOT a generic game. NEVER invent fake game hazards ("hazard_1", "Bridge Collapse", "Power Surge") or "player_1"/"target_1" placeholders.
@@ -242,7 +242,7 @@ export async function generateShowcaseScene({
           { role: 'system', content: SHOWCASE_SYSTEM_PROMPT },
           { role: 'user', content: `Creative visual brief: ${String(prompt || '').trim()}\nReturn ONLY valid sentinel-showcase/v1 JSON with 8-14 rich domain-accurate entities.` },
         ],
-        options: { temperature, seed, num_predict: 2200, num_ctx: 4096 },
+        options: { temperature, seed, num_predict: 3200, num_ctx: 4096 },
       }),
     });
     if (!res.ok) {
