@@ -1,0 +1,4487 @@
+{
+  "timestamp": "2026-12-31T16:02:47.764Z",
+  "generatorModel": "sentinel-worldgen-1.5b",
+  "generatorDigest": "704b2d88d750f18c5830f5fe85ba19ea7731cd5982c6fc817c931eb03a85b554",
+  "rankerModel": "Sentinel Grid v0.1.4 (FROZEN)",
+  "promptHash": "a4b62caa4d466450681e19a8954006040bdc8ae3b373f88b7d22b9ee55b88bca",
+  "completed": 25,
+  "total": 25,
+  "elapsedSec": 889.7,
+  "results": [
+    {
+      "id": "ARCH-01",
+      "category": "Architectural visualization",
+      "complexity": "simple",
+      "prompt": "Create a minimalist timber Japanese tea pavilion over a still koi pond with stepping stones and a sliding shoji screen the viewer can open with Space to let warm sunlight fill the room.",
+      "revisionPrompt": "Increase warm light intensity by adding a second golden lantern pillar at [4, 2, -2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 1986,
+      "totalMs": 51775,
+      "tokensIn": 4789,
+      "tokensOut": 2002,
+      "title": "Timber Tea Pavilion (fixed)",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 1,
+      "ruleCount": 2,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Playtest non-triviality failed: single click on \"open_shoji\" immediately triggers win"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Timber Tea Pavilion (fixed)",
+        "objective": "Create a minimalist timber Japanese tea pavilion over a still koi pond while keeping Stepping Stones and Sliding Shoji Screen unlocked.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Main Structure",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              1.5,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Bridge Collapse",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              0
+            ],
+            "size": [
+              2.5,
+              2,
+              2.5
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "beams",
+            "label": "Beams",
+            "unit": "m",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "rods",
+            "label": "Rods",
+            "unit": "m",
+            "min": 0,
+            "max": 16,
+            "initial": 10,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "open_shoji",
+            "label": "Open Shoji"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "action",
+            "when": "open_shoji",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beams",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "rods",
+                "value": -2
+              }
+            ],
+            "description": "Increase Beams by 2 and adjust Rods by -2."
+          },
+          {
+            "id": "r_2",
+            "trigger": "collision",
+            "when": "stepping",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Animate Pathway Lamp."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "beams",
+            "op": ">=",
+            "value": 6
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "rods",
+            "op": "<=",
+            "value": 5
+          }
+        ],
+        "state": {
+          "beams": 0
+        },
+        "accessibility": {
+          "ariaSummary": "timber Japanese tea pavilion: Open Shoji and adjust Beams and Rods."
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "ARCH-02",
+      "category": "Architectural visualization",
+      "complexity": "simple-medium",
+      "prompt": "Build a sunlit brutalist concrete museum atrium with a cantilevered staircase, three hanging sculptures, and an overhead skylight louver control that adjusts gallery brightness.",
+      "revisionPrompt": "Add a bronze bench sculpture near the atrium center at [0, 0.5, 3]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 926,
+      "totalMs": 46283,
+      "tokensIn": 4869,
+      "tokensOut": 2112,
+      "title": "Museum Atrium (sensory)",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 3,
+      "ruleCount": 3,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Rule[2] missing id",
+        "Rule undefined invalid trigger: undefined",
+        "Rule undefined must have at least 1 effect"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Museum Atrium (sensory)",
+        "objective": "Build a sunlit brutalist concrete museum atrium with a cantilevered staircase, three hanging sculptures, and an overhead skylight louver control that adjusts gallery brightness.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Main Structure",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              15,
+              0
+            ],
+            "size": [
+              2,
+              3,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Sinkhole",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              5,
+              -10
+            ],
+            "size": [
+              2.5,
+              3.5,
+              2.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Ornate Entrance",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              8,
+              12,
+              -16
+            ],
+            "size": [
+              2,
+              4,
+              2
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "target_1",
+            "to": "player_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "target_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "beams",
+            "label": "Beams",
+            "unit": "m",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "lights",
+            "label": "Luminaires",
+            "unit": "pieces",
+            "min": 0,
+            "max": 16,
+            "initial": 10,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "build_entrance",
+            "label": "Build Entrance"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "add_beam",
+            "label": "Add Beam"
+          },
+          {
+            "key": "KeyE",
+            "actionId": "emit_audio_cue",
+            "label": "Play Ping"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "action",
+            "when": "add_beam",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beams",
+                "value": 2
+              },
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "pulse"
+              },
+              {
+                "op": "propagate",
+                "target": "lights",
+                "value": -3
+              }
+            ],
+            "description": "Increase beams by 2 and emit directional audio cue to focus attention."
+          },
+          {
+            "id": "r2",
+            "trigger": "collision",
+            "when": "cone",
+            "effects": [
+              {
+                "op": "clamp",
+                "target": "beams",
+                "value": 0
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Adjust luminaires by -3 to simulate shadow."
+          },
+          "{"
+        ],
+        "winConditions": [
+          {
+            "target": "beams",
+            "op": ">=",
+            "value": 6
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "lights",
+            "op": "<=",
+            "value": 7
+          }
+        ],
+        "state": {
+          "beams": 0,
+          "lights": 0
+        },
+        "accessibility": {
+          "ariaSummary": "museum atrium: Build Entrance and Add Beam"
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "ARCH-03",
+      "category": "Architectural visualization",
+      "complexity": "medium",
+      "prompt": "Design a cliffside Mediterranean glass villa overlooking a turquoise cove with an infinity pool, pergola terrace, and a wind-screen toggle that shifts coastal breeze and patio comfort.",
+      "revisionPrompt": "Add a stone fireplace hearth on the terrace at [-3, 1, 2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 695,
+      "totalMs": 45478,
+      "tokensIn": 4859,
+      "tokensOut": 2122,
+      "title": "Cliffside Villa",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 3,
+      "ruleCount": 2,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Playtest non-triviality failed: single click on \"toggle_breeze\" immediately triggers win"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Cliffside Villa",
+        "objective": "Design a cliffside Mediterranean glass villa overlooking a turquoise cove with an infinity pool, pergola terrace, and a wind-screen toggle that shifts coastal breeze and patio comfort.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Main Structure",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              15,
+              6
+            ],
+            "size": [
+              2,
+              3,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Rock Climb",
+            "shape": "cylinder",
+            "role": "hazard",
+            "position": [
+              0,
+              2,
+              -11
+            ],
+            "size": [
+              2.5,
+              4,
+              2.5
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "beams",
+            "label": "Beams",
+            "unit": "m",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "windows",
+            "label": "Windows",
+            "unit": "pieces",
+            "min": 0,
+            "max": 16,
+            "initial": 10,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "toggle_breeze",
+            "label": "Wind-Screen Toggle"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "raise_window",
+            "label": "Raise Window"
+          },
+          {
+            "key": "KeyS",
+            "actionId": "lower_window",
+            "label": "Lower Window"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "action",
+            "when": "toggle_breeze",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beams",
+                "value": 2
+              },
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Increase beams by 2 and emit directional audio/visual cues."
+          },
+          {
+            "id": "r2",
+            "trigger": "collision",
+            "when": "raise_window",
+            "effects": [
+              {
+                "op": "add",
+                "target": "windows",
+                "value": 3
+              }
+            ],
+            "description": "Adjust windows to sustain window height."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "beams",
+            "op": ">=",
+            "value": 9
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "windows",
+            "op": "<=",
+            "value": 7
+          }
+        ],
+        "state": {
+          "beams": 0
+        },
+        "accessibility": {
+          "ariaSummary": "cliffside villa: Wind-Screen Toggle and Window Adjustment",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "ARCH-04",
+      "category": "Architectural visualization",
+      "complexity": "medium-hard",
+      "prompt": "Visualize a modular vertical timber eco-tower with four terraced sky-gardens, solar fins, rainwater cisterns, and an irrigation valve control that balances water storage against greenery health.",
+      "revisionPrompt": "Add a rooftop wind turbine beacon at [0, 9, 0]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 865,
+      "totalMs": 34542,
+      "tokensIn": 4986,
+      "tokensOut": 2166,
+      "title": "Modular Timber Tower",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control water_ward",
+        "World ends before input. Separate spawn from triggers and correct initial win and loss conditions."
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Modular Timber Tower",
+        "objective": "Visualize a modular vertical timber eco-tower with terraced sky-gardens, solar fins, rainwater cisterns, and irrigation valve control.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Main Structure",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              15,
+              0
+            ],
+            "size": [
+              2,
+              3,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Lack of Ventilation",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              7,
+              -14
+            ],
+            "size": [
+              2.5,
+              3.5,
+              2.5
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "hazard_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "beams",
+            "label": "Beams",
+            "unit": "m",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "greenery",
+            "label": "Greenery Health",
+            "unit": "plants",
+            "min": 0,
+            "max": 24,
+            "initial": 16,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "measure_beams",
+            "label": "Measure Beams"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "water_ward",
+            "label": "Water Ward"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beams",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "greenery",
+                "value": -3
+              }
+            ],
+            "description": "Increase beams by 2 and adjust greenery health by -3."
+          },
+          {
+            "id": "r2",
+            "trigger": "action",
+            "when": "measure_beams",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Animate target with directional pulses."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "beams",
+            "op": ">=",
+            "value": 9
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "greenery",
+            "op": "<=",
+            "value": 8
+          }
+        ],
+        "state": {
+          "beams": 0
+        },
+        "accessibility": {
+          "ariaSummary": "modular timber eco-tower: Measure Beams and Water Ward",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "ARCH-05",
+      "category": "Architectural visualization",
+      "complexity": "detailed",
+      "prompt": "Construct a multi-level Nordic transit hub with arched glulam roof ribs, two rail platforms, glowing departure totems, escalators, and a rush-hour signal switch that manages platform crowding and train arrival timing.",
+      "revisionPrompt": "Add an information kiosk pavilion at [5, 1, 0]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 554,
+      "totalMs": 30555,
+      "tokensIn": 4900,
+      "tokensOut": 2124,
+      "title": "Nordic Transit Hub (beta)",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control track_1",
+        "World ends before input. Separate spawn from triggers and correct initial win and loss conditions."
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Nordic Transit Hub (beta)",
+        "objective": "Construct a multi-level Nordic transit hub with arched glulam roof ribs, two rail platforms, glowing departure totems, escalators, and a rush-hour signal switch that manages platform crowding and train arrival timing.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Transit Hub Core",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              15,
+              6
+            ],
+            "size": [
+              2,
+              3,
+              4
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Crosswind Gust",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              7,
+              -13
+            ],
+            "size": [
+              2.5,
+              6,
+              2.5
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "waypoints",
+            "label": "Waypoints",
+            "unit": "routes",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "platforms",
+            "label": "Platforms",
+            "unit": "tracks",
+            "min": 0,
+            "max": 16,
+            "initial": 10,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "arch_1",
+            "label": "Arch Roof"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "track_1",
+            "label": "Extend Track"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "waypoints",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "platforms",
+                "value": -2
+              }
+            ],
+            "description": "Increase Waypoints by 2 and adjust Platforms by -2."
+          },
+          {
+            "id": "r_2",
+            "trigger": "action",
+            "when": "arch_1",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Animate Target Platform with directional pulses."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "waypoints",
+            "op": ">=",
+            "value": 10
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "platforms",
+            "op": "<=",
+            "value": 6
+          }
+        ],
+        "state": {
+          "height": 12,
+          "width": 18
+        },
+        "accessibility": {
+          "ariaSummary": "Nordic transit hub: Arch Roof and Extend Track",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "STORY-01",
+      "category": "Animated storytelling",
+      "complexity": "simple",
+      "prompt": "Stage a snowy midnight train platform where a lone paper-lantern fox waits for a glowing brass locomotive; pressing Space rings the station bell to advance the train arrival.",
+      "revisionPrompt": "Add a frosted wooden signpost next to the bench at [-3, 1.5, 1]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 483,
+      "totalMs": 28736,
+      "tokensIn": 4773,
+      "tokensOut": 2028,
+      "title": "Snowy Midnight Train Platform",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 3,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Rule[2] missing id",
+        "Rule undefined invalid trigger: undefined",
+        "Rule undefined must have at least 1 effect"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Snowy Midnight Train Platform",
+        "objective": "Stage and run a snowy midnight train platform.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Fox Carrier",
+            "shape": "cone",
+            "role": "player",
+            "position": [
+              0,
+              2,
+              6
+            ],
+            "size": [
+              3,
+              2,
+              3
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Crosswind Gust",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              -6
+            ],
+            "size": [
+              3,
+              2,
+              3
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Station Beacon",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              4,
+              2,
+              4
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "waypoints",
+            "label": "Waypoints",
+            "unit": "pts",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "audible_cue",
+            "label": "Ring Count",
+            "unit": "beats",
+            "min": 0,
+            "max": 14,
+            "initial": 7,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "ring_bell",
+            "label": "Ring Bell"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "advance_track",
+            "label": "Advance Track"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "action",
+            "when": "ring_bell",
+            "effects": [
+              {
+                "op": "add",
+                "target": "waypoints",
+                "value": 2
+              },
+              {
+                "op": "emit_audio_cue",
+                "target": "audible_cue",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "audible_cue",
+                "value": "pulse"
+              }
+            ],
+            "description": "Ring the station bell to advance the train arrival."
+          },
+          {
+            "id": "r_2",
+            "trigger": "tick",
+            "when": "advance_track",
+            "effects": [
+              {
+                "op": "add",
+                "target": "waypoints",
+                "value": -1
+              }
+            ],
+            "description": "Advance the train arrival by one waypoint."
+          },
+          "{"
+        ],
+        "winConditions": [
+          {
+            "target": "waypoints",
+            "op": ">=",
+            "value": 10
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "audible_cue",
+            "op": "<=",
+            "value": 0
+          }
+        ],
+        "state": {
+          "waypoints": 6
+        },
+        "accessibility": {
+          "ariaSummary": "snowy midnight train platform: Ring the station bell to advance the train arrival."
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "STORY-02",
+      "category": "Animated storytelling",
+      "complexity": "simple-medium",
+      "prompt": "Create an animated diorama of a tiny paper boat sailing down a rain-swollen cobblestone gutter past glowing bakery windows; pressing Space steers past whirlpools toward the calm harbor drain.",
+      "revisionPrompt": "Add a floating red autumn leaf raft at [2, 0.3, -2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 495,
+      "totalMs": 37684,
+      "tokensIn": 4804,
+      "tokensOut": 2045,
+      "title": "Paper Boat Animation (fixed)",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 1,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Playtest non-triviality failed: single click on \"steer\" immediately triggers win"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Paper Boat Animation (fixed)",
+        "objective": "Create an animated diorama of a tiny paper boat sailing down a rain-swollen cobblestone gutter past glowing bakery windows.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "paper boat",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              1.5,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "whirlpool",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              -6
+            ],
+            "size": [
+              2.5,
+              2,
+              2.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "harbor drain",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2,
+              3,
+              2
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "waypoints",
+            "label": "waypoints",
+            "unit": "frames",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "bake_time",
+            "label": "bake time",
+            "unit": "s",
+            "min": 0,
+            "max": 15,
+            "initial": 9,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "steer",
+            "label": "Steer"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "action",
+            "when": "steer",
+            "effects": [
+              {
+                "op": "add",
+                "target": "waypoints",
+                "value": 2
+              },
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ]
+          },
+          {
+            "id": "r_2",
+            "trigger": "collision",
+            "when": "left",
+            "effects": [
+              {
+                "op": "add",
+                "target": "bake_time",
+                "value": 3
+              }
+            ]
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "waypoints",
+            "op": ">=",
+            "value": 10
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "bake_time",
+            "op": "<=",
+            "value": 6
+          }
+        ],
+        "state": {
+          "counter": 0
+        },
+        "accessibility": {
+          "ariaSummary": "paper boat animation: steer and bake",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "STORY-03",
+      "category": "Animated storytelling",
+      "complexity": "medium",
+      "prompt": "Tell an interactive nocturnal story of a rooftop astronomer adjusting a brass telescope dome to catch three passing comets before dawn breaks across the city skyline.",
+      "revisionPrompt": "Add a glowing star-chart pedestal at [2.5, 1, 2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 479,
+      "totalMs": 25686,
+      "tokensIn": 4655,
+      "tokensOut": 1870,
+      "title": "Rooftop Observatory Story",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 1,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Rule[1] missing id",
+        "Rule undefined invalid trigger: undefined",
+        "Rule undefined must have at least 1 effect"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Rooftop Observatory Story",
+        "objective": "Tell an interactive nocturnal story of a rooftop astronomer adjusting a brass telescope dome to catch three passing comets before dawn breaks across the city skyline.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Astronomer Stand",
+            "shape": "box",
+            "role": "target",
+            "position": [
+              0,
+              2,
+              6
+            ],
+            "size": [
+              2,
+              3,
+              4
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Tower Shadow",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              -11
+            ],
+            "size": [
+              2.5,
+              3,
+              4.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Comet Beacon",
+            "shape": "cylinder",
+            "role": "node",
+            "position": [
+              3,
+              2,
+              -8
+            ],
+            "size": [
+              2,
+              3,
+              4
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "observations",
+            "label": "Comet Observations",
+            "unit": "comets",
+            "min": 0,
+            "max": 5,
+            "initial": 2,
+            "ratePerTick": 0
+          },
+          {
+            "id": "drift",
+            "label": "Dome Drift",
+            "unit": "pts",
+            "min": 0,
+            "max": 13,
+            "initial": 9,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "adjust",
+            "label": "Adjust Telescope"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "action",
+            "when": "adjust",
+            "effects": [
+              {
+                "op": "add",
+                "target": "observations",
+                "value": 1
+              },
+              {
+                "op": "add",
+                "target": "drift",
+                "value": -2
+              }
+            ],
+            "description": "Increase Comet Observations by 1 and adjust Dome Drift by -2."
+          },
+          "{"
+        ],
+        "winConditions": [
+          {
+            "target": "observations",
+            "op": ">=",
+            "value": 3
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "drift",
+            "op": "<=",
+            "value": 0
+          }
+        ],
+        "state": {
+          "counter": 0
+        },
+        "accessibility": {
+          "ariaSummary": "nocturnal rooftop story: Adjust Telescope and Track Comets",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "STORY-04",
+      "category": "Animated storytelling",
+      "complexity": "medium-hard",
+      "prompt": "Stage a desert caravan campfire at twilight where a clockwork storyteller projects three floating sand-holograms; pressing Space winds the brass key to keep the tale glowing before the wind scatters the embers.",
+      "revisionPrompt": "Add a woven storyteller tent canopy at [-4, 1.8, -3]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 509,
+      "totalMs": 49359,
+      "tokensIn": 4855,
+      "tokensOut": 2059,
+      "title": "Desert Caravan Campfire (counterfactual)",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 1,
+      "depCount": 0,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control pulse",
+        "Connect an action rule to control collect"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Desert Caravan Campfire (counterfactual)",
+        "objective": "Stage a desert caravan campfire at twilight while keeping the tale glowing.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Campfire Beacon",
+            "shape": "cone",
+            "role": "target",
+            "position": [
+              0,
+              2,
+              6
+            ],
+            "size": [
+              3,
+              2,
+              3
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Sand Gust",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              -6
+            ],
+            "size": [
+              3,
+              2,
+              3
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [],
+        "resources": [
+          {
+            "id": "beacons",
+            "label": "Beacons Stacked",
+            "unit": "frames",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "wind",
+            "label": "Tale Wind",
+            "unit": "runs",
+            "min": 0,
+            "max": 16,
+            "initial": 10,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "pulse",
+            "label": "Wind Key"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "collect",
+            "label": "Charge Key"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "collision",
+            "when": "pulse",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beacons",
+                "value": -2
+              },
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Recover Beacons Stacked to sustain progress."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "beacons",
+            "op": ">=",
+            "value": 9
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "wind",
+            "op": "<=",
+            "value": 6
+          }
+        ],
+        "state": {
+          "beacons": 0
+        },
+        "accessibility": {
+          "ariaSummary": "desert caravan campfire: Wind Key and Charge Key"
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "STORY-05",
+      "category": "Animated storytelling",
+      "complexity": "detailed",
+      "prompt": "Direct a multi-act lighthouse storm rescue where a keeper rotates the Fresnel lens, fires signal flares with Space, and guides two drifting fishing trawlers safely past jagged reefs into the sheltered cove before fuel runs out.",
+      "revisionPrompt": "Add a stone breakwater buoy tower at [6, 1.5, -4]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 663,
+      "totalMs": 31012,
+      "tokensIn": 3807,
+      "tokensOut": 1704,
+      "title": "Lighthouse Storm Rescue",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control rotate",
+        "Connect an action rule to control fire",
+        "World ends before input. Separate spawn from triggers and correct initial win and loss conditions."
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Lighthouse Storm Rescue",
+        "objective": "Direct a multi-act lighthouse storm rescue where a keeper rotates the Fresnel lens, fires signal flares with Space, and guides two drifting fishing trawlers safely past jagged reefs into the sheltered cove before fuel runs out.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Keepers Knot",
+            "shape": "box",
+            "role": "player",
+            "position": [
+              0,
+              2,
+              6
+            ],
+            "size": [
+              2,
+              1.5,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "target_1",
+            "label": "Reef Beacon",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2,
+              2.5,
+              2
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "requires"
+          }
+        ],
+        "resources": [
+          {
+            "id": "waypoints",
+            "label": "Waypoints",
+            "unit": "pts",
+            "min": 0,
+            "max": 14,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "fuel",
+            "label": "Fuel",
+            "unit": "L",
+            "min": 0,
+            "max": 16,
+            "initial": 12,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "rotate",
+            "label": "Rotate Lens"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "fire",
+            "label": "Fire Flares"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "waypoints",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "fuel",
+                "value": -3
+              }
+            ],
+            "description": "Increase Waypoints by 2 and adjust Fuel by -3."
+          },
+          {
+            "id": "r_2",
+            "trigger": "action",
+            "when": "emit_audio_cue",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Animate Reef Beacon for directional audio/visual cue."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "waypoints",
+            "op": ">=",
+            "value": 9
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "fuel",
+            "op": "<=",
+            "value": 6
+          }
+        ],
+        "state": {
+          "counter": 0
+        },
+        "accessibility": {
+          "ariaSummary": "lighthouse storm rescue: Rotate Lens and Fire Flares",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "EDU-01",
+      "category": "Interactive educational exhibits",
+      "complexity": "simple",
+      "prompt": "Build an interactive solar-system orrery exhibit with the sun, Earth, Mars, and an orbital ring; pressing Space advances planetary months to demonstrate seasonal alignment.",
+      "revisionPrompt": "Add a ringed Saturn model sphere at [7, 0.5, -3]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 484,
+      "totalMs": 23481,
+      "tokensIn": 3745,
+      "tokensOut": 1704,
+      "title": "Solar System Orrery",
+      "entityCount": 4,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Rule spin invalid trigger: key"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Solar System Orrery",
+        "objective": "Build an interactive solar-system exhibit showing seasons aligning over time.",
+        "entities": [
+          {
+            "id": "sun",
+            "label": "Sun",
+            "shape": "sphere",
+            "role": "target",
+            "position": [
+              0,
+              2,
+              6
+            ],
+            "size": [
+              3,
+              2,
+              3
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "earth",
+            "label": "Earth",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              1.5,
+              0
+            ],
+            "size": [
+              2,
+              4,
+              2
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "mars",
+            "label": "Mars",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              3,
+              4,
+              3
+            ],
+            "color": "#34d399"
+          },
+          {
+            "id": "ring",
+            "label": "Orbital Ring",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              1.5,
+              -3
+            ],
+            "size": [
+              2,
+              7,
+              2
+            ],
+            "color": "#fddbc7"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "sun",
+            "to": "ring",
+            "kind": "connects"
+          },
+          {
+            "from": "earth",
+            "to": "ring",
+            "kind": "requires"
+          }
+        ],
+        "resources": [
+          {
+            "id": "orbit",
+            "label": "Orbit Counter",
+            "unit": "months",
+            "min": 0,
+            "max": 14,
+            "initial": 0,
+            "ratePerTick": 0
+          },
+          {
+            "id": "season",
+            "label": "Season Alignment",
+            "unit": "days",
+            "min": 0,
+            "max": 28,
+            "initial": 15,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "orbit",
+            "label": "Advance Months"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "spin",
+            "label": "Spin Counter"
+          }
+        ],
+        "rules": [
+          {
+            "id": "orbit",
+            "trigger": "action",
+            "when": 2,
+            "effects": [
+              {
+                "op": "add",
+                "target": "orbit",
+                "value": 3
+              },
+              {
+                "op": "compute",
+                "target": "season",
+                "value": {
+                  "left": "orbit",
+                  "op": "+",
+                  "right": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "spin",
+            "trigger": "key",
+            "when": 1,
+            "effects": [
+              {
+                "op": "add",
+                "target": "season",
+                "value": -4
+              }
+            ]
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "orbit",
+            "op": ">=",
+            "value": 10
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "season",
+            "op": "<=",
+            "value": 5
+          }
+        ],
+        "state": {
+          "orbit": 0
+        },
+        "accessibility": {
+          "ariaSummary": "Solar System Orrery: Advance Months and Spin Counter",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "EDU-02",
+      "category": "Interactive educational exhibits",
+      "complexity": "simple-medium",
+      "prompt": "Create a cross-section volcano museum exhibit showing magma chamber, conduit, ash plume, and pressure gauge; pressing Space increases tectonic pressure until an eruption reveals layered strata.",
+      "revisionPrompt": "Add a seismograph monitoring station at [-5, 0.8, 3]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 492,
+      "totalMs": 28457,
+      "tokensIn": 4816,
+      "tokensOut": 2067,
+      "title": "Cross-section Volcano Museum",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control advance"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Cross-section Volcano Museum",
+        "objective": "Create a cross-section volcano museum exhibit showing magma chamber, conduit, ash plume, and pressure gauge while pressing Space to advance counter.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Cross-section Plaque",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              1.5,
+              6
+            ],
+            "size": [
+              2,
+              2,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "target_1",
+            "label": "Pressure Gauge",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2,
+              3,
+              2
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "requires"
+          }
+        ],
+        "resources": [
+          {
+            "id": "cross-section",
+            "label": "Cross-section Plaque",
+            "unit": "panels",
+            "min": 0,
+            "max": 15,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "pressure",
+            "label": "Pressure Gauge",
+            "unit": "bars",
+            "min": 0,
+            "max": 20,
+            "initial": 13,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "pulse",
+            "label": "Pulse Pressure"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "advance",
+            "label": "Advance Counter"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "cross-section",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "pressure",
+                "value": -2
+              }
+            ],
+            "description": "Increase cross-section plaque by 2 and adjust pressure gauge by -2."
+          },
+          {
+            "id": "r2",
+            "trigger": "action",
+            "when": "pulse",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Animate Pulse Pressure action."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "cross-section",
+            "op": ">=",
+            "value": 12
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "pressure",
+            "op": "<=",
+            "value": 8
+          }
+        ],
+        "state": {
+          "counter": 0
+        },
+        "accessibility": {
+          "ariaSummary": "cross-section volcano museum: pulse pressure and advance counter"
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "EDU-03",
+      "category": "Interactive educational exhibits",
+      "complexity": "medium",
+      "prompt": "Design an interactive human heart blood-flow exhibit with four color-coded chambers, valve gates, and a pulse trigger that pumps oxygenated and deoxygenated spheres through pulmonary and systemic loops.",
+      "revisionPrompt": "Add an aortic arch indicator arch at [0, 4, 0]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 464,
+      "totalMs": 30155,
+      "tokensIn": 4871,
+      "tokensOut": 2090,
+      "title": "Heart Blood Flow Exhibit",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 3,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Rule[2] missing id",
+        "Rule undefined invalid trigger: undefined",
+        "Rule undefined must have at least 1 effect"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Heart Blood Flow Exhibit",
+        "objective": "Design an interactive exhibit displaying heart chambers, valves, and blood-flow paths.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Control Hub",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              1.5,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Pulse Valve",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              0
+            ],
+            "size": [
+              2.5,
+              2,
+              2.5
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "chambers",
+            "label": "Chamber Count",
+            "unit": "baths",
+            "min": 0,
+            "max": 6,
+            "initial": 3,
+            "ratePerTick": 0
+          },
+          {
+            "id": "routes",
+            "label": "Blood Flow",
+            "unit": "loops",
+            "min": 0,
+            "max": 8,
+            "initial": 5,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "pulse",
+            "label": "Pulse Trigger"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "advance",
+            "label": "Advance Loop"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "chambers",
+                "value": 1
+              },
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Increase Chamber Count by 1 and emit directional audio/visual cues."
+          },
+          {
+            "id": "r2",
+            "trigger": "action",
+            "when": "advance",
+            "effects": [
+              {
+                "op": "clamp",
+                "target": "routes",
+                "value": 6
+              }
+            ],
+            "description": "Advance Blood Flow routes to sustain the exhibit."
+          },
+          "{"
+        ],
+        "winConditions": [
+          {
+            "target": "chambers",
+            "op": ">=",
+            "value": 4
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "routes",
+            "op": "<=",
+            "value": 2
+          }
+        ],
+        "state": {
+          "counter": 0
+        },
+        "accessibility": {
+          "ariaSummary": "heart blood-flow exhibit: Pulse Trigger and Advance Loop"
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "EDU-04",
+      "category": "Interactive educational exhibits",
+      "complexity": "medium-hard",
+      "prompt": "Build a hydroelectric watershed exhibit with snowpack reservoir, dam sluice gates, turbine hall, and downstream river wetlands; pressing Space opens sluices to generate megawatts while protecting salmon habitat.",
+      "revisionPrompt": "Add a fish-ladder bypass channel at [4, 0.6, 4]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 525,
+      "totalMs": 30909,
+      "tokensIn": 4884,
+      "tokensOut": 2092,
+      "title": "Hydroelectric Watershed Exhibit",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 4,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Rule[2] missing id",
+        "Rule undefined invalid trigger: undefined",
+        "Rule undefined must have at least 1 effect",
+        "Rule[3] missing id"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Hydroelectric Watershed Exhibit",
+        "objective": "Build a hydroelectric watershed exhibit with snowpack reservoir, dam sluice gates, turbine hall, and downstream river wetlands while pressing Space to open sluices and generate megawatts.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "hydro plant",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              15,
+              6
+            ],
+            "size": [
+              2,
+              3,
+              4
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "dry canal",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              7,
+              -12
+            ],
+            "size": [
+              2.5,
+              3,
+              4.5
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "reservoir",
+            "label": "snowpack reservoir",
+            "unit": "m^3",
+            "min": 0,
+            "max": 15,
+            "initial": 12,
+            "ratePerTick": 0
+          },
+          {
+            "id": "power",
+            "label": "dam sluice gates",
+            "unit": "MW",
+            "min": 0,
+            "max": 24,
+            "initial": 16,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "open",
+            "label": "open sluices"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "steer",
+            "label": "pump turbines"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "reservoir",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "power",
+                "value": -3
+              }
+            ],
+            "description": "Increase snowpack reservoir by 2 while spending 3 power."
+          },
+          {
+            "id": "r_2",
+            "trigger": "action",
+            "when": "open",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Open sluices to generate megawatts while emitting directional cues."
+          },
+          "rules",
+          "winConditions':[{"
+        ]
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "EDU-05",
+      "category": "Interactive educational exhibits",
+      "complexity": "detailed",
+      "prompt": "Create an interactive DNA transcription lab exhibit with double-helix rungs, polymerase slider, mRNA strand builder, and proofreading checkpoints; pressing Space steps base-pair matching while avoiding mutation errors.",
+      "revisionPrompt": "Add a ribosome assembly dock at [5, 2, -2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 547,
+      "totalMs": 36988,
+      "tokensIn": 5003,
+      "tokensOut": 2444,
+      "title": "DNA Transcription Lab Exhibit (counterfactual)",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control move",
+        "World ends before input. Separate spawn from triggers and correct initial win and loss conditions."
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "DNA Transcription Lab Exhibit (counterfactual)",
+        "objective": "Create an interactive DNA transcription lab exhibit with double-helix rungs, polymerase slider, mRNA strand builder, and proofreading checkpoints while pressing Space to step base-pair matching and avoiding mutation errors.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Double-helix Rungs",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              2,
+              6
+            ],
+            "size": [
+              3,
+              1.5,
+              3
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Mutation Error",
+            "shape": "cylinder",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              -6
+            ],
+            "size": [
+              2,
+              2,
+              2
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Polymerase Slider",
+            "shape": "box",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2.5,
+              2,
+              2
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "target_1",
+            "to": "player_1",
+            "kind": "requires"
+          },
+          {
+            "from": "hazard_1",
+            "to": "target_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "bases",
+            "label": "Base-pair Matches",
+            "unit": "runs",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "reads",
+            "label": "Mutation Errors",
+            "unit": "checks",
+            "min": 0,
+            "max": 16,
+            "initial": 10,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "base",
+            "label": "Step Base-pair Matching"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "move",
+            "label": "Advance Polymerase"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "bases",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "reads",
+                "value": -2
+              }
+            ],
+            "description": "Increase base-pair matches by 2 and adjust mutation errors by -2."
+          },
+          {
+            "id": "r_2",
+            "trigger": "action",
+            "when": "base",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "source_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Animate double-helix rungs and polymerase slider."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "bases",
+            "op": ">=",
+            "value": 10
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "reads",
+            "op": "<=",
+            "value": 6
+          }
+        ],
+        "state": {
+          "runs": 0
+        },
+        "accessibility": {
+          "ariaSummary": "DNA transcription lab exhibit: advance base-pair matches while avoiding mutation errors.",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "FANT-01",
+      "category": "Fantasy world generation",
+      "complexity": "simple",
+      "prompt": "Generate a bioluminescent mushroom grove at midnight with glowing spore lanterns, a crystal brook, and three fairy rings that chime and brighten when visited.",
+      "revisionPrompt": "Add an ancient mossy rune monolith at [0, 2.5, -4]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 550,
+      "totalMs": 34133,
+      "tokensIn": 3745,
+      "tokensOut": 1765,
+      "title": "Bioluminescent Mushroom Grove (fixed)",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 1,
+      "depCount": 0,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control advance",
+        "World ends before input. Separate spawn from triggers and correct initial win and loss conditions."
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Bioluminescent Mushroom Grove (fixed)",
+        "objective": "Create a bioluminescent mushroom grove at midnight with glowing spore lanterns, a crystal brook, and three fairy rings that chime and brighten when visited.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Main Spore Lantern",
+            "shape": "cone",
+            "role": "target",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              2,
+              3
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Sinkhole Plunge",
+            "shape": "cylinder",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              -6
+            ],
+            "size": [
+              2,
+              2,
+              3
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [],
+        "resources": [
+          {
+            "id": "beacons",
+            "label": "Beacons Placed",
+            "unit": "trees",
+            "min": 0,
+            "max": 12,
+            "initial": 0,
+            "ratePerTick": 0
+          },
+          {
+            "id": "pathways",
+            "label": "Pathways Cleared",
+            "unit": "runs",
+            "min": 0,
+            "max": 16,
+            "initial": 0,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "pulse",
+            "label": "Pulse Beacons"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "advance",
+            "label": "Advance Pathway"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_2",
+            "trigger": "action",
+            "when": "pulse",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "player_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "edge_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Pulse Beacons and emit directional audio/visual cues."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "beacons",
+            "op": ">=",
+            "value": 8
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "pathways",
+            "op": "<=",
+            "value": 0
+          }
+        ],
+        "state": {
+          "beacons": 0
+        },
+        "accessibility": {
+          "ariaSummary": "bioluminescent mushroom grove: Pulse Beacons and Advance Pathway",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "FANT-02",
+      "category": "Fantasy world generation",
+      "complexity": "simple-medium",
+      "prompt": "Create a floating obsidian citadel chained above a cloud sea with crystal bridges and wind-bell beacons; pressing Space rings a beacon to stabilize bridge chains against sky gusts.",
+      "revisionPrompt": "Add a hovering crystal obelisk at [-4, 4, -2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 615,
+      "totalMs": 39840,
+      "tokensIn": 4765,
+      "tokensOut": 2027,
+      "title": "Floating Obsidian Citadel (fixed)",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 1,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Playtest non-triviality failed: single click on \"ring_check\" immediately triggers win"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Floating Obsidian Citadel (fixed)",
+        "objective": "Create a floating obsidian citadel chained above a cloud sea with crystal bridges and wind-bell beacons while pressing Space to ring beacon checks.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Citadel Hub",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              15,
+              6
+            ],
+            "size": [
+              2,
+              3,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Threatening Cloud",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              7,
+              -13
+            ],
+            "size": [
+              2.5,
+              3,
+              2.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Bridge Beacon",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              10,
+              12,
+              -10
+            ],
+            "size": [
+              2,
+              4,
+              2
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "waypoints",
+            "label": "Waypoints",
+            "unit": "chains",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "beacons",
+            "label": "Beacons",
+            "unit": "count",
+            "min": 0,
+            "max": 14,
+            "initial": 6,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "ring_check",
+            "label": "Ring Beacon"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "action",
+            "when": "ring_check",
+            "effects": [
+              {
+                "op": "add",
+                "target": "waypoints",
+                "value": 2
+              },
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ]
+          },
+          {
+            "id": "r_2",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beacons",
+                "value": -1
+              }
+            ]
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "waypoints",
+            "op": ">=",
+            "value": 8
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "beacons",
+            "op": "<=",
+            "value": 0
+          }
+        ],
+        "state": {
+          "waypoints": 0
+        },
+        "accessibility": {
+          "ariaSummary": "floating obsidian citadel: Ring Beacon check and Waypoint chain",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "FANT-03",
+      "category": "Fantasy world generation",
+      "complexity": "medium",
+      "prompt": "Build a sunken coral cathedral lit by shafts of ocean sun where a pearl-diver activates four singing conch altars with Space while managing breath before returning to the air-bell.",
+      "revisionPrompt": "Add a giant clam reliquary at [3, 0.8, -3]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 1002,
+      "totalMs": 59755,
+      "tokensIn": 3661,
+      "tokensOut": 1558,
+      "title": "Corridor of Light",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control pulse",
+        "Connect an action rule to control advance"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Corridor of Light",
+        "objective": "Build a sunken coral cathedral lit by shafts of ocean sun while keeping Breath above 0.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Pearl Diver",
+            "shape": "cone",
+            "role": "player",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              1.5,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Basalt Pillar",
+            "shape": "cylinder",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              0
+            ],
+            "size": [
+              2.5,
+              3,
+              2.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Orchid Basin",
+            "shape": "cone",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2,
+              2.5,
+              2
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "pathways",
+            "label": "Pathways Placed",
+            "unit": "corals",
+            "min": 0,
+            "max": 6,
+            "initial": 0,
+            "ratePerTick": 0
+          },
+          {
+            "id": "breath",
+            "label": "Breath",
+            "unit": "units",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "pulse",
+            "label": "Pulse Altars"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "advance",
+            "label": "Advance Beam"
+          }
+        ],
+        "rules": [
+          {
+            "id": "pulse",
+            "trigger": "action",
+            "when": 2,
+            "effects": [
+              {
+                "op": "add",
+                "target": "pathways",
+                "value": 1
+              },
+              {
+                "op": "compute",
+                "target": "breath",
+                "value": {
+                  "left": "pathways",
+                  "op": "+",
+                  "right": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "advance",
+            "trigger": "action",
+            "when": 4,
+            "effects": [
+              {
+                "op": "add",
+                "target": "breath",
+                "value": -2
+              }
+            ]
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "pathways",
+            "op": ">=",
+            "value": 4
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "breath",
+            "op": "<=",
+            "value": 0
+          }
+        ],
+        "state": {
+          "paths": 0
+        },
+        "accessibility": {
+          "ariaSummary": "Corridor of Light: Pulse Altars and Advance Beam",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "FANT-04",
+      "category": "Fantasy world generation",
+      "complexity": "medium-hard",
+      "prompt": "Generate an alchemist clockwork conservatory filled with levitating potion flasks, brass astrolabes, and four elemental braziers; pressing Space balances fire and frost mana to bloom the mythic starflower.",
+      "revisionPrompt": "Add a golden alembic cauldron at [0, 1.2, 2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 591,
+      "totalMs": 39624,
+      "tokensIn": 4892,
+      "tokensOut": 2158,
+      "title": "Alchemist Clockwork Conservatory",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control balance",
+        "Connect an action rule to control emit_audio_cue",
+        "Use tick, collision or action rules without filter or clamp effects",
+        "World ends before input. Separate spawn from triggers and correct initial win and loss conditions."
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Alchemist Clockwork Conservatory",
+        "objective": "Generate an alchemist clockwork conservatory with levitating potion flasks, brass astrolabes, and four elemental braziers while pressing Space to balance fire and frost mana and bloom the mythic starflower.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Timekeeper Hub",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              15,
+              6
+            ],
+            "size": [
+              2,
+              3,
+              4
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Flux Core",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              7,
+              -13
+            ],
+            "size": [
+              2.5,
+              4,
+              2.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Pulse Plinth",
+            "shape": "cylinder",
+            "role": "node",
+            "position": [
+              10,
+              12,
+              -18
+            ],
+            "size": [
+              3,
+              5,
+              3
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "requires"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "mana",
+            "label": "Arcane Flux",
+            "unit": "units",
+            "min": 0,
+            "max": 6,
+            "initial": 3,
+            "ratePerTick": 0
+          },
+          {
+            "id": "beacons",
+            "label": "Burst Beacons",
+            "unit": "beacons",
+            "min": 0,
+            "max": 8,
+            "initial": 4,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "balance",
+            "label": "Balance Flux"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "emit_audio_cue",
+            "label": "Charge Pulse"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "add",
+                "target": "mana",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "beacons",
+                "value": -1
+              }
+            ],
+            "description": "Increase Arcane Flux by 2 and adjust Burst Beacons by -1."
+          },
+          {
+            "id": "r2",
+            "trigger": "collision",
+            "when": "emit_audio_cue",
+            "effects": [
+              {
+                "op": "clamp",
+                "target": "mana",
+                "value": 4
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "beacons",
+                "value": "pulse"
+              }
+            ],
+            "description": "Balance Arcane Flux to sustain Pulse Beacons."
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "mana",
+            "op": ">=",
+            "value": 5
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "beacons",
+            "op": "<=",
+            "value": 0
+          }
+        ],
+        "state": {
+          "counter": 0
+        },
+        "accessibility": {
+          "ariaSummary": "alchemist clockwork conservatory: Balance Flux and Charge Pulse",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "FANT-05",
+      "category": "Fantasy world generation",
+      "complexity": "detailed",
+      "prompt": "Build a dragon-ridge sky archipelago with three volcanic islands, suspension ropeways, thermal updraft pillars, and ember shrines; glide between islands to ignite all three shrines before storm frost extinguishes your torch.",
+      "revisionPrompt": "Add a basalt watchtower spire at [6, 3.5, 2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 691,
+      "totalMs": 35094,
+      "tokensIn": 3787,
+      "tokensOut": 1722,
+      "title": "Dragon-Ridge Sky Archipelago",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "World ends before input. Separate spawn from triggers and correct initial win and loss conditions."
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Dragon-Ridge Sky Archipelago",
+        "objective": "Build a dragon-ridge sky archipelago with three volcanic islands, suspension ropeways, thermal updraft pillars, and ember shrines while gliding between them to ignite all three shrines before storm frost extinguishes your torch.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Main Drone",
+            "shape": "box",
+            "role": "player",
+            "position": [
+              0,
+              15,
+              6
+            ],
+            "size": [
+              2,
+              3,
+              4
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Lava Plume",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              7,
+              -13
+            ],
+            "size": [
+              2.5,
+              6,
+              2.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Thermal Ridge",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              8,
+              12,
+              -14
+            ],
+            "size": [
+              3,
+              8,
+              3
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "islands",
+            "label": "Island Nodes",
+            "unit": "islands",
+            "min": 0,
+            "max": 6,
+            "initial": 0,
+            "ratePerTick": 0
+          },
+          {
+            "id": "routes",
+            "label": "Ropeway Links",
+            "unit": "links",
+            "min": 0,
+            "max": 8,
+            "initial": 0,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "build_1",
+            "label": "Build Ridge"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "fly_1",
+            "label": "Glide North"
+          }
+        ],
+        "rules": [
+          {
+            "id": "build_1",
+            "trigger": "action",
+            "effects": [
+              {
+                "op": "add",
+                "target": "islands",
+                "value": 2
+              },
+              {
+                "op": "compute",
+                "target": "routes",
+                "value": {
+                  "left": "routes",
+                  "op": "+",
+                  "right": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "fly_1",
+            "trigger": "action",
+            "effects": [
+              {
+                "op": "add",
+                "target": "routes",
+                "value": 4
+              }
+            ]
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "islands",
+            "op": ">=",
+            "value": 3
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "routes",
+            "op": "<=",
+            "value": 0
+          }
+        ],
+        "state": {
+          "charge": 0
+        },
+        "accessibility": {
+          "ariaSummary": "dragon-ridge sky archipelago: Build Ridge and Glide North",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "PROD-01",
+      "category": "Product visualization",
+      "complexity": "simple",
+      "prompt": "Present a matte-black studio turntable showcasing a brushed-aluminum espresso machine with chrome portafilter, warm rim lighting, and a Space control that triggers a steam-extraction preview.",
+      "revisionPrompt": "Add a ceramic espresso cup prop on the drip tray at [0.8, 0.4, 1.2]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 1211,
+      "totalMs": 28068,
+      "tokensIn": 3709,
+      "tokensOut": 1637,
+      "title": "Matte Black Studio Turntable",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control pulse",
+        "Connect an action rule to control spin"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Matte Black Studio Turntable",
+        "objective": "Present a matte-black studio turntable showcasing a brushed-aluminum espresso machine with chrome portafilter, warm rim lighting, and a Space control that triggers a steam-extraction preview.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Turntable Stand",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              2,
+              4
+            ],
+            "color": "#28379c"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Power Surge",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              0
+            ],
+            "size": [
+              2.5,
+              3,
+              4
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Camera Pole",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2,
+              4,
+              6
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "beats",
+            "label": "Beats Per Minute",
+            "unit": "bpm",
+            "min": 0,
+            "max": 120,
+            "initial": 80,
+            "ratePerTick": 0
+          },
+          {
+            "id": "charge",
+            "label": "Charge",
+            "unit": "units",
+            "min": 0,
+            "max": 30,
+            "initial": 17,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "pulse",
+            "label": "Steam Pulse"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "spin",
+            "label": "Spin Counter-Clockwise"
+          }
+        ],
+        "rules": [
+          {
+            "id": "pulse",
+            "trigger": "action",
+            "when": "keypressed",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beats",
+                "value": 10
+              },
+              {
+                "op": "compute",
+                "target": "charge",
+                "value": {
+                  "left": "beats",
+                  "op": "+",
+                  "right": 2
+                }
+              }
+            ]
+          },
+          {
+            "id": "spin",
+            "trigger": "action",
+            "when": "keypressed",
+            "effects": [
+              {
+                "op": "add",
+                "target": "charge",
+                "value": -3
+              }
+            ]
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "beats",
+            "op": ">=",
+            "value": 90
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "charge",
+            "op": "<=",
+            "value": -15
+          }
+        ],
+        "state": {
+          "drift": 0
+        },
+        "accessibility": {
+          "ariaSummary": "matte-black studio turntable: Steam Pulse preview and Spin Counter-Clockwise"
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "PROD-02",
+      "category": "Product visualization",
+      "complexity": "simple-medium",
+      "prompt": "Create an interactive studio reveal for wireless spatial-audio headphones floating above a glowing acoustic pedestal; pressing Space cycles noise-cancellation wave rings and colorway accents.",
+      "revisionPrompt": "Add a brushed-titanium charging dock at [-2, 0.4, 1.5]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 589,
+      "totalMs": 35152,
+      "tokensIn": 4785,
+      "tokensOut": 2171,
+      "title": "Wireless Spatial-Audio Headphones Reveal",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 3,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Rule[2] missing id",
+        "Rule undefined invalid trigger: undefined",
+        "Rule undefined must have at least 1 effect"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Wireless Spatial-Audio Headphones Reveal",
+        "objective": "Create an interactive studio reveal for wireless spatial-audio headphones floating above a glowing acoustic pedestal, with pressing Space cycling noise-cancellation wave rings and colorway accents.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Headphone Beam",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              1.5,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Echo Barrier",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              0,
+              1.5,
+              0
+            ],
+            "size": [
+              2.5,
+              3,
+              2.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Acoustic Dome",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2,
+              4,
+              2
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "requires"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "beacons",
+            "label": "Beacons Placed",
+            "unit": "waves",
+            "min": 0,
+            "max": 12,
+            "initial": 0,
+            "ratePerTick": 0
+          },
+          {
+            "id": "colors",
+            "label": "Colorways Chosen",
+            "unit": "sets",
+            "min": 0,
+            "max": 8,
+            "initial": 0,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "ring",
+            "label": "Cycle Waves"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "pulse",
+            "label": "Accent Color"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r1",
+            "trigger": "action",
+            "when": "ring",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beacons",
+                "value": 2
+              },
+              {
+                "op": "set",
+                "target": "colors",
+                "value": 3
+              }
+            ],
+            "description": "Increase Beacons Placed by 2 and adjust Colorways Chosen to sustain progress."
+          },
+          {
+            "id": "r2",
+            "trigger": "collision",
+            "when": "emit_audio_cue",
+            "effects": [
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ],
+            "description": "Reveal the Acoustic Dome with directional audio cues."
+          },
+          "{"
+        ],
+        "winConditions": [
+          {
+            "target": "beacons",
+            "op": ">=",
+            "value": 8
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "colors",
+            "op": "<=",
+            "value": 0
+          }
+        ],
+        "state": {
+          "beacons": 0,
+          "colors": 0
+        },
+        "accessibility": {
+          "ariaSummary": "wireless spatial-audio headphones reveal: cycle waves and accent color"
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "PROD-03",
+      "category": "Product visualization",
+      "complexity": "medium",
+      "prompt": "Build a showroom presentation of an electric adventure gravel bicycle on a backlit geometric plinth with removable frame battery, headlamp beam toggle, and drivetrain gear demonstration.",
+      "revisionPrompt": "Add a pannier cargo pack accessory at [-1.5, 1.2, -1]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 499,
+      "totalMs": 23319,
+      "tokensIn": 2582,
+      "tokensOut": 1463,
+      "title": "Electric Adventure Gravel Bicycle Presentation",
+      "entityCount": 3,
+      "resourceCount": 2,
+      "controlCount": 2,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Connect an action rule to control present",
+        "Connect an action rule to control rotate"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Electric Adventure Gravel Bicycle Presentation",
+        "objective": "Create a showroom presentation of an electric adventure gravel bicycle.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Bicycle Stand",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              2,
+              3
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Shadow Veil",
+            "shape": "cone",
+            "role": "hazard",
+            "position": [
+              0,
+              1.5,
+              0
+            ],
+            "size": [
+              2.5,
+              3,
+              2.5
+            ],
+            "color": "#f97316"
+          },
+          {
+            "id": "target_1",
+            "label": "Luminance Plate",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2,
+              4,
+              2
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "connects"
+          },
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "presentation",
+            "label": "Presentation Counter",
+            "unit": "slides",
+            "min": 0,
+            "max": 12,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "beats",
+            "label": "Beats Per Minute",
+            "unit": "bpm",
+            "min": 60,
+            "max": 150,
+            "initial": 90,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "present",
+            "label": "Present Slide"
+          },
+          {
+            "key": "KeyW",
+            "actionId": "rotate",
+            "label": "Rotate Counter-Clockwise"
+          }
+        ],
+        "rules": [
+          {
+            "id": "present",
+            "trigger": "action",
+            "when": "keySpace",
+            "effects": [
+              {
+                "op": "add",
+                "target": "presentation",
+                "value": 2
+              },
+              {
+                "op": "compute",
+                "target": "beats",
+                "value": {
+                  "left": "presentation",
+                  "op": "+",
+                  "right": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "rotate",
+            "trigger": "action",
+            "when": "keyW",
+            "effects": [
+              {
+                "op": "add",
+                "target": "beats",
+                "value": -3
+              }
+            ]
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "presentation",
+            "op": ">=",
+            "value": 10
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "beats",
+            "op": "<=",
+            "value": 60
+          }
+        ],
+        "state": {
+          "counter": 0
+        },
+        "accessibility": {
+          "ariaSummary": "electric adventure gravel bicycle presentation: Rotate Counter-Clockwise and Present Slide"
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "PROD-04",
+      "category": "Product visualization",
+      "complexity": "medium-hard",
+      "prompt": "Visualize a modular smart-home countertop hydroponic herb garden with LED grow-bar height adjustment, transparent water tank, nutrient pods, and a Space control that previews 30-day basil growth.",
+      "revisionPrompt": "Add a brushed-steel watering carafe beside the base at [3, 0.7, 1]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 608,
+      "totalMs": 32168,
+      "tokensIn": 4856,
+      "tokensOut": 2015,
+      "title": "Modular Smart-Home Countertop Hydroponic Herb Garden",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 1,
+      "ruleCount": 2,
+      "depCount": 2,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Playtest non-triviality failed: single click on \"preview_1\" immediately triggers win"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Modular Smart-Home Countertop Hydroponic Herb Garden",
+        "objective": "Visualize and interact with the modular smart-home countertop hydroponic herb garden.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Main Counterboard",
+            "shape": "box",
+            "role": "node",
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "size": [
+              2,
+              1.5,
+              2
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "target_1",
+            "label": "LED Grow Bar",
+            "shape": "cylinder",
+            "role": "target",
+            "position": [
+              3,
+              2,
+              -6
+            ],
+            "size": [
+              2,
+              4,
+              2
+            ],
+            "color": "#34d399"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "player_1",
+            "to": "target_1",
+            "kind": "requires"
+          },
+          {
+            "from": "target_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "plants",
+            "label": "Plants Placed",
+            "unit": "pods",
+            "min": 0,
+            "max": 16,
+            "initial": 8,
+            "ratePerTick": 0
+          },
+          {
+            "id": "water",
+            "label": "Water Tank",
+            "unit": "L",
+            "min": 0,
+            "max": 24,
+            "initial": 13,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "preview_1",
+            "label": "Preview Growth"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "action",
+            "when": "preview_1",
+            "effects": [
+              {
+                "op": "add",
+                "target": "plants",
+                "value": 2
+              },
+              {
+                "op": "emit_audio_cue",
+                "target": "target_1",
+                "value": "ping"
+              },
+              {
+                "op": "emit_visual_cue",
+                "target": "target_1",
+                "value": "pulse"
+              }
+            ]
+          },
+          {
+            "id": "r_2",
+            "trigger": "tick",
+            "when": "always",
+            "effects": [
+              {
+                "op": "clamp",
+                "target": "water",
+                "value": 16
+              }
+            ]
+          }
+        ],
+        "winConditions": [
+          {
+            "target": "plants",
+            "op": ">=",
+            "value": 10
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "water",
+            "op": "<=",
+            "value": 8
+          }
+        ],
+        "state": {
+          "height": 3
+        },
+        "accessibility": {
+          "ariaSummary": "modular smart-home countertop hydroponic herb garden: Preview Growth and Water Tank",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    },
+    {
+      "id": "PROD-05",
+      "category": "Product visualization",
+      "complexity": "detailed",
+      "prompt": "Stage an exploded-view interactive showcase of an autonomous solar-powered ocean survey catamaran with twin hulls, folding solar wings, LiDAR mast, and battery bay; pressing Space toggles deployment mode and checks power autonomy.",
+      "revisionPrompt": "Add a tether-reel sonar pod on the aft deck at [0, 1.2, -3.5]",
+      "ok": false,
+      "firstPassValid": false,
+      "repaired": false,
+      "provenance": "rejected",
+      "isClarification": false,
+      "firstPreviewMs": 579,
+      "totalMs": 31398,
+      "tokensIn": 4804,
+      "tokensOut": 1905,
+      "title": "Solar Survey Catamaran Showcase",
+      "entityCount": 2,
+      "resourceCount": 2,
+      "controlCount": 1,
+      "ruleCount": 2,
+      "depCount": 1,
+      "runtimeOk": false,
+      "actionChangedState": false,
+      "revisionOk": false,
+      "revisionPreservedEntities": false,
+      "revisionMs": 0,
+      "errors": [
+        "Rule[1] missing id",
+        "Rule undefined invalid trigger: undefined",
+        "Rule undefined must have at least 1 effect"
+      ],
+      "firstOutputIr": {
+        "irVersion": "sentinel.zeroshot-ir.v1",
+        "domain": "simulation",
+        "title": "Solar Survey Catamaran Showcase",
+        "objective": "Stage an exploded-view interactive showcase of an autonomous solar-powered ocean survey catamaran.",
+        "entities": [
+          {
+            "id": "player_1",
+            "label": "Bridge Tower",
+            "shape": "cone",
+            "role": "node",
+            "position": [
+              0,
+              2,
+              6
+            ],
+            "size": [
+              3,
+              2,
+              3
+            ],
+            "color": "#38bdf8"
+          },
+          {
+            "id": "hazard_1",
+            "label": "Wave Surge",
+            "shape": "cylinder",
+            "role": "hazard",
+            "position": [
+              0,
+              2,
+              -6
+            ],
+            "size": [
+              4,
+              2,
+              4
+            ],
+            "color": "#f97316"
+          }
+        ],
+        "dependencies": [
+          {
+            "from": "hazard_1",
+            "to": "player_1",
+            "kind": "blocks"
+          }
+        ],
+        "resources": [
+          {
+            "id": "routes",
+            "label": "Routes Placed",
+            "unit": "charts",
+            "min": 0,
+            "max": 12,
+            "initial": 0,
+            "ratePerTick": 0
+          },
+          {
+            "id": "power",
+            "label": "Power Autonomous",
+            "unit": "units",
+            "min": 0,
+            "max": 14,
+            "initial": 9,
+            "ratePerTick": 0
+          }
+        ],
+        "controls": [
+          {
+            "key": "Space",
+            "actionId": "toggle",
+            "label": "Toggle Deployment"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_1",
+            "trigger": "action",
+            "when": "toggle",
+            "effects": [
+              {
+                "op": "clamp",
+                "target": "routes",
+                "value": 2
+              },
+              {
+                "op": "add",
+                "target": "power",
+                "value": -1
+              }
+            ],
+            "description": "Adjust routes placed by 2 and check power autonomy by -1."
+          },
+          "{"
+        ],
+        "winConditions": [
+          {
+            "target": "routes",
+            "op": ">=",
+            "value": 8
+          }
+        ],
+        "lossConditions": [
+          {
+            "target": "power",
+            "op": "<=",
+            "value": 6
+          }
+        ],
+        "state": {
+          "routes": 0
+        },
+        "accessibility": {
+          "ariaSummary": "exploded-view interactive showcase of an autonomous solar-powered ocean survey catamaran: Bridge Tower (node), Sensor Array (target), Wave Surge (hazard)",
+          "reducedMotionSafe": true
+        }
+      },
+      "revisedIr": null
+    }
+  ]
+}
