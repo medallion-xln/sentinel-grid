@@ -46,6 +46,13 @@ html[data-depth="direct"] #traceBox{max-height:110px}
 html[data-depth="guided"] #guidedHint{display:block}
 .high-contrast{--bg:#000;--panel:#000;--ink:#fff;--muted:#fff;--border:#fff;--accent:#7dd3fc}
 .less-motion *{animation:none!important;transition:none!important}
+.loadoutBoard{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.gridSocket{min-height:54px;border-radius:10px;border:2px dashed #2b4c77;background:#071427;color:var(--muted);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center;transition:transform .12s,border-color .15s,box-shadow .15s}
+.gridSocket.core{border-style:solid;border-color:var(--accent);background:radial-gradient(circle,#0e3a5f,#071930);color:#e0f2fe;box-shadow:0 0 12px rgba(56,189,248,.35)}
+.gridSocket.filled{border-style:solid;border-color:#34d399;background:#092933;color:#a7f3d0;box-shadow:0 0 10px rgba(52,211,153,.28)}
+.gridSocket.cyber{border-color:#f43f5e;background:#2b0e1e;color:#fecdd3;box-shadow:0 0 12px rgba(244,63,94,.38)}
+.gridSocket:hover{transform:translateY(-1px)}
+.synergyBadge{display:inline-flex;align-items:center;gap:4px;background:#064e3b;border:1px solid #34d399;color:#a7f3d0;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
 @media(max-width:860px){
   header{padding:6px 10px}
   #modelLabel{display:none}
@@ -102,6 +109,24 @@ html[data-depth="guided"] #guidedHint{display:block}
   </div>
   <aside id="miloOverlay" aria-label="Milo Zero-Shot Chat Overlay">
     <div id="guidedHint">Guided mode: Describe what you want in plain English, then tap <strong>Generate</strong>. Every button is enlarged for easy tapping.</div>
+    <details id="slotLoadoutBox" open style="background:#08162b;border:1px solid var(--border);border-radius:10px;padding:8px">
+      <summary style="cursor:pointer;font-weight:700;font-size:13px">⚡ 3×3 Grid Loadout Board (Tap or Drag Cores · Cyber Grid)</summary>
+      <div class="row" style="margin-top:6px">
+        <label for="envSelect" style="font-size:12px;color:var(--muted)">Environment:</label>
+        <select id="envSelect" aria-label="Chosen environment" style="min-height:44px;flex:1">
+          <option value="sentinel-studio" selected>Sentinel Studio (Neutral)</option>
+          <option value="enterprise-grid">Enterprise Grid</option>
+          <option value="warehouse-grid">Warehouse Grid</option>
+          <option value="civic-grid">Civic Grid</option>
+          <option value="film-crew">Film Crew (Cinema Grid)</option>
+          <option value="crystal-hunt">Crystal Hunt (ZekNova)</option>
+        </select>
+      </div>
+      <div id="loadoutBoard" class="loadoutBoard" role="grid" aria-label="3 by 3 Specialist Grid Loadout Board"></div>
+      <div id="slotButtons" class="row" role="group" aria-label="Available Specialist Grid Cores" style="margin-top:6px"></div>
+      <div id="synergyBar" class="row" aria-live="polite" style="margin-top:6px"></div>
+      <div id="cyberFramePreview" style="font-size:12px;color:#fda4af;margin-top:4px;display:none"></div>
+    </details>
     <label for="promptInput"><strong>What would you like to build or play?</strong></label>
     <textarea id="promptInput" placeholder="Describe a game, simulation, math proof, data tool, or story…"></textarea>
     <div class="row">
@@ -154,6 +179,109 @@ $('depthSelect').onchange=()=>{prefs.depth=$('depthSelect').value;syncPrefsUI();
 $('btnContrast').onclick=()=>{prefs.highContrast=!prefs.highContrast;syncPrefsUI();announce(`High contrast ${prefs.highContrast?'enabled':'disabled'}`)}
 $('btnMotion').onclick=()=>{prefs.reducedMotion=!prefs.reducedMotion;syncPrefsUI();announce(`Reduced motion ${prefs.reducedMotion?'enabled':'disabled'}`)}
 $('btnLarger').onclick=()=>{prefs.largerText=!prefs.largerText;syncPrefsUI();announce(`Larger text ${prefs.largerText?'enabled':'disabled'}`)}
+
+// Gamified 3x3 Socketed Specialist Grid Loadout Board (tap or drag-and-drop cores!)
+const GRID_SLOTS=[
+ ['sentinel-grid','Sentinel','🛡️'],['aoe-grid','AOE','🔎'],['enterprise-grid','Enterprise','🏭'],
+ ['civic-grid','Civic','🏛️'],['warehouse-grid','Warehouse','🤖'],['film-crew','Film Crew','🎬'],
+ ['crystal-hunt','Crystal Hunt','💎'],['cyber-grid','Cyber Grid','⚔️'],['creator-studio','Creator','🎨']
+]
+const SYNERGIES=[
+ {req:['cyber-grid','enterprise-grid'],title:'Fortress Supply Chain'},
+ {req:['cyber-grid','warehouse-grid'],title:'Zero-Trust Fleet'},
+ {req:['cyber-grid','civic-grid'],title:'Critical Infra Defense'},
+ {req:['cyber-grid','aoe-grid'],title:'Verified Threat Intel'},
+ {req:['film-crew','crystal-hunt'],title:'Cinematic Adventure'},
+ {req:['cyber-grid','creator-studio'],title:'Local-First Vault Studio'},
+]
+const SOCKET_ORDER=['0,0','0,1','0,2','1,0','1,1','1,2','2,0','2,1','2,2']
+const boardPlacement={'1,1':'sentinel-grid'}
+let selectedCoreToPlace=null
+
+function getActiveSlots(){return Array.from(new Set(Object.values(boardPlacement)))}
+function playSocketChime(freq=540){
+ if(muted||document.documentElement.classList.contains('less-motion'))return
+ try{
+  unlockAudio()
+  if(!audioCtx)return
+  const now=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain()
+  o.type='triangle'; o.frequency.setValueAtTime(freq,now); o.frequency.exponentialRampToValueAtTime(freq*1.35,now+0.12)
+  g.gain.setValueAtTime(0.12,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.14)
+  o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now+0.15)
+ }catch{}
+}
+function toggleCoreOnBoard(id){
+ if(id==='sentinel-grid')return
+ const existingKey=Object.keys(boardPlacement).find(k=>boardPlacement[k]===id)
+ if(existingKey){
+  delete boardPlacement[existingKey]
+  playSocketChime(340)
+ }else{
+  const freeKey=SOCKET_ORDER.find(k=>!boardPlacement[k])
+  if(!freeKey)return
+  boardPlacement[freeKey]=id
+  playSocketChime(id==='cyber-grid'?660:520)
+ }
+ renderLoadoutGame()
+}
+function renderLoadoutGame(){
+ const board=$('loadoutBoard'); board.innerHTML=''
+ const active=new Set(getActiveSlots())
+ for(const key of SOCKET_ORDER){
+  const slotId=boardPlacement[key]
+  const meta=GRID_SLOTS.find(x=>x[0]===slotId)
+  const cell=document.createElement('button')
+  cell.type='button'; cell.dataset.socket=key
+  cell.className='gridSocket'+(key==='1,1'?' core':slotId?(slotId==='cyber-grid'?' filled cyber':' filled'):'')
+  cell.innerHTML=meta?`<span>${meta[2]}</span><span>${meta[1]}</span>`:`<span style="opacity:.6">+ Socket</span>`
+  cell.setAttribute('aria-label',meta?`${meta[1]} socketed at ${key}`:`Empty grid socket ${key}`)
+  cell.ondragover=e=>e.preventDefault()
+  cell.ondrop=e=>{
+   e.preventDefault()
+   const dragged=e.dataTransfer.getData('text/plain')
+   if(!dragged||dragged==='sentinel-grid'||key==='1,1')return
+   for(const k of Object.keys(boardPlacement))if(boardPlacement[k]===dragged)delete boardPlacement[k]
+   boardPlacement[key]=dragged; playSocketChime(620); renderLoadoutGame()
+  }
+  cell.onclick=()=>{
+   if(key==='1,1')return
+   if(selectedCoreToPlace&&!slotId){
+    for(const k of Object.keys(boardPlacement))if(boardPlacement[k]===selectedCoreToPlace)delete boardPlacement[k]
+    boardPlacement[key]=selectedCoreToPlace; selectedCoreToPlace=null; playSocketChime(620); renderLoadoutGame()
+   }else if(slotId){
+    delete boardPlacement[key]; playSocketChime(340); renderLoadoutGame()
+   }
+  }
+  board.appendChild(cell)
+ }
+ const tray=$('slotButtons'); tray.innerHTML=''
+ for(const [id,label,icon] of GRID_SLOTS){
+  if(id==='sentinel-grid')continue
+  const b=document.createElement('button')
+  b.type='button'; b.className='chip'; b.draggable=true; b.dataset.core=id
+  b.textContent=(active.has(id)?'✓ ':'')+icon+' '+label
+  b.setAttribute('aria-pressed',String(active.has(id)))
+  if(active.has(id))b.style.borderColor=id==='cyber-grid'?'#f43f5e':'var(--accent)'
+  b.ondragstart=e=>e.dataTransfer.setData('text/plain',id)
+  b.onclick=()=>toggleCoreOnBoard(id)
+  tray.appendChild(b)
+ }
+ const synBar=$('synergyBar'); synBar.innerHTML=''
+ const unlocked=SYNERGIES.filter(s=>s.req.every(r=>active.has(r)))
+ for(const s of unlocked){
+  const tag=document.createElement('span'); tag.className='synergyBadge'; tag.textContent=`⚡ Synergy: ${s.title}`
+  synBar.appendChild(tag)
+ }
+ const envName=$('envSelect').options[$('envSelect').selectedIndex]?.text||'Sentinel Studio'
+ const pv=$('cyberFramePreview')
+ if(active.has('cyber-grid')){
+  pv.style.display='block'
+  pv.textContent=`⚔️ Cyber Grid armed inside ${envName} (${active.size}/9 sockets active${unlocked.length?' · '+unlocked.map(u=>u.title).join(', '):''}).`
+ }else{pv.style.display='none'}
+ window.__zeroshotLoadout={activeSlots:getActiveSlots(),placement:{...boardPlacement},synergies:unlocked.map(u=>u.title)}
+}
+renderLoadoutGame()
+$('envSelect').onchange=()=>renderLoadoutGame()
 
 // Mobile Milo drawer toggle + Escape to collapse cleanly
 function setMiloOpen(open){
@@ -367,7 +495,7 @@ $('btnGenerate').onclick=async()=>{
   setProgress(2)
   $('statusMsg').textContent='2/4 Drafting declarative world candidates locally (qwen3:4b)…'
   const rankTimer=setTimeout(()=>{if(!job.signal.aborted){setProgress(3);$('statusMsg').textContent='3/4 Sentinel Grid v0.1.4 ranking & headless playtest check…'}},4000)
-  const r=await fetch('/zeroshot/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,arm:$('armSelect').value,seed:42}),signal:job.signal})
+  const r=await fetch('/zeroshot/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,arm:$('armSelect').value,seed:42,activeSlots:getActiveSlots(),placement:boardPlacement,environment:$('envSelect').value}),signal:job.signal})
   clearTimeout(rankTimer)
   const res=await r.json()
   const badge=$('provBadge')

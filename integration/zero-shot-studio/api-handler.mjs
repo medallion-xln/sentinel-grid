@@ -9,10 +9,15 @@
  *   - POST /zeroshot/api/patch    -> Validated typed patch preserving unrelated state
  */
 import { classifyExperienceIntent } from '../../platform/game-agnostic/src/adapters/experience-intent/index.js';
+import { framePromptWithSlots, recommendWithGridSlots } from '../../platform/game-agnostic/src/adapters/grid-slots/index.js';
+import { handleCinemaApi } from '../cinema-grid/cinema-api.mjs';
 import { generateZeroShotIR } from './generator-and-ranker.mjs';
 import { createRuntimeState, stepIR, applyTypedPatch } from './ir-schema-validator.mjs';
 
 export async function handleZeroShotApi(pathname, payload = {}) {
+  if (pathname.startsWith('/zeroshot/api/cinema/')) {
+    return handleCinemaApi(pathname, payload);
+  }
   if (pathname === '/zeroshot/api/brief') {
     const t0 = performance.now();
     const brief = classifyExperienceIntent(String(payload.prompt || ''), {
@@ -25,11 +30,27 @@ export async function handleZeroShotApi(pathname, payload = {}) {
       brief,
     };
   }
+  if (pathname === '/zeroshot/api/frame') {
+    const rec = recommendWithGridSlots({
+      prompt: String(payload.prompt || ''),
+      activeSlots: payload.activeSlots || ['sentinel-grid'],
+      environment: payload.environment || 'sentinel-studio',
+      seed: payload.seed ?? 42,
+    });
+    return { ok: true, ...rec };
+  }
   if (pathname === '/zeroshot/api/generate') {
-    const resObj = await generateZeroShotIR(payload);
+    const framed = Array.isArray(payload.activeSlots) && payload.activeSlots.length > 1
+      ? framePromptWithSlots(payload.prompt, { activeSlots: payload.activeSlots, placement: payload.placement, environment: payload.environment || 'sentinel-studio' })
+      : null;
+    const resObj = await generateZeroShotIR({
+      ...payload,
+      prompt: framed ? framed.framedPrompt : payload.prompt,
+    });
     return {
       ...resObj,
-      runtimeState: resObj.ok && resObj.ir ? createRuntimeState(resObj.ir, payload.seed ?? 42) : null,
+      gridFrame: framed,
+      runtimeState: resObj.ok && resObj.ir && !resObj.validation?.isClarification ? createRuntimeState(resObj.ir, payload.seed ?? 42) : null,
     };
   }
   if (pathname === '/zeroshot/api/init') {

@@ -11,7 +11,10 @@
  * Strictly preserves R0 advisory & privacy boundaries: NEVER silently uploads keyframes
  * or private prompts to any external cloud service.
  */
+import {renderPrompt} from '../medallion-creator/public/cinema-profile.js';
 import { createHash, createHmac } from 'node:crypto';
+import { parseMotionBrickFromPrompt, evaluateMotionBrick } from './motion-bricks.mjs';
+import { simulateCinemaPhysics } from './jolt-physics-world.mjs';
 
 export const VIDEO_RENDERER_VERSION = '0.1.0';
 
@@ -95,6 +98,8 @@ function makeKlingJwt(accessKey, secretKey) {
 export async function renderCinemaVideo({
   provider = 'local-threejs',
   prompt,
+  motionBrick = null,
+  joltPhysics = null,
   startKeyframePngBase64 = null,
   endKeyframePngBase64 = null,
   durationSec = 5,
@@ -116,9 +121,19 @@ export async function renderCinemaVideo({
   if (!cleanPrompt || cleanPrompt.length > 4000) {
     return { ok: false, provider, error: 'Prompt must be 1..4000 characters.' };
   }
+  const directedPrompt = renderPrompt(cleanPrompt);
   const clampedDuration = Math.max(3, Math.min(spec.maxDurationSec, Math.round(Number(durationSec) || 5)));
   const resolution = mode === 'precision-1080p' && spec.resolutions.includes('1080p') ? '1080p' : '480p';
-  const promptSha256 = createHash('sha256').update(cleanPrompt).digest('hex');
+  const promptSha256 = createHash('sha256').update(directedPrompt).digest('hex');
+  const resolvedBrick = motionBrick || parseMotionBrickFromPrompt(cleanPrompt, { seed });
+  const brickTelemetry = resolvedBrick
+    ? {
+        ...resolvedBrick,
+        sampleStart: evaluateMotionBrick(resolvedBrick, 0).slice(0, 3).map((x) => x.position),
+        sampleMid: evaluateMotionBrick(resolvedBrick, clampedDuration / 2).slice(0, 3).map((x) => x.position),
+      }
+    : null;
+  const joltSim = joltPhysics ? await simulateCinemaPhysics(joltPhysics) : null;
 
   // 1. Default Offline Local Three.js Stage (zero network traffic)
   if (provider === 'local-threejs') {
@@ -133,9 +148,13 @@ export async function renderCinemaVideo({
       nativeAudio: false,
       uploadedToCloud: false,
       promptSha256,
+      motionBrick: brickTelemetry,
+      joltPhysics: joltSim,
       renderPlan: {
         engine: 'threejs-webgl-local',
-        prompt: cleanPrompt,
+        prompt: directedPrompt,
+        motionBrick: resolvedBrick,
+        joltPhysics: joltSim,
         hasStartKeyframe: Boolean(startKeyframePngBase64),
         hasEndKeyframe: Boolean(endKeyframePngBase64),
         seed,
@@ -168,7 +187,7 @@ export async function renderCinemaVideo({
     const url = endpoint || env[spec.defaultEndpointEnv] || spec.defaultEndpoint;
     const body = {
       model_name: 'kling-v4-5',
-      prompt: cleanPrompt,
+      prompt: directedPrompt,
       duration: String(clampedDuration),
       aspect_ratio: aspectRatio,
       mode: mode === 'precision-1080p' ? 'pro' : 'std',
@@ -217,10 +236,11 @@ export async function renderCinemaVideo({
   const workerUrl = endpoint || env[spec.defaultEndpointEnv] || spec.defaultEndpoint;
   const payload = {
     model: provider,
-    prompt: cleanPrompt,
+    prompt: directedPrompt,
     durationSec: clampedDuration,
     aspectRatio,
     resolution,
+    motionBrick: brickTelemetry,
     nativeAudio: spec.nativeAudio ? Boolean(nativeAudio) : false,
     seed,
     startKeyframePngBase64,
