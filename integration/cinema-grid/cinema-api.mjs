@@ -6,6 +6,7 @@
  * Motion Bricks, and Jolt Physics WASM to HTTP JSON routes under `/zeroshot/api/cinema/*`.
  */
 import { listVideoProviders, renderCinemaVideo } from './video-renderer.mjs';
+import { listImageProviders, renderCinemaImage } from './image-renderer.mjs';
 import { generateMotionBricksClip, CELESTE_FK_JOINT_MAP, SMART_LOCOMOTION_STYLES, SMART_OBJECT_INTERACTIONS } from './nvlabs-motionbricks-bridge.mjs';
 import { MOTION_BRICKS, parseMotionBrickFromPrompt } from './motion-bricks.mjs';
 import { simulateCinemaPhysics } from './jolt-physics-world.mjs';
@@ -15,7 +16,9 @@ export async function handleCinemaApi(pathname, payload = {}, env = process.env)
     return {
       ok: true,
       videoProviders: listVideoProviders(env),
+      imageProviders: listImageProviders(env),
       motionBricksWorkerConfigured: Boolean(env.MOTIONBRICKS_WORKER_URL),
+      qwenImageWorkerConfigured: Boolean(env.QWEN_IMAGE_WORKER_URL),
       proceduralMotionBricks: Object.keys(MOTION_BRICKS),
       smartLocomotionStyles: SMART_LOCOMOTION_STYLES,
       smartObjectInteractions: SMART_OBJECT_INTERACTIONS,
@@ -23,13 +26,60 @@ export async function handleCinemaApi(pathname, payload = {}, env = process.env)
       jointCount: CELESTE_FK_JOINT_MAP.length,
     };
   }
+  if (pathname === '/zeroshot/api/cinema/image') {
+    return renderCinemaImage({
+      provider: payload.provider || 'qwen-image',
+      prompt: payload.prompt,
+      negativePrompt: payload.negativePrompt || '',
+      referenceImageBase64: payload.referenceImageBase64 || null,
+      width: payload.width ?? 1024,
+      height: payload.height ?? 576,
+      steps: payload.steps ?? 28,
+      guidanceScale: payload.guidanceScale ?? 4.0,
+      seed: payload.seed ?? 42,
+      authorizedCloudUpload: payload.authorizedCloudUpload === true,
+      allowOfflineFallback: payload.allowOfflineFallback === true,
+      env,
+    });
+  }
   if (pathname === '/zeroshot/api/cinema/render') {
-    return renderCinemaVideo({
+    const motionBrick = payload.motionBrick || parseMotionBrickFromPrompt(payload.prompt);
+    let startKeyframe = payload.startKeyframePngBase64 || null;
+    let keyframeStage = null;
+
+    // 2-Stage Pipeline: automatically run Alibaba Qwen-Image first when no keyframe is supplied
+    if (!startKeyframe && payload.autoKeyframe !== false && payload.prompt) {
+      const aspect = payload.aspectRatio || '16:9';
+      const [kfW, kfH] = aspect === '9:16' ? [576, 1024] : aspect === '1:1' ? [1024, 1024] : [1024, 576];
+      const kf = await renderCinemaImage({
+        provider: payload.imageProvider || 'qwen-image',
+        prompt: payload.prompt,
+        width: kfW,
+        height: kfH,
+        seed: payload.seed ?? 42,
+        authorizedCloudUpload: payload.authorizedCloudUpload === true,
+        allowOfflineFallback: payload.allowOfflineFallback !== false,
+        env,
+      });
+      if (kf.ok && kf.imageBase64) {
+        startKeyframe = kf.imageBase64;
+        keyframeStage = {
+          provider: kf.provider,
+          modelId: kf.modelId,
+          provenance: kf.provenance,
+          width: kf.width,
+          height: kf.height,
+          requestHash: kf.requestHash,
+        };
+      }
+    }
+
+    const videoOut = await renderCinemaVideo({
       provider: payload.provider || 'local-threejs',
       prompt: payload.prompt,
-      motionBrick: payload.motionBrick || parseMotionBrickFromPrompt(payload.prompt),
+      motionBrick,
       joltPhysics: payload.joltPhysics || null,
-      startKeyframePngBase64: payload.startKeyframePngBase64 || null,
+      startKeyframePngBase64: startKeyframe,
       endKeyframePngBase64: payload.endKeyframePngBase64 || null,
       durationSec: payload.durationSec ?? 5,
       aspectRatio: payload.aspectRatio || '16:9',
@@ -39,6 +89,11 @@ export async function handleCinemaApi(pathname, payload = {}, env = process.env)
       authorizedCloudUpload: payload.authorizedCloudUpload === true,
       env,
     });
+    return {
+      ...videoOut,
+      autoKeyframeUsed: Boolean(keyframeStage),
+      keyframeStage,
+    };
   }
   if (pathname === '/zeroshot/api/cinema/motionbricks') {
     return generateMotionBricksClip({

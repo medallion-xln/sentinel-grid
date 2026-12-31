@@ -68,6 +68,9 @@ function mountCinemaDirector() {
         <button id="cdClearBtn" type="button" style="min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:600;cursor:pointer">Clear Stage</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="cdImageBtn" type="button" style="flex:1;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #f472b6;background:#500724;color:#fce7f3;font-weight:600;cursor:pointer">Alibaba Qwen-Image Still (1 XLN)</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
         <select id="cdProvider" aria-label="Cinema video renderer" style="flex:1;min-height:40px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#fff;padding:0 8px">
           <option value="local-threejs">Local Three.js (0 cloud)</option>
           <option value="wan-2.2-5b">Wan 2.2 5B (Open Weights)</option>
@@ -362,6 +365,38 @@ function mountCinemaDirector() {
     }
   });
 
+  // 4b. Alibaba Qwen-Image Concept Still + 1 XLN Receipt
+  $('cdImageBtn').addEventListener('click', async () => {
+    const prompt = currentPrompt();
+    setStatus('Generating Alibaba Qwen-Image keyframe still (1.000000 XLNDEV)…');
+    let reservationId = null;
+    try {
+      const resv = await postJson('/zeroshot/api/xln/reserve', { action: 'prompt', credits: 1, prompt });
+      if (resv?.ok) reservationId = resv.reservation.reservationId;
+      const out = await postJson('/zeroshot/api/cinema/image', {
+        provider: 'qwen-image',
+        prompt,
+        width: 1024,
+        height: 576,
+        allowOfflineFallback: true,
+      });
+      if (!out.ok) {
+        if (reservationId) await postJson('/zeroshot/api/xln/refund', { reservationId, reason: out.error || 'image_failed' });
+        throw new Error(out.error || 'Qwen-Image unavailable');
+      }
+      let rcptNote = '';
+      if (reservationId) {
+        const set = await postJson('/zeroshot/api/xln/settle', {
+          reservationId, worldTitle: 'Alibaba Qwen-Image Still', provenance: out.provenance || 'qwen-image',
+        });
+        if (set?.ok) rcptNote = ` · Receipt #${set.receipt.receiptIndex} (${set.receipt.xlnSpent} XLNDEV)`;
+      }
+      setStatus(`Qwen-Image ready (${out.modelId}, ${out.width}x${out.height}, ${out.provenance})${rcptNote}`);
+    } catch (err) {
+      setStatus(`Qwen-Image: ${err.message} (1 XLN refunded if reserved)`);
+    }
+  });
+
   // 5. Pluggable 5s Cinema Clip Render + 1:1 Medallion XLN Receipt
   $('cdRenderBtn').addEventListener('click', async () => {
     const provider = $('cdProvider').value;
@@ -374,6 +409,8 @@ function mountCinemaDirector() {
 
       const out = await postJson('/zeroshot/api/cinema/render', {
         provider, prompt, durationSec: 5, mode: 'draft-480p',
+        autoKeyframe: true,
+        imageProvider: 'qwen-image',
         authorizedCloudUpload: provider === 'kling-4.5',
       });
       if (!out.ok) {
@@ -387,7 +424,8 @@ function mountCinemaDirector() {
         });
         if (set?.ok) rcptNote = ` · Receipt #${set.receipt.receiptIndex} (${set.receipt.xlnSpent} XLNDEV)`;
       }
-      setStatus(`Render ready (${out.provider || provider}, ${out.status || 'queued'})${rcptNote}`);
+      const kfNote = out.autoKeyframeUsed ? ` via ${out.keyframeStage?.modelId || 'Qwen-Image'} keyframe` : '';
+      setStatus(`Render ready (${out.provider || provider}${kfNote}, ${out.status || 'queued'})${rcptNote}`);
     } catch (err) {
       setStatus(`Cinema Render: ${err.message} (3 XLN refunded if reserved)`);
     }
