@@ -31,7 +31,7 @@ Given a visual experience brief (architectural visualization, animated storytell
 
 STRICT RULES:
 - This is a VISUAL SHOWCASE, NOT a generic game. NEVER invent fake game hazards ("hazard_1", "Bridge Collapse", "Power Surge") or "player_1"/"target_1" placeholders.
-- Emit 8 to 14 distinct, domain-accurate 3D entities that genuinely compose the requested scene (architecture, props, focal objects, terrain/pedestal, accents).
+- Emit 7 to 9 distinct, domain-accurate 3D entities that genuinely compose the requested scene (architecture, props, focal objects, terrain/pedestal, accents). Keep labels short (2-4 words) and omit optional fields unless needed so JSON stays compact and fast.
 - Every entity MUST have: id (unique snake_case), label (human-readable), category ("architecture"|"focal"|"prop"|"environment"|"lighting"|"accent"), shape (one of: box, sphere, cylinder, cone, torus, plane, ring, capsule), position ([x,y,z] within [-25,25], y>=0), size ([w,h,d] each in [0.1, 20]), material ({ color: "#rrggbb", roughness: 0..1, metalness: 0..1, emissive?: "#rrggbb", opacity?: 0.1..1 }).
 - Include lighting ({ background: "#rrggbb", fogColor: "#rrggbb", fogDensity: 0..0.05, ambientIntensity: 0.2..1.5, sunColor: "#rrggbb", sunIntensity: 0.4..2.5, sunPosition: [x,y,z] }).
 - Include camera ({ position: [x,y,z], target: [x,y,z], fov: 30..75 }) — default to a crisp isometric 3/4 camera (position around [16, 15, 16], target [0, 1.5, 0], fov 36) unless the brief explicitly requests first-person.
@@ -244,9 +244,9 @@ export async function generateShowcaseScene({
         keep_alive: '10m',
         messages: [
           { role: 'system', content: SHOWCASE_SYSTEM_PROMPT },
-          { role: 'user', content: `Creative visual brief: ${String(prompt || '').trim()}\nReturn ONLY valid sentinel-showcase/v1 JSON with 8-14 rich domain-accurate entities.` },
+          { role: 'user', content: `Creative visual brief: ${String(prompt || '').trim()}\nReturn ONLY compact single-line sentinel-showcase/v1 JSON with 7-9 crisp domain-accurate entities.` },
         ],
-        options: { temperature, seed, num_predict: 3200, num_ctx: 4096 },
+        options: { temperature, seed, num_predict: 1600, num_ctx: 2048 },
       }),
     });
     if (!res.ok) {
