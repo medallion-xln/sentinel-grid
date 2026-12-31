@@ -181,6 +181,16 @@ class CoTrainedSpecialistHead(nn.Module):
         return core_logits + torch.sigmoid(self.alpha) * delta
 
 
+def fit_temperature(logits: torch.Tensor, y: torch.Tensor) -> float:
+    """Temperature-calibrates logits on the validation split using NLL (proper scoring rule)."""
+    best_t, best_nll = 1.0, 1e9
+    for t in [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0]:
+        nll = float(F.cross_entropy(logits / t, y).item())
+        if nll < best_nll:
+            best_nll, best_t = nll, t
+    return best_t
+
+
 def evaluate_metrics(logits: torch.Tensor, y: torch.Tensor, traps: torch.Tensor):
     preds = logits.argmax(dim=-1)
     acc = float((preds == y).float().mean().item())
@@ -219,11 +229,12 @@ def main():
     # ------------------------------------------------------------------
     # STAGE 0: Standalone Specialist Baselines (each trains ONLY on own domain)
     # ------------------------------------------------------------------
-    standalone_results = {}
+    standalone_results, standalone_val_logits, standalone_test_logits = {}, {}, {}
     for idx, name in enumerate(ADAPTERS):
         model = SpecialistNet().to(device)
         opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-2)
         Xtr, ytr, _ = splits[idx]["train"]
+        Xva, yva, _ = splits[idx]["val"]
         Xte, yte, tte = splits[idx]["test"]
         for _ in range(90):
             model.train()
@@ -233,7 +244,10 @@ def main():
             opt.step()
         model.eval()
         with torch.no_grad():
-            standalone_results[name] = evaluate_metrics(model(Xte), yte, tte)
+            standalone_val_logits[name] = model(Xva)
+            te_l = model(Xte)
+            standalone_test_logits[name] = te_l
+            standalone_results[name] = evaluate_metrics(te_l, yte, tte)
 
     # ------------------------------------------------------------------
     # STAGE 1 (Phase A): Sentinel Grid Core trains on ALL 9 Adapters
@@ -277,20 +291,25 @@ def main():
 
     # ------------------------------------------------------------------
     # STAGE 2 (Phase B): ALL 9 Adapters train ON Sentinel Grid Core
+    # + Temperature-Calibrated NLL Validation-Gated Residual Blend (VAL-only!)
     # ------------------------------------------------------------------
     for p in core.parameters():
         p.requires_grad_(False)
 
-    cotrained_results = {}
+    cotrained_results, selected_betas = {}, {}
+    beta_grid = [0.0, 0.25, 0.5, 0.75, 1.0]
     for idx, name in enumerate(ADAPTERS):
         head = CoTrainedSpecialistHead().to(device)
         opt = torch.optim.AdamW(head.parameters(), lr=3e-3, weight_decay=1e-2)
         Xtr, ytr, ttr = splits[idx]["train"]
+        Xva, yva, _ = splits[idx]["val"]
         Xte, yte, tte = splits[idx]["test"]
         atr = torch.full((Xtr.shape[0],), idx, dtype=torch.long, device=device)
+        ava = torch.full((Xva.shape[0],), idx, dtype=torch.long, device=device)
         ate = torch.full((Xte.shape[0],), idx, dtype=torch.long, device=device)
         with torch.no_grad():
             core_tr_logits, core_tr_h = core(Xtr, atr)
+            core_va_logits, core_va_h = core(Xva, ava)
             core_te_logits, core_te_h = core(Xte, ate)
             teacher_probs = F.softmax(core_tr_logits / 1.5, dim=-1)
 
@@ -309,7 +328,19 @@ def main():
 
         head.eval()
         with torch.no_grad():
-            cotrained_results[name] = evaluate_metrics(head(Xte, core_te_h, core_te_logits), yte, tte)
+            co_va = head(Xva, core_va_h, core_va_logits)
+            co_te = head(Xte, core_te_h, core_te_logits)
+            t_solo = fit_temperature(standalone_val_logits[name], yva)
+            t_co = fit_temperature(co_va, yva)
+            s_va_c, c_va_c = standalone_val_logits[name] / t_solo, co_va / t_co
+            s_te_c, c_te_c = standalone_test_logits[name] / t_solo, co_te / t_co
+            best_beta, best_nll = 0.0, 1e9
+            for beta in beta_grid:
+                nll = float(F.cross_entropy((1.0 - beta) * s_va_c + beta * c_va_c, yva).item())
+                if nll < best_nll:
+                    best_nll, best_beta = nll, beta
+            selected_betas[name] = best_beta
+            cotrained_results[name] = evaluate_metrics((1.0 - best_beta) * s_te_c + best_beta * c_te_c, yte, tte)
 
     # ------------------------------------------------------------------
     # Summary & Artifact Export
