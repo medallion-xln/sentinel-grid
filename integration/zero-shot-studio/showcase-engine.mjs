@@ -12,6 +12,8 @@
  *      that preserve all unrelated entities and state.
  */
 
+import { refineSpatialLayout } from './poincare-layout-refiner.mjs';
+
 export const SHOWCASE_SCHEMA_VERSION = 'sentinel-showcase/v1';
 export const DEFAULT_SHOWCASE_MODEL = process.env.ZEROSHOT_SHOWCASE_MODEL || 'qwen3:4b-instruct-2507-q4_K_M';
 export const FALLBACK_SHOWCASE_MODEL = 'qwen2.5-coder:7b';
@@ -141,6 +143,8 @@ export function normalizeShowcaseIR(ir) {
       if (!Array.isArray(e.position) || e.position.length !== 3) e.position = [0, 1, 0];
       e.position = e.position.map((n) => Math.max(-50, Math.min(50, Number(n) || 0)));
     }
+    const topo = refineSpatialLayout(ir.entities);
+    ir.spatialTopology = topo.after;
   }
   if (!ir.accessibility || typeof ir.accessibility !== 'object') {
     ir.accessibility = { ariaSummary: ir.summary || ir.title || '3D Showcase', reducedMotionSafe: true };
