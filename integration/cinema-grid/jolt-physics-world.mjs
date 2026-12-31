@@ -77,6 +77,7 @@ function simulateAnalyticFallback({ bodies, gravity = -9.81, steps = 60, dt = 1 
     vel: [...(b.velocity || [0, 0, 0])],
     quat: [0, 0, 0, 1],
   }));
+  const frames = [];
   for (let s = 0; s < steps; s++) {
     for (const b of state) {
       if (!b.dynamic) continue;
@@ -90,6 +91,14 @@ function simulateAnalyticFallback({ bodies, gravity = -9.81, steps = 60, dt = 1 
         if (b.vel[1] < 0) b.vel[1] = -b.vel[1] * b.restitution;
       }
     }
+    frames.push({
+      step: s,
+      bodies: state.map((b) => ({
+        id: b.id,
+        position: b.pos.map((n) => Number(n.toFixed(4))),
+        rotation: b.quat,
+      })),
+    });
   }
   return {
     engine: 'analytic-fallback',
@@ -97,6 +106,7 @@ function simulateAnalyticFallback({ bodies, gravity = -9.81, steps = 60, dt = 1 
     dt,
     gravity,
     floorY,
+    frames,
     bodies: state.map((b) => ({
       id: b.id,
       shape: b.shape,
@@ -119,6 +129,7 @@ export async function simulateCinemaPhysics({
   steps = 60,
   dt = 1 / 60,
   floorY = 0,
+  recordFrames = false,
   forceAnalyticFallback = false,
 } = {}) {
   if (!Array.isArray(bodies) || bodies.length === 0 || bodies.length > 256) {
@@ -218,8 +229,23 @@ export async function simulateCinemaPhysics({
     }
 
     // Step Jolt WASM physics
+    const frames = recordFrames ? [] : null;
     for (let s = 0; s < safeSteps; s++) {
       joltInterface.Step(safeDt, 1);
+      if (frames) {
+        frames.push({
+          step: s,
+          bodies: tracked.map(({ body, meta }) => {
+            const p = body.GetPosition();
+            const q = body.GetRotation();
+            return {
+              id: meta.id,
+              position: [Number(p.GetX().toFixed(4)), Number(p.GetY().toFixed(4)), Number(p.GetZ().toFixed(4))],
+              rotation: [Number(q.GetX().toFixed(4)), Number(q.GetY().toFixed(4)), Number(q.GetZ().toFixed(4)), Number(q.GetW().toFixed(4))],
+            };
+          }),
+        });
+      }
     }
 
     const outBodies = tracked.map(({ body, meta }) => {
@@ -237,13 +263,13 @@ export async function simulateCinemaPhysics({
         matrix: quatPosToMatrix4(posArr, quatArr, meta.size),
       };
     });
-
     return {
       engine: 'jolt-physics-wasm',
       steps: safeSteps,
       dt: safeDt,
       gravity,
       floorY,
+      ...(frames ? { frames } : {}),
       bodies: outBodies,
     };
   } finally {
