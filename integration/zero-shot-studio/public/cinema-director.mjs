@@ -64,6 +64,21 @@ function mountCinemaDirector() {
         <button id="cdDistrictBtn" type="button" style="flex:1;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #a78bfa;background:#2e1065;color:#ede9fe;font-weight:600;cursor:pointer">Living District</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="cdIsoBtn" type="button" aria-pressed="true" style="flex:1;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-weight:700;cursor:pointer">Isometric: ON</button>
+        <button id="cdRotIsoBtn" type="button" style="min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:600;cursor:pointer">Rotate 45°</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <select id="cdEnvMood" aria-label="Environment mood" style="flex:1;min-height:40px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#fff;padding:0 8px">
+          <option value="twilight">Env: Twilight</option>
+          <option value="golden">Env: Golden Hour</option>
+          <option value="cyber">Env: Cyber Night</option>
+          <option value="dawn">Env: Misty Dawn</option>
+          <option value="desert">Env: Desert Noon</option>
+        </select>
+        <button id="cdAddPropBtn" type="button" style="min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #34d399;background:#064e3b;color:#d1fae5;font-weight:600;cursor:pointer">+ Prop</button>
+        <button id="cdUndoPropBtn" type="button" style="min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:600;cursor:pointer">Undo</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button id="cdPbrBtn" type="button" aria-pressed="false" style="flex:1;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #fb923c;background:#431407;color:#ffedd5;font-weight:600;cursor:pointer">Cinematic PBR: Off</button>
         <button id="cdClearBtn" type="button" style="min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:600;cursor:pointer">Clear Stage</button>
       </div>
@@ -94,6 +109,95 @@ function mountCinemaDirector() {
   let pbrActive = false;
   let rimLight = null;
   let savedBg = null;
+  let isoMode = true;
+  let isoAngle = Math.PI / 4;
+  const addedProps = [];
+
+  const ENV_MOODS = {
+    twilight: { bg: 0x0b152c, fog: 0x0b152c, density: 0.012, sun: 0xc7d2fe, intensity: 1.25 },
+    golden:   { bg: 0x261710, fog: 0x2b1912, density: 0.014, sun: 0xffc87c, intensity: 1.75 },
+    cyber:    { bg: 0x09081a, fog: 0x110c2a, density: 0.018, sun: 0x38bdf8, intensity: 1.45 },
+    dawn:     { bg: 0x162436, fog: 0x1e324a, density: 0.020, sun: 0xfde68a, intensity: 1.35 },
+    desert:   { bg: 0x2b2014, fog: 0x3a2b1a, density: 0.010, sun: 0xfff3c4, intensity: 1.95 },
+  };
+
+  function applyCameraMode() {
+    const st = getStage();
+    if (!st || !st.camera) return;
+    if (isoMode) {
+      const dist = 22;
+      st.camera.fov = 34;
+      st.camera.position.set(Math.cos(isoAngle) * dist, 16, Math.sin(isoAngle) * dist);
+      st.camera.lookAt(0, 1.2, 0);
+      st.camera.updateProjectionMatrix();
+    } else {
+      st.camera.fov = 55;
+      st.camera.position.set(0, 7, 16);
+      st.camera.lookAt(0, 1, 0);
+      st.camera.updateProjectionMatrix();
+    }
+  }
+
+  // Apply crisp isometric 3/4 view as soon as stage is ready
+  setTimeout(applyCameraMode, 150);
+
+  $('cdIsoBtn').addEventListener('click', () => {
+    isoMode = !isoMode;
+    $('cdIsoBtn').setAttribute('aria-pressed', String(isoMode));
+    $('cdIsoBtn').textContent = isoMode ? 'Isometric: ON' : 'Isometric: Off';
+    applyCameraMode();
+    setStatus(isoMode ? 'Isometric 3/4 view locked across the stage.' : 'Switched to standard perspective camera.');
+  });
+
+  $('cdRotIsoBtn').addEventListener('click', () => {
+    isoMode = true;
+    isoAngle += Math.PI / 4;
+    $('cdIsoBtn').setAttribute('aria-pressed', 'true');
+    $('cdIsoBtn').textContent = 'Isometric: ON';
+    applyCameraMode();
+    setStatus(`Rotated isometric camera to ${Math.round(((isoAngle * 180) / Math.PI) % 360)}°.`);
+  });
+
+  $('cdEnvMood').addEventListener('change', (e) => {
+    const st = getStage();
+    const mood = ENV_MOODS[e.target.value];
+    if (!st || !mood) return;
+    st.scene.background = new st.THREE.Color(mood.bg);
+    st.scene.fog = new st.THREE.FogExp2(mood.fog, mood.density);
+    if (st.sun) { st.sun.color.setHex(mood.sun); st.sun.intensity = mood.intensity; }
+    setStatus(`Environment updated to ${e.target.options[e.target.selectedIndex].text}.`);
+  });
+
+  $('cdAddPropBtn').addEventListener('click', () => {
+    const st = getStage();
+    if (!st) return;
+    const { THREE } = st;
+    const idx = addedProps.length;
+    const angle = idx * 1.1;
+    const r = 3.5 + (idx % 3) * 2.2;
+    const shapes = [
+      () => new THREE.CylinderGeometry(0.45, 0.55, 2.6, 12),
+      () => new THREE.ConeGeometry(0.9, 2.4, 8),
+      () => new THREE.BoxGeometry(1.4, 1.4, 1.4),
+      () => new THREE.TorusGeometry(0.7, 0.22, 12, 24),
+    ];
+    const colors = [0xf9c94c, 0x34d399, 0x38bdf8, 0xf472b6];
+    const mesh = new THREE.Mesh(
+      shapes[idx % shapes.length](),
+      new THREE.MeshStandardMaterial({ color: colors[idx % colors.length], roughness: 0.35, metalness: 0.25 }),
+    );
+    mesh.position.set(Math.cos(angle) * r, 1.2, Math.sin(angle) * r);
+    cinemaLayer.add(mesh);
+    addedProps.push(mesh);
+    setStatus(`Added editable environment prop #${addedProps.length} at [${mesh.position.x.toFixed(1)}, 1.2, ${mesh.position.z.toFixed(1)}].`);
+  });
+
+  $('cdUndoPropBtn').addEventListener('click', () => {
+    const last = addedProps.pop();
+    if (!last || !cinemaLayer) { setStatus('No environment prop to undo.'); return; }
+    cinemaLayer.remove(last);
+    setStatus(`Removed last prop (${addedProps.length} custom props remaining).`);
+  });
 
   function getStage() {
     const st = window.__sentinelStage;

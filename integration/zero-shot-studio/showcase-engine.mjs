@@ -32,7 +32,7 @@ STRICT RULES:
 - Emit 8 to 14 distinct, domain-accurate 3D entities that genuinely compose the requested scene (architecture, props, focal objects, terrain/pedestal, accents).
 - Every entity MUST have: id (unique snake_case), label (human-readable), category ("architecture"|"focal"|"prop"|"environment"|"lighting"|"accent"), shape (one of: box, sphere, cylinder, cone, torus, plane, ring, capsule), position ([x,y,z] within [-25,25], y>=0), size ([w,h,d] each in [0.1, 20]), material ({ color: "#rrggbb", roughness: 0..1, metalness: 0..1, emissive?: "#rrggbb", opacity?: 0.1..1 }).
 - Include lighting ({ background: "#rrggbb", fogColor: "#rrggbb", fogDensity: 0..0.05, ambientIntensity: 0.2..1.5, sunColor: "#rrggbb", sunIntensity: 0.4..2.5, sunPosition: [x,y,z] }).
-- Include camera ({ position: [x,y,z], target: [x,y,z], fov: 35..75 }).
+- Include camera ({ position: [x,y,z], target: [x,y,z], fov: 30..75 }) — default to a crisp isometric 3/4 camera (position around [16, 15, 16], target [0, 1.5, 0], fov 36) unless the brief explicitly requests first-person.
 - Include 2 to 4 interactive controls ({ id, key, label, effect: { type: "toggle_visibility"|"toggle_lighting"|"animate_orbit"|"explode_view"|"highlight", targetId?: string, value?: number } }).
 - Include accessibility ({ ariaSummary: string, reducedMotionSafe: true }).
 - NEVER append synthetic suffixes like "(fixed)", "(counterfactual)", "(beta)", or "(sensory)" to the title.
@@ -122,7 +122,7 @@ export function normalizeShowcaseIR(ir) {
     ir.lighting = { background: '#0f172a', fogColor: '#0f172a', fogDensity: 0.012, ambientIntensity: 0.75, sunColor: '#ffedd5', sunIntensity: 1.4, sunPosition: [12, 20, 10] };
   }
   if (!ir.camera || typeof ir.camera !== 'object') {
-    ir.camera = { position: [10, 8, 14], target: [0, 2, 0], fov: 50 };
+    ir.camera = { position: [16, 15, 16], target: [0, 1.5, 0], fov: 36 };
   }
   if (Array.isArray(ir.entities)) {
     const shapeAlias = { cube: 'box', rect: 'box', cuboid: 'box', pillar: 'cylinder', column: 'cylinder', dome: 'sphere', arch: 'torus', disc: 'cylinder', disk: 'cylinder', pyramid: 'cone', tube: 'cylinder', beam: 'box', slab: 'box', platform: 'box', water: 'plane' };

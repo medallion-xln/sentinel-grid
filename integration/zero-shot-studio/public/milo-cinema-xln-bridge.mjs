@@ -45,6 +45,15 @@ function mountMiloCinemaXlnBridge() {
         <span id="miloShowcaseTag" style="font-size:11px;color:#94a3b8">runtime: showcase</span>
       </div>
       <div style="display:flex;gap:6px">
+        <button id="mcIsoBtn" type="button" aria-pressed="true" style="flex:1;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-weight:700;cursor:pointer">Isometric View: ON</button>
+        <select id="mcEnvMood" aria-label="Milo environment preset" style="flex:1;min-height:40px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#fff;padding:0 8px">
+          <option value="twilight">Env: Twilight</option>
+          <option value="golden">Env: Golden Hour</option>
+          <option value="cyber">Env: Cyber Night</option>
+          <option value="dawn">Env: Misty Dawn</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:6px">
         <button id="mcShowcaseBtn" type="button" style="flex:1;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-weight:700;cursor:pointer">Generate 3D Showcase</button>
         <button id="mcReviseBtn" type="button" disabled style="min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #a78bfa;background:#2e1065;color:#ede9fe;font-weight:600;cursor:pointer;opacity:0.55">Revise</button>
       </div>
@@ -105,6 +114,38 @@ function mountMiloCinemaXlnBridge() {
     drawer.style.display = opening ? 'grid' : 'none';
     $('miloCinemaToggle').setAttribute('aria-expanded', String(opening));
     $('miloCinemaToggle').textContent = opening ? 'Cinema Grid ▴' : 'Cinema Grid ▾';
+  });
+
+  // 0. Isometric Camera & Editable Environment preference persisted across games
+  let isoPreferred = true;
+  window.__sentinelIsometricMode = true;
+  $('mcIsoBtn').addEventListener('click', () => {
+    isoPreferred = !isoPreferred;
+    window.__sentinelIsometricMode = isoPreferred;
+    $('mcIsoBtn').setAttribute('aria-pressed', String(isoPreferred));
+    $('mcIsoBtn').textContent = isoPreferred ? 'Isometric View: ON' : 'Isometric View: Off';
+    if (window.__sentinelStage?.camera) {
+      const cam = window.__sentinelStage.camera;
+      cam.fov = isoPreferred ? 34 : 55;
+      cam.position.set(isoPreferred ? 16 : 0, isoPreferred ? 16 : 7, 16);
+      cam.lookAt(0, 1.2, 0);
+      cam.updateProjectionMatrix();
+    }
+    setStatus(isoPreferred ? 'Isometric 3/4 view active for games and showcases.' : 'Switched to perspective camera.');
+  });
+  $('mcEnvMood').addEventListener('change', async (e) => {
+    const mood = e.target.value;
+    const moods = {
+      twilight: { background: '#0b152c', fogDensity: 0.012, sunIntensity: 1.25 },
+      golden:   { background: '#261710', fogDensity: 0.014, sunIntensity: 1.75 },
+      cyber:    { background: '#09081a', fogDensity: 0.018, sunIntensity: 1.45 },
+      dawn:     { background: '#162436', fogDensity: 0.020, sunIntensity: 1.35 },
+    };
+    if (lastShowcaseIr && moods[mood]) {
+      const r = await postJson('/zeroshot/api/patch', { ir: lastShowcaseIr, patch: { op: 'update_lighting', lighting: moods[mood] } });
+      if (r?.ok) lastShowcaseIr = r.ir;
+    }
+    setStatus(`Environment lighting set to ${mood}.`);
   });
 
   // 1. Showcase 3D (`runtime: 'showcase'`)
