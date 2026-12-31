@@ -20,7 +20,7 @@ function mountMiloCinemaXlnBridge() {
   dock.id = 'miloXlnCinemaDock';
   dock.setAttribute('aria-label', 'Medallion XLN Wallet and Cinema Grid Director');
   dock.style.cssText = [
-    'position:fixed', 'top:12px', 'right:12px', 'z-index:1200',
+    'position:fixed', 'top:66px', 'right:12px', 'z-index:1200',
     'display:flex', 'flex-direction:column', 'align-items:flex-end', 'gap:8px',
     'font:13px/1.4 system-ui,-apple-system,sans-serif',
     'pointer-events:none',
