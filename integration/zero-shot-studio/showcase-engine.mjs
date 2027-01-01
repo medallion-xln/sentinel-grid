@@ -1,3 +1,4 @@
+import {generationMs} from '../generation-window.mjs'
 /**
  * Sentinel Grid Zero-Shot Studio — Non-Game Creative Showcase Engine (`runtime: 'showcase'`)
  * =========================================================================================
@@ -13,6 +14,7 @@
  */
 
 import { refineSpatialLayout } from './poincare-layout-refiner.mjs';
+import { callStructuredLlm, resolveLlmConfig } from './llm-provider.mjs';
 
 export const SHOWCASE_SCHEMA_VERSION = 'sentinel-showcase/v1';
 export const DEFAULT_SHOWCASE_MODEL = process.env.ZEROSHOT_SHOWCASE_MODEL || 'qwen3:4b-instruct-2507-q4_K_M';
@@ -222,12 +224,60 @@ export function applyShowcasePatch(ir, patch) {
 export async function generateShowcaseScene({
   prompt,
   model = DEFAULT_SHOWCASE_MODEL,
+  provider,
+  baseUrl,
+  apiKey,
   seed = 42,
   temperature = 0.25,
   ollamaUrl = DEFAULT_OLLAMA_URL,
-  timeoutMs = 120000,
+  timeoutMs = generationMs,
   signal,
 } = {}) {
+  const resolved = resolveLlmConfig({ provider, baseUrl, apiKey });
+  if (resolved.provider !== 'ollama') {
+    const messages = [
+      { role: 'system', content: SHOWCASE_SYSTEM_PROMPT },
+      { role: 'user', content: `Creative visual brief: ${String(prompt || '').trim()}\nReturn ONLY compact single-line sentinel-showcase/v1 JSON with 7-9 crisp domain-accurate entities.` },
+    ];
+    const llmOut = await callStructuredLlm({
+      provider: resolved.provider,
+      model: model && model !== DEFAULT_SHOWCASE_MODEL ? model : undefined,
+      baseUrl,
+      apiKey,
+      messages,
+      seed,
+      temperature,
+      numPredict: 1600,
+      timeoutMs,
+      signal,
+    });
+    if (!llmOut.ok) {
+      return {
+        ok: false,
+        runtime: 'showcase',
+        generatorProvider: llmOut.provider,
+        generatorModel: llmOut.model,
+        provenance: 'rejected',
+        error: llmOut.error,
+        latencyMs: llmOut.latencyMs,
+      };
+    }
+    const parsed = llmOut.ir;
+    normalizeShowcaseIR(parsed);
+    const validation = validateShowcaseLaunch(parsed);
+    return {
+      ok: validation.valid,
+      runtime: 'showcase',
+      generatorProvider: llmOut.provider,
+      generatorModel: llmOut.model,
+      provenance: validation.valid ? 'generated' : 'rejected',
+      ir: parsed,
+      validation,
+      tokensIn: llmOut.tokensIn ?? 0,
+      tokensOut: llmOut.tokensOut ?? 0,
+      latencyMs: llmOut.latencyMs,
+    };
+  }
   const t0 = performance.now();
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), timeoutMs);

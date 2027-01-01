@@ -10,6 +10,8 @@ import { listImageProviders, renderCinemaImage } from './image-renderer.mjs';
 import { generateMotionBricksClip, CELESTE_FK_JOINT_MAP, SMART_LOCOMOTION_STYLES, SMART_OBJECT_INTERACTIONS } from './nvlabs-motionbricks-bridge.mjs';
 import { MOTION_BRICKS, parseMotionBrickFromPrompt } from './motion-bricks.mjs';
 import { simulateCinemaPhysics } from './jolt-physics-world.mjs';
+import { listDinoV3Models, estimateDepth3D, checkSceneCorrespondence, verifyVisualGrounding } from './dinov3-vision.mjs';
+import { SGT_V030_MANIFEST } from '../../platform/game-agnostic/src/neural/sentinel-sgt-v0.3.0-challenger.mjs';
 
 export async function handleCinemaApi(pathname, payload = {}, env = process.env) {
   if (pathname === '/zeroshot/api/cinema/providers') {
@@ -17,8 +19,11 @@ export async function handleCinemaApi(pathname, payload = {}, env = process.env)
       ok: true,
       videoProviders: listVideoProviders(env),
       imageProviders: listImageProviders(env),
+      visionModels: listDinoV3Models().models,
       motionBricksWorkerConfigured: Boolean(env.MOTIONBRICKS_WORKER_URL),
       qwenImageWorkerConfigured: Boolean(env.QWEN_IMAGE_WORKER_URL),
+      dinoV3WorkerConfigured: Boolean(env.DINOV3_WORKER_URL),
+      sgtChallenger: SGT_V030_MANIFEST,
       proceduralMotionBricks: Object.keys(MOTION_BRICKS),
       smartLocomotionStyles: SMART_LOCOMOTION_STYLES,
       smartObjectInteractions: SMART_OBJECT_INTERACTIONS,
@@ -89,10 +94,23 @@ export async function handleCinemaApi(pathname, payload = {}, env = process.env)
       authorizedCloudUpload: payload.authorizedCloudUpload === true,
       env,
     });
+    let visionVerification = null;
+    if (startKeyframe && payload.verifyWithDino !== false) {
+      visionVerification = await verifyVisualGrounding({
+        imagePngBase64: startKeyframe,
+        ir: payload.ir || null,
+        prompt: payload.prompt || '',
+        modelId: payload.visionModelId || 'dinov3-vitb16',
+        workerUrl: payload.workerUrl || env.DINOV3_WORKER_URL,
+        allowOfflineFallback: payload.allowOfflineFallback !== false,
+      });
+    }
+
     return {
       ...videoOut,
       autoKeyframeUsed: Boolean(keyframeStage),
       keyframeStage,
+      visionVerification,
     };
   }
   if (pathname === '/zeroshot/api/cinema/motionbricks') {
@@ -112,6 +130,36 @@ export async function handleCinemaApi(pathname, payload = {}, env = process.env)
   if (pathname === '/zeroshot/api/cinema/physics') {
     const sim = await simulateCinemaPhysics(payload);
     return { ok: true, ...sim };
+  }
+  if (pathname === '/zeroshot/api/cinema/vision/models') {
+    return listDinoV3Models();
+  }
+  if (pathname === '/zeroshot/api/cinema/vision/depth') {
+    return estimateDepth3D({
+      imagePngBase64: payload.imagePngBase64,
+      modelId: payload.modelId || 'dinov3-vits16',
+      workerUrl: payload.workerUrl || env.DINOV3_WORKER_URL,
+      allowOfflineFallback: payload.allowOfflineFallback !== false,
+    });
+  }
+  if (pathname === '/zeroshot/api/cinema/vision/correspondence') {
+    return checkSceneCorrespondence({
+      frameAPngBase64: payload.frameAPngBase64,
+      frameBPngBase64: payload.frameBPngBase64,
+      modelId: payload.modelId || 'dinov3-vitb16',
+      workerUrl: payload.workerUrl || env.DINOV3_WORKER_URL,
+      allowOfflineFallback: payload.allowOfflineFallback !== false,
+    });
+  }
+  if (pathname === '/zeroshot/api/cinema/vision/verify') {
+    return verifyVisualGrounding({
+      imagePngBase64: payload.imagePngBase64,
+      ir: payload.ir || null,
+      prompt: payload.prompt || '',
+      modelId: payload.modelId || 'dinov3-vitb16',
+      workerUrl: payload.workerUrl || env.DINOV3_WORKER_URL,
+      allowOfflineFallback: payload.allowOfflineFallback !== false,
+    });
   }
   return { ok: false, error: `Unknown Cinema API route: ${pathname}` };
 }
