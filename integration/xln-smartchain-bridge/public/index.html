@@ -157,6 +157,12 @@
 
     <div class="status" id="statusBox" role="status" aria-live="polite">Ready on XLNDEV development network.</div>
 
+    <section class="card" aria-label="Minted Experience and Prompt NFTs">
+      <h2>4. Minted Experience &amp; Prompt NFTs (Medallion XLN)</h2>
+      <p>Every saved world, showcase, and prompt is hashed (<code>promptHash</code> + <code>irHash</code>) and anchored on the Medallion XLN Smart Chain.</p>
+      <div id="nftList"><p>No Experience NFTs minted yet. Open Milo → Cinema Grid ▾ → Save Experience &amp; Prompt as XLN NFT.</p></div>
+    </section>
+
     <section class="card" aria-label="Smart Chain Credit Receipts">
       <h2>Verifiable Smart Chain Receipts</h2>
       <div id="receiptList"><p>No receipts yet.</p></div>
@@ -215,9 +221,26 @@
       }
     }
 
+    async function refreshNfts() {
+      const data = await post('nft/list', { all: true });
+      const el = $('nftList');
+      if (!data?.ok || !data.nfts?.length) {
+        el.innerHTML = '<p>No Experience NFTs minted yet. Open Milo → Cinema Grid ▾ → Save Experience &amp; Prompt as XLN NFT.</p>';
+        return;
+      }
+      el.innerHTML = data.nfts.map((n) => `
+        <div class="receipt">
+          <strong>◆ ${n.metadata.name}</strong> — <code>${n.tokenId}</code><br/>
+          <span>${n.metadata.schema} · ${n.onChainAttestation?.status || 'anchored'} · Receipt #${n.receiptIndex ?? '—'}</span><br/>
+          <code>promptHash: ${n.metadata.provenance.promptHash.slice(0, 28)}…</code>
+        </div>
+      `).join('');
+    }
+
     async function refresh() {
       const data = await post('wallet');
       if (data.ok) render(data.wallet, data.chainIntegrity);
+      await refreshNfts();
     }
 
     $('allowanceRange').addEventListener('input', (e) => {

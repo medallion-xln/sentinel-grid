@@ -218,7 +218,7 @@ test('End-to-End MCP over Streamable HTTP (/mcp) on live Sentinel Studio server'
     const call = await callRes.json();
     assert.equal(call.result.isError, false);
     assert.equal(call.result.structuredContent.ok, true);
-    assert.equal(call.result.structuredContent.providers.length, 5);
+    assert.ok(call.result.structuredContent.providers.length >= 5);
   } finally {
     child.kill('SIGTERM');
   }

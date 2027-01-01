@@ -95,7 +95,7 @@ function mountMiloCinemaXlnBridge() {
         <select id="mcLlmProvider" aria-label="LLM provider engine" style="min-height:38px;border-radius:9px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;padding:0 8px;font-weight:600">
           <option value="ollama">Local Qwen (Ollama · Free Local)</option>
           <option value="anthropic">Claude (Anthropic)</option>
-          <option value="openai">ChatGPT (OpenAI)</option>
+          <option value="openai">OpenAI API (API key)</option>
           <option value="gemini">Gemini (Google)</option>
           <option value="openai-compatible">Any LLM (OpenRouter / Groq / LM Studio / vLLM)</option>
         </select>
@@ -147,6 +147,9 @@ function mountMiloCinemaXlnBridge() {
         </select>
         <button id="mcRenderBtn" type="button" style="min-height:40px;padding:0 12px;border-radius:9px;border:1px solid #f9c94c;background:linear-gradient(135deg,#f9c94c,#f59e0b);color:#0b1020;font-weight:700;cursor:pointer">Render (3 XLN)</button>
       </div>
+      <div style="display:flex;gap:6px">
+        <button id="mcMintNftBtn" type="button" style="flex:1;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #f9c94c;background:linear-gradient(135deg,#3b2a08,#78350f);color:#fef3c7;font-weight:700;cursor:pointer">◆ Save Experience &amp; Prompt as XLN NFT (1 XLN)</button>
+      </div>
       <div id="mcStatus" role="status" aria-live="polite" style="font-size:12px;color:#cbd5e1;background:rgba(15,23,42,0.85);border:1px solid #263459;border-radius:9px;padding:8px">
         Type any brief in Milo's chat box, then click Generate 3D Showcase, Qwen-Image, or Render.
       </div>
@@ -168,7 +171,7 @@ function mountMiloCinemaXlnBridge() {
   }
 
   function readMiloPrompt() {
-    const el = document.querySelector('#composer textarea, #composer input[type="text"], textarea, input[type="text"]');
+    const el = document.getElementById('query') || document.querySelector('#composer textarea, #composer input[type="text"]');
     return (el && el.value && el.value.trim()) || 'Minimalist Japanese tea pavilion over a still koi pond at twilight';
   }
 
@@ -183,7 +186,7 @@ function mountMiloCinemaXlnBridge() {
 
   let llmCatalog = [];
   let llmActiveState = null;
-  const SHORT_NAMES = { ollama: 'Qwen', anthropic: 'Claude', openai: 'ChatGPT', gemini: 'Gemini', 'openai-compatible': 'Custom' };
+  const SHORT_NAMES = { codex:'ChatGPT', ollama: 'Qwen', anthropic: 'Claude', openai: 'OpenAI API', gemini: 'Gemini', 'openai-compatible': 'Custom' };
 
   function updateLlmPillLabel(isOpen) {
     const shortName = SHORT_NAMES[llmActiveState?.provider] || llmActiveState?.provider || 'Qwen';
@@ -192,9 +195,19 @@ function mountMiloCinemaXlnBridge() {
     $('miloLlmPillLabel').textContent = ready ? `LLM: ${shortName} ${caret}` : `LLM: ${shortName} (Key) ${caret}`;
   }
 
+  function configureFields(provider) {
+    const signedIn = provider === 'codex';
+    $('mcLlmModel').readOnly = signedIn;
+    $('mcLlmApiKey').hidden = signedIn || provider === 'ollama';
+    $('mcLlmBaseUrl').hidden = provider !== 'openai-compatible';
+    $('mcLlmApiKey').value = '';
+    $('mcLlmSaveBtn').textContent = signedIn ? 'Check & connect' : 'Save & activate';
+  }
+
   function renderLlmState(active) {
     if (!active) return;
     llmActiveState = active;
+    configureFields(active.provider);
     const shortName = SHORT_NAMES[active.provider] || active.provider;
     const ready = Boolean(active.configured);
     $('miloLlmDot').style.color = ready ? '#34d399' : '#fbbf24';
@@ -206,7 +219,7 @@ function mountMiloCinemaXlnBridge() {
     $('mcLlmModel').value = active.model || '';
     $('mcLlmBaseUrl').value = active.provider === 'openai-compatible' ? (active.baseUrl || '') : '';
     $('miloShowcaseTag').textContent = `${shortName} · ${active.model}`;
-    $('mcLlmNote').textContent = ready
+    $('mcLlmNote').textContent = active.provider==='codex' ? 'Connected through Codex. Prompts go to OpenAI using your ChatGPT plan. Reset Local returns to Qwen.' : ready
       ? `Active: ${active.label} (${active.model})`
       : `Selected ${active.label} (${active.model}) — paste an API key above or set it in .env.`;
   }
@@ -216,6 +229,9 @@ function mountMiloCinemaXlnBridge() {
       const r = await postJson('/zeroshot/api/llm/providers');
       if (r?.ok) {
         llmCatalog = r.providers || [];
+        if(llmCatalog.some(p=>p.id==='codex')&&!$('mcLlmProvider').querySelector('option[value="codex"]')){
+          $('mcLlmProvider').add(new Option('ChatGPT · Codex sign-in','codex'),1);
+        }
         renderLlmState(r.active);
       }
     } catch { /* standalone fallback */ }
@@ -301,6 +317,8 @@ function mountMiloCinemaXlnBridge() {
   $('mcLlmProvider').addEventListener('change', (e) => {
     const spec = llmCatalog.find((p) => p.id === e.target.value);
     if (spec) {
+      configureFields(spec.id);
+      $('mcLlmNote').textContent = spec.id==='codex' ? 'Uses your Codex sign-in. Prompts go to OpenAI and count toward your plan.' : 'Save to switch providers.';
       $('mcLlmModel').value = spec.defaultModel;
       $('mcLlmBaseUrl').value = spec.id === 'openai-compatible' ? spec.defaultBaseUrl : '';
     }
@@ -312,14 +330,18 @@ function mountMiloCinemaXlnBridge() {
     const model = $('mcLlmModel').value.trim() || undefined;
     const baseUrl = $('mcLlmBaseUrl').value.trim() || undefined;
     const apiKey = $('mcLlmApiKey').value.trim() || undefined;
+    $('mcLlmSaveBtn').disabled = $('mcLlmResetBtn').disabled = $('mcLlmProvider').disabled = true;
+    if(provider==='codex') $('mcLlmNote').textContent = 'Checking your ChatGPT connection…';
     try {
       const r = await postJson('/zeroshot/api/llm/config', { provider, model, baseUrl, apiKey });
       if (!r?.ok) throw new Error(r?.error || 'Could not update LLM provider');
       $('mcLlmApiKey').value = '';
       renderLlmState(r.active);
-      setStatus(`LLM engine active: ${r.active.label} (${r.active.model}).`);
+      if(r.active.configured)setStatus(`LLM engine active: ${r.active.label} (${r.active.model}).`);
     } catch (err) {
       $('mcLlmNote').textContent = `Error: ${err.message}`;
+    } finally {
+      $('mcLlmSaveBtn').disabled = $('mcLlmResetBtn').disabled = $('mcLlmProvider').disabled = false;
     }
   });
 
@@ -509,6 +531,34 @@ function mountMiloCinemaXlnBridge() {
       setStatus(`Render ready (${out.provider}${kf}${dv}, ${out.status || 'queued'}).`);
       refreshWallet();
     } catch (err) { setStatus(`Render: ${err.message}`); refreshWallet(); }
+  });
+
+  // 7. Save Experience & Prompt as Medallion XLN NFT (1 XLN)
+  $('mcMintNftBtn').addEventListener('click', async () => {
+    const prompt = readMiloPrompt();
+    setStatus('Minting Experience & Prompt NFT on Medallion XLN Smart Chain (1 XLN)…');
+    try {
+      let previewPngBase64 = null;
+      try {
+        const cvs = document.querySelector('canvas');
+        if (cvs && cvs.toDataURL) previewPngBase64 = cvs.toDataURL('image/png');
+      } catch { /* tainted canvas fallback */ }
+      const out = await postJson('/zeroshot/api/xln/nft/mint', {
+        title: lastShowcaseIr?.title || '',
+        prompt,
+        ir: lastShowcaseIr || null,
+        previewPngBase64,
+        runtime: lastShowcaseIr ? 'showcase' : 'world',
+        llmEngine: $('miloShowcaseTag')?.textContent || 'local',
+        includePromptPublic: false,
+      });
+      if (!out?.ok) throw new Error(out?.error || 'NFT mint failed');
+      setStatus(`Minted XLN NFT ${out.nft.tokenId} ("${out.nft.metadata.name}", Receipt #${out.nft.receiptIndex}) — prompt & IR cryptographically anchored!`);
+      refreshWallet();
+    } catch (err) {
+      setStatus(`XLN NFT Mint: ${err.message}`);
+      refreshWallet();
+    }
   });
 
   refreshWallet();

@@ -6,8 +6,9 @@
  */
 
 import { defaultXlnLedger, DEFAULT_ACTION_COSTS_CREDITS, sha256Hex } from './credit-token-ledger.mjs';
+import { defaultExperienceNftVault } from './experience-nft-minter.mjs';
 
-export function handleXlnSmartChainApi(pathname, payload = {}, ledger = defaultXlnLedger) {
+export function handleXlnSmartChainApi(pathname, payload = {}, ledger = defaultXlnLedger, nftVault = defaultExperienceNftVault) {
   try {
     const accountId = String(payload.accountId || 'local-mobile-user');
 
@@ -85,6 +86,39 @@ export function handleXlnSmartChainApi(pathname, payload = {}, ledger = defaultX
         ok: true,
         verification: ledger.verifyReceiptChain(),
       };
+    }
+
+    if (pathname === '/zeroshot/api/xln/nft/mint') {
+      return nftVault.mintExperienceNft({
+        accountId,
+        title: payload.title,
+        prompt: payload.prompt,
+        ir: payload.ir || null,
+        previewPngBase64: payload.previewPngBase64 || null,
+        runtime: payload.runtime || 'showcase',
+        llmEngine: payload.llmEngine || '',
+        groundingScore: payload.groundingScore ?? null,
+        includePromptPublic: payload.includePromptPublic === true,
+        cookie: payload.cookie || '',
+        ledger,
+      });
+    }
+
+    if (pathname === '/zeroshot/api/xln/nft/list') {
+      return {
+        ok: true,
+        accountId,
+        nfts: nftVault.listNfts(payload.all ? null : accountId),
+      };
+    }
+
+    if (pathname === '/zeroshot/api/xln/nft/get') {
+      const nft = nftVault.getNft(payload.tokenId);
+      return nft ? { ok: true, nft } : { ok: false, error: `Unknown Experience NFT: ${payload.tokenId}` };
+    }
+
+    if (pathname === '/zeroshot/api/xln/nft/verify') {
+      return nftVault.verifyNft(payload.tokenId);
     }
 
     return { ok: false, error: `Unknown XLN Smart Chain route: ${pathname}` };
