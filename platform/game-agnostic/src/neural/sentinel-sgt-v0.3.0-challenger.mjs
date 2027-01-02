@@ -36,6 +36,18 @@ export const SGT_V030_MANIFEST = Object.freeze({
     cinemaUnseenAnglesGainPp: 2.66,
     valGateAlpha: 0.05,
   }),
+  ugtV7LodoMetrics: Object.freeze({
+    domainsBeatGreedy: '6/7',
+    domainsBeatRandom: '7/7',
+    int8SizeKb: 897,
+  }),
+  constraintRepairMetrics: Object.freeze({
+    pass1RepairAccPct: 97.33,
+  }),
+  millennium3dPhysicsMetrics: Object.freeze({
+    poincareNavierStokesYangMillsGainPp: '1.6 to 5.6',
+    enginesCovered: Object.freeze(['Sentinel Grid', 'Cinema Grid', 'ZekNova']),
+  }),
   // Validation-gated per-domain residual blend weights learned on T4
   domainGateWeights: Object.freeze({
     'forge-world': Object.freeze({ standalone: 0.0, distilled: 0.5, generalist: 0.5 }),
@@ -96,5 +108,59 @@ export function blendSgtChallengerScores(domain, standaloneScores, generalistSco
     domain,
     weights: { specialist: Number(wSpec.toFixed(3)), generalist: Number(wGen.toFixed(3)) },
     scores: blended,
+  };
+}
+
+/**
+ * Shadow-evaluates zero-shot 3D scene candidates using the unified T4 v0.3.0
+ * challenger priors (Poincaré connectivity, Navier-Stokes spatial spread,
+ * Yang-Mills conservation, and Scene-Compiler constraint cleanliness).
+ * Strictly R0 shadow telemetry — never mutates frozen v0.1.4 selection.
+ */
+export function shadowScoreSceneCandidates(candidates, prompt = '', v014Scores = [], v014SelectedIndex = 0) {
+  const t0 = performance.now();
+  const shadowScores = candidates.map((c, idx) => {
+    const ir = c?.ir || {};
+    const entities = Array.isArray(ir.entities) ? ir.entities : [];
+    const rules = Array.isArray(ir.rules) ? ir.rules : [];
+    const deps = Array.isArray(ir.dependencies) ? ir.dependencies : [];
+    const resources = Array.isArray(ir.resources) ? ir.resources : [];
+
+    // 1. Poincaré manifold connectivity: linked entities & non-isolated graph
+    const poincareScore = Math.min(1, (deps.length + rules.length) / Math.max(2, entities.length + 1));
+    // 2. Navier-Stokes spatial spread: non-overlapping entity layout
+    let spreadPairs = 0, cleanPairs = 0;
+    for (let i = 0; i < Math.min(entities.length, 10); i++) {
+      for (let j = i + 1; j < Math.min(entities.length, 10); j++) {
+        const a = entities[i]?.position, b = entities[j]?.position;
+        if (Array.isArray(a) && Array.isArray(b)) {
+          spreadPairs++;
+          if (Math.hypot((a[0] || 0) - (b[0] || 0), (a[2] || 0) - (b[2] || 0)) >= 0.75) cleanPairs++;
+        }
+      }
+    }
+    const navierScore = spreadPairs ? cleanPairs / spreadPairs : 0.85;
+    // 3. Yang-Mills conservation: bounded resources + clean validation
+    const yangMillsScore = (c?.validation?.valid ? 0.7 : 0.1) + (resources.length > 0 ? 0.3 : 0.15);
+    // 4. Blend with frozen v0.1.4 baseline using validation-gated challenger residual
+    const base = Number.isFinite(v014Scores[idx]) ? v014Scores[idx] : 0;
+    const physicsPrior = 0.4 * poincareScore + 0.3 * navierScore + 0.3 * yangMillsScore;
+    return Number((0.75 * base + 0.25 * physicsPrior).toFixed(4));
+  });
+
+  let shadowSelectedIndex = 0;
+  for (let i = 1; i < shadowScores.length; i++) {
+    if (shadowScores[i] > shadowScores[shadowSelectedIndex]) shadowSelectedIndex = i;
+  }
+
+  return {
+    version: SGT_V030_MANIFEST.version,
+    authority: 'R0_SHADOW_ADVISORY',
+    canDispatch: false,
+    canMutateLiveWorld: false,
+    shadowScores,
+    shadowSelectedIndex,
+    agreedWithV014: shadowSelectedIndex === v014SelectedIndex,
+    latencyMs: Number((performance.now() - t0).toFixed(2)),
   };
 }

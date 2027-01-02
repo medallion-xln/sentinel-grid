@@ -5,6 +5,7 @@ import {offset} from './streets.js'
 import {district,createPopulation,advance,clockHour} from './population.js'
 import {IR_VERSION,validateIR,validateWorldLaunch,stepIR,createRuntimeState,applyTypedPatch} from '/zeroshot/ir-schema-validator.mjs'
 import {sceneFor} from './world-scene.js'
+import {attachWorldEditor} from './world-editor.js'
 
 const prefix='sentinel:world:1:'
 const load=id=>JSON.parse((globalThis.xlnStorage??localStorage).getItem(prefix+id)||'null')
@@ -120,7 +121,7 @@ export function mountWorld(host,s,hooks){
  const playback=(header=false)=>`<button data-toggle ${header?'data-pause':''} aria-label="Pause" title="Pause"><svg data-control="pause" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="white" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg data-control="play" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="white" d="M6 3l15 9-15 9z"/></svg></button><button data-restart aria-label="Restart" title="Restart"><svg data-control="rotate-ccw" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>`
  root.innerHTML=`<div class="worldHeader"><div><small></small><h2></h2><p></p></div>
  <nav aria-label="World controls"><button data-library aria-label="My worlds" title="My worlds"><i data-lucide="globe" aria-hidden="true"></i><i data-lucide="circle-user-round" aria-hidden="true"></i></button>${playback(true)}<button data-tools>Settings</button></nav></div>
- <div class="worldTools" hidden><button data-sprint>Sprint</button><button data-view>Camera</button><button data-light>Lighting</button><button data-weather>Snow</button><button data-fog>Fog</button><button data-travel>Fast travel</button><button data-sound>Sound</button><button data-mark>Checkpoint</button><button data-back>Rewind</button><button data-copy>Duplicate</button><button data-reset>Restart</button></div>
+ <div class="worldTools" hidden><button data-sprint>Sprint</button><button data-view>Camera</button><button data-edit>Edit</button><button data-light>Lighting</button><button data-weather>Snow</button><button data-fog>Fog</button><button data-travel>Fast travel</button><button data-sound>Sound</button><button data-mark>Checkpoint</button><button data-back>Rewind</button><button data-copy>Duplicate</button><button data-reset>Restart</button></div>
  <div class="worldCue"><span role="status"></span><div class="worldPlayback" hidden>${playback()}</div></div><div class="worldFoot"><div><b></b><small></small><div class="worldActions"></div></div><div class="worldPad"></div></div>`
  const get=q=>root.querySelector(q),btn=k=>get('[data-'+k+']')
  const pop=s.population,config=s.direction?.config
@@ -131,6 +132,11 @@ export function mountWorld(host,s,hooks){
  const course=ir.state?.track
  const track=course?.mode==='twoLane'&&course.half===2&&Number.isFinite(course.start)&&course.start>0&&course.start<=48&&course.speed===4&&course
  const view=sceneFor(root,ir,{...s.direction,shoulder,track},pop,hooks.outputs),canvas=view.canvas
+ const editor=attachWorldEditor({
+  scene:view.scene,getCamera:()=>view.camera,getCanvas:()=>canvas,floor:view.floor,
+  worldKey:'world_'+(s.id||ir.title||'scene'),
+  onChange:(items,placed)=>{if(placed)milo.say(`Placed ${placed.kind} (${items.length} custom props).`)}
+ })
  const comparison=ir.state?.comparison
  const board=comparison&&document.createElement('section')
  function showChoice(c){
@@ -332,7 +338,7 @@ export function mountWorld(host,s,hooks){
  const stepUpHeight=(p)=>{
   if(!player||ir.state?.course)return null
   const baseY=player.position[1]
-  let top=baseY
+  let top=baseY+editor.elevationAt(p[0],p[2],Math.max(0,p[1]-baseY))
   for(const e of ir.entities){
    if(e===player||!e.solid||!s.rt.entities[e.id].active)continue
    if(overlap(p,e)){
@@ -362,7 +368,7 @@ export function mountWorld(host,s,hooks){
    if(s.rt.state.moving)p[2]=Math.max(-track.start,p[2]-track.speed*dt)
   }else if(!s.flight){
    motion.step(p,(x*cs+z*sn)*speed,(z*cs-x*sn)*speed,dt,limit,
-    point=>planting?.plants.some(t=>Math.hypot(point[0]-t.x,point[2]-t.z)<.55)||ir.entities.some(e=>{
+    point=>editor.isBlocked(point[0],point[2],Math.max(0,p[1]-player.position[1]))||planting?.plants.some(t=>Math.hypot(point[0]-t.x,point[2]-t.z)<.55)||ir.entities.some(e=>{
      if(e===player||!e.solid||!s.rt.entities[e.id].active||!overlap(point,e))return false
      const ep=s.rt.entities[e.id].position,eTop=ep[1]+e.size[1]/2+player.size[1]/2
      return !(e.size[1]<=1.35&&eTop-p[1]<=.82)
@@ -599,6 +605,7 @@ export function mountWorld(host,s,hooks){
   btn('sound').textContent=s.muted?'Unmute':'Mute'
   btn('sprint').hidden=!player;btn('sprint').textContent=s.sprinting?'Sprint: ON':'Sprint'
   btn('view').hidden=!player&&!pop;btn('view').textContent=s.isometric?'Isometric':s.first?'First person':(shoulder?'Shoulder view':'Chase view')
+  btn('edit').textContent=editor.active?'Edit: ON':'Edit'
   btn('light').textContent=s.night?'Daylight':'Night'
   btn('weather').textContent=s.snow?'Stop snow':'Snow'
   btn('fog').textContent=s.fog?'Clear fog':'Fog'
@@ -611,6 +618,7 @@ export function mountWorld(host,s,hooks){
   settings();save()
  }
  const dispose=()=>{
+  editor.dispose()
   save();cancelAnimationFrame(frame);controller.abort();audio?.close();view.dispose();root.remove()
  }
  btn('library').onclick=hooks.library
@@ -618,6 +626,11 @@ export function mountWorld(host,s,hooks){
  for(const restart of root.querySelectorAll('[data-restart]'))restart.onclick=()=>btn('reset').click()
  btn('tools').onclick=()=>{tools.hidden=!tools.hidden;focus()}
  btn('sprint').onclick=()=>{edit('sprinting',!s.sprinting);milo.say(s.sprinting?'Sprint enabled (1.65× speed).':'Walking pace restored.');focus()}
+ btn('edit').onclick=()=>{
+  const on=editor.toggle()
+  settings()
+  milo.say(on?'Edit mode on. Click the ground to place stairs, platforms, trees, or lanterns.':'Edit mode off.')
+ }
  btn('view').onclick=()=>{
   if(!s.isometric&&!s.first){s.isometric=true;s.first=false}
   else if(s.isometric){s.isometric=false;s.first=!!player}

@@ -926,7 +926,7 @@ export function sceneFor(root,ir,art={},population,outputs,preview=false){
   }
   quality=bind()
  }
- return {canvas,draw,reveal,applyGeometry,layer,watch,changed(){inspection?.changed()},dispose(){
+ return {canvas,scene,camera,floor,draw,reveal,applyGeometry,layer,watch,changed(){inspection?.changed()},dispose(){
   closed=true
   inspection?.dispose()
   setting?.dispose();layer?.dispose()

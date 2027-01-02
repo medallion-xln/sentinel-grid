@@ -1,4 +1,5 @@
 import {sculpt,scenery} from './sculpt.js'
+import {attachWorldEditor} from './world-editor.js'
 import * as T from 'three'
 
 // The performance camera shares the director's framing, including the chat inset.
@@ -451,6 +452,7 @@ export async function createSet(plan,design,motion,ensemble){
    <button type="button" class="campusChip" data-act="weather">☁ Clear</button>
    <button type="button" class="campusChip" data-act="camera">🎥 Follow</button>
    <button type="button" class="campusChip" data-act="travel">⚡ Fast Travel</button>
+   <button type="button" class="campusChip" data-act="edit" aria-pressed="false">🛠 Edit</button>
   </div>`
  const goalBtn=hud.querySelector('.campusSemester')
  const talkBtn=hud.querySelector('.campusTalk')
@@ -459,7 +461,19 @@ export async function createSet(plan,design,motion,ensemble){
  const weatherBtn=hud.querySelector('[data-act="weather"]')
  const cameraBtn=hud.querySelector('[data-act="camera"]')
  const travelBtn=hud.querySelector('[data-act="travel"]')
+ const editBtn=hud.querySelector('[data-act="edit"]')
  document.body.append(hud,dialog,toast)
+
+ let canvasEl=null
+ const editor=attachWorldEditor({
+  scene,getCamera:()=>lens,getCanvas:()=>canvasEl,floor,worldKey:'milo_'+String(source||place),
+  onChange:(items,placed)=>{if(placed)showToast(`🛠 Placed ${placed.kind} (${items.length} props)`)}
+ })
+ editBtn.onclick=()=>{
+  const on=editor.toggle()
+  editBtn.setAttribute('aria-pressed',String(on))
+  showToast(on?'🛠 Edit Mode ON · Click ground to place props':'✓ Edit Mode OFF')
+ }
 
  let sprinting=false,pendingTeleport=null,nearGoal=null,toastTimer=null,poseTimer=null,lastFrameT=0
  function showToast(msg){
@@ -534,7 +548,7 @@ export async function createSet(plan,design,motion,ensemble){
 
  // Platform / low-stair step-up physics for all Transform Milo sets
  function elevation(x,z,curH=0){
-  let top=0
+  let top=editor.elevationAt(x,z,curH)
   for(const b of barriers){
    if(Math.hypot(x-b.x,z-b.z)<=b.radius&&b.h<=1.35&&curH+.75>=b.h)top=Math.max(top,b.h)
   }
@@ -542,18 +556,20 @@ export async function createSet(plan,design,motion,ensemble){
  }
  function clear(x,z,curH=0){
   if(Math.abs(x)>13.5||z<-11.5||z>9.5)return false
+  if(editor.isBlocked(x,z,curH))return false
   return barriers.every(b=>Math.hypot(x-b.x,z-b.z)>b.radius||(b.h<=1.35&&curH+.75>=b.h)||curH>b.h)
  }
 
  const shadows=[],animate=shared?t=>fields.forEach(step=>step(t)):motion&&motionField(scene,motion)
  return {
-  scene,lens,barriers,source,clear,elevation,meet,
+  scene,lens,barriers,source,clear,elevation,meet,editor,
   get sprinting(){return sprinting},
   get pendingTeleport(){return pendingTeleport},
   set pendingTeleport(v){pendingTeleport=v},
-  hide(){hud.hidden=true;toast.hidden=true;if(dialog.open)dialog.close()},
+  hide(){hud.hidden=true;toast.hidden=true;editor.setActive(false);editBtn.setAttribute('aria-pressed','false');if(dialog.open)dialog.close()},
   attach,
   render(renderer,camera,t,follow){
+   canvasEl=renderer.domElement
    const dt=lastFrameT?Math.min(.08,Math.max(0,t-lastFrameT)):.016
    lastFrameT=t
    hud.hidden=!follow||dialog.open
@@ -618,6 +634,7 @@ export async function createSet(plan,design,motion,ensemble){
    renderer.render(scene,lens)
   },dispose(){
    clearTimeout(toastTimer);clearTimeout(poseTimer)
+   editor.dispose()
    hud.remove();dialog.remove();toast.remove()
    wGeo.dispose();wMat.dispose()
    const assets=new Set([box,rock])

@@ -1,6 +1,7 @@
-import {universityGrid,earned,courseWeek} from './university.js'
+import {universityGrid,earned,courseWeek,quizCredits} from './university.js'
 import {decodeActor} from './campus-life.js'
 import {terrain,campusMap,guidance,paths,index,X,Z,width,origin} from './campus-paths.js'
+import {attachWorldEditor} from './world-editor.js'
 import * as T from 'three'
 import {week,days} from './lessons.js'
 
@@ -35,7 +36,7 @@ function loadSemester(key=SAVE_KEY){
   if(raw&&typeof raw==='object')return {
    completed:Array.isArray(raw.completed)?[...new Set(raw.completed.filter(i=>Number.isInteger(i)&&i>=0&&i<21))]:[],
    classic:raw.classic??Boolean(raw.completed?.length||raw.conversation?.lesson!=null),
-   draft:raw.draft,course:raw.course,
+   draft:raw.draft,course:raw.course,assessment:raw.assessment??{scores:[],picks:[]},
    position:raw.position,
    destination:raw.destination,
    conversation:raw.conversation,
@@ -51,7 +52,7 @@ function loadSemester(key=SAVE_KEY){
    cameraIdx:Number(raw.cameraIdx)||0
   }
  }catch{}
- return {completed:[],gpa:3.6,energy:100,studyCount:0,coffeeCount:0,nightObserved:false,graduated:false,timeIdx:0,weatherIdx:0,cameraIdx:0}
+ return {assessment:{scores:[],picks:[]},completed:[],gpa:3.6,energy:100,studyCount:0,coffeeCount:0,nightObserved:false,graduated:false,timeIdx:0,weatherIdx:0,cameraIdx:0}
 }
 
 function buildStation(kind){
@@ -237,6 +238,7 @@ export async function university(){
    <button type="button" class="campusChip" data-act="camera">🎥 Follow</button>
    <button type="button" class="campusChip" data-act="travel">⚡ Fast Travel</button>
    <button type="button" class="campusChip" data-act="coffee">☕ Coffee</button>
+   <button type="button" class="campusChip" data-act="edit" aria-pressed="false">🛠 Edit</button>
   </div>
   <p>← → Turn · ↑ ↓ Move · Mouse to look · Esc to exit</p>
   <div class="campusTools"></div>
@@ -250,6 +252,7 @@ export async function university(){
  const cameraBtn=hud.querySelector('[data-act="camera"]')
  const travelBtn=hud.querySelector('[data-act="travel"]')
  const coffeeBtn=hud.querySelector('[data-act="coffee"]')
+ const editBtn=hud.querySelector('[data-act="edit"]')
  hud.hidden=true;document.body.append(hud,dialog,toast)
  const drawMap=campusMap(hud,nav,ground,meta.goals)
 
@@ -305,11 +308,19 @@ export async function university(){
  let level=0,rise=0,trail=[],sprinting=false,pendingTeleport=null
  let target,near,nearStation,canvas,hero,mode
 
+ function quizDue(){
+  return !sem.course&&!sem.graduated&&(sem.assessment.result!=null||sem.completed.length>=quizCredits[sem.assessment.scores.length])
+ }
+ function quizButton(){
+  const a=sem.assessment
+  line('button',a.result!=null?'Review quiz results':(a.picks.length?'Resume':'Start')+' quiz '+(a.scores.length+1)+' · 5 questions',grid.storyQuiz)
+ }
  function creditsCount(){return sem.course?earned(sem.course):sem.completed.length}
  function currentWeek(){return sem.course?courseWeek(sem.course):Math.min(15,1+Math.floor(creditsCount()*14/21))}
  function semesterPhase(){
   const c=creditsCount()
   if(sem.graduated)return 'Graduated with Honors'
+  if(quizDue())return 'Quiz due'
   if(c>=21)return 'Ready for Graduation!'
   if(c>=14)return 'Capstone & Field Work'
   if(c>=7)return 'Midterm Review'
@@ -318,6 +329,8 @@ export async function university(){
  function refreshSemesterHud(){
   const c=creditsCount(),wk=currentWeek()
   semesterBtn.textContent=`Wk ${wk}/15 · ${c}/21 Cr · GPA ${sem.gpa.toFixed(2)} · ⚡${Math.round(sem.energy)}%`
+  const passed=(sem.course??sem.assessment).scores.length
+  semesterBtn.textContent+=' · '+passed+'/4 quizzes'
   semesterBtn.dataset.credits=String(c)
   semesterBtn.dataset.gpa=sem.gpa.toFixed(2)
   semesterBtn.dataset.week=String(wk)
@@ -353,7 +366,7 @@ export async function university(){
  select([...roster,...stations].find(r=>r.id===sem.destination)||roster.find(r=>r.id===initialLesson.row[3])||roster[0])
 
  const grid=universityGrid({sem,dialog,line,save:saveSem,refresh:refreshSemesterHud,close,
-  faculty:roster.slice(0,4),podium:stations.find(st=>st.id==='graduation'),select,travel:teleportTo,graduate:openGraduation,
+  faculty:roster.slice(0,4),podium:stations.find(st=>st.id==='graduation'),select,travel:teleportTo,graduate:openGraduation,classicSyllabus:openSyllabus,
   classic(){
    if(sem.course)switchProgram(SAVE_KEY)
    else{sem.classic=true;close()}
@@ -396,6 +409,10 @@ export async function university(){
   const saved=sem.conversation
   if((sem.course&&!saved?.graduation)||(!sem.course&&!sem.classic)){
    grid.restore()
+   return valid?pos:null
+  }
+  if(quizDue()&&(saved?.view==='class'||saved?.view==='result')){
+   grid.storyQuiz()
    return valid?pos:null
   }
   const lesson=lessons.find(l=>l.idx===saved?.lesson)
@@ -464,6 +481,7 @@ export async function university(){
  }
 
  function openGraduation(){
+  if(quizDue())return grid.storyQuiz()
   dialog.replaceChildren();dialog.classList.remove('speaking')
   dialog.classList.remove('university')
   sem.conversation={graduation:true}
@@ -478,7 +496,7 @@ export async function university(){
   dialog.append(stats)
   if(sem.course)line('button','View semester',grid.syllabus)
   else line('button','Start New Semester (Reset Progress)',()=>{
-   Object.assign(sem,{conversation:null,answers:{},completed:[],gpa:3.6,energy:100,studyCount:0,coffeeCount:0,nightObserved:false,graduated:false})
+   Object.assign(sem,{conversation:null,answers:{},assessment:{scores:[],picks:[]},completed:[],gpa:3.6,energy:100,studyCount:0,coffeeCount:0,nightObserved:false,graduated:false})
    for(const r of roster)r.step=0
    select(roster[0]);refreshSemesterHud();saveSem();notify('✨ Fresh Semester Started!');close()
   })
@@ -488,6 +506,8 @@ export async function university(){
 
  function openSyllabus(){
   if(sem.course)return grid.syllabus()
+  sem.conversation=null;saveSem()
+  dialog.classList.remove('university')
   dialog.replaceChildren();dialog.classList.remove('speaking')
   const c=creditsCount(),wk=currentWeek(),nextL=nextPendingLesson()
   line('small',`MEDALLION UNIVERSITY · ${semesterPhase().toUpperCase()}`)
@@ -496,6 +516,12 @@ export async function university(){
   stats.innerHTML=`<div class="campusStat"><strong>${c}/21</strong>Credits</div><div class="campusStat"><strong>${sem.gpa.toFixed(2)}</strong>GPA</div><div class="campusStat"><strong>${Math.round(sem.energy)}%</strong>Energy</div><div class="campusStat"><strong>${wk}/15</strong>Week</div>`
   dialog.append(stats)
 
+  line('div','4 quizzes · 5 questions each · Pass with 4/5',null,'campusSection')
+  quizCredits.forEach((threshold,i)=>{
+   const score=sem.assessment.scores[i]
+   line('div','Quiz '+(i+1)+' · '+threshold+' credits · '+(score?score+'/5 passed':c>=threshold?'Available':'Upcoming'),null,'campusGoal'+(score?' done':''))
+  })
+  if(quizDue())quizButton()
   const goals=[
    {text:`Complete Semester Courses (${c}/21 Credits)`,done:c>=21},
    {text:`Visit Coffee Cart (${sem.coffeeCount}/1 Espresso)`,done:sem.coffeeCount>=1},
@@ -511,7 +537,8 @@ export async function university(){
   }
 
   line('div','Next Up in Curriculum',null,'campusSection')
-  if(c>=21){
+  if(quizDue())line('p','Pass the current quiz to continue.')
+  else if(c>=21){
    line('button','🎓 Attend Graduation Ceremony at Main Courtyard',()=>{
     const pod=stations.find(s=>s.id==='graduation')
     if(pod){select(pod);teleportTo(pod)}
@@ -534,7 +561,7 @@ export async function university(){
   const actions=document.createElement('div');actions.className='campusActions'
   const resetBtn=document.createElement('button');resetBtn.type='button';resetBtn.textContent='Reset Semester'
   resetBtn.onclick=()=>{
-   Object.assign(sem,{conversation:null,answers:{},completed:[],gpa:3.6,energy:100,studyCount:0,coffeeCount:0,nightObserved:false,graduated:false})
+   Object.assign(sem,{conversation:null,answers:{},assessment:{scores:[],picks:[]},completed:[],gpa:3.6,energy:100,studyCount:0,coffeeCount:0,nightObserved:false,graduated:false})
    for(const r of roster)r.step=0
    select(roster[0]);refreshSemesterHud();saveSem();notify('✨ Semester reset to Week 1');close()
   }
@@ -604,6 +631,7 @@ export async function university(){
   if(!near&&nearStation){interactStation(nearStation);return}
   if(!near)return
   if(sem.course)return grid.visit(near)
+  if(quizDue())return grid.storyQuiz()
   const n=near
   const pending=n.sessions.find(s=>!sem.completed.includes(s.idx))
   showLesson(n,pending||n.sessions[n.step%n.sessions.length])
@@ -631,7 +659,8 @@ export async function university(){
     saveSem();refreshSemesterHud()
     triggerPose('celebrate',2400)
     const c=creditsCount()
-    if(c===7)notify('🎉 Midterm Milestone Reached! (7/21 Credits)')
+    if(quizDue())notify('Quiz ready · Five questions')
+    else if(c===7)notify('🎉 Midterm Milestone Reached! (7/21 Credits)')
     else if(c===14)notify('🚀 Capstone Phase Unlocked! (14/21 Credits)')
     else if(c===21)notify('🎓 All 21 Credits Earned! Head to Graduation Podium!')
     else notify(`✅ Completed ${r[5]} · ${c}/21 Credits · GPA ${sem.gpa.toFixed(2)}`)
@@ -641,7 +670,8 @@ export async function university(){
    }
    const nextL=lessons.find(l=>!sem.completed.includes(l.idx))
    const nextProf=nextL?roster.find(m=>m.id===nextL.row[3]):null
-   if(creditsCount()>=21){
+   if(quizDue())quizButton()
+   else if(creditsCount()>=21){
     line('button','🎓 Attend Graduation Ceremony',()=>{close();openGraduation()})
    }else if(nextProf){
     line('button',`Guide me to ${nextProf.name} (${nextL.row[5]})`,()=>{select(nextProf);close()})
@@ -668,6 +698,17 @@ export async function university(){
  cameraBtn.onclick=()=>{sem.cameraIdx=(sem.cameraIdx+1)%CAMERA_MODES.length;applyCamera();saveSem()}
  travelBtn.onclick=()=>teleportTo(target)
  coffeeBtn.onclick=drinkCoffee
+
+ const editor=attachWorldEditor({
+  scene,parent:town,getCamera:()=>lens,getCanvas:()=>canvas,floor:floor-.1,worldKey:'celeste_campus',
+  worldToLocal:(pt)=>{const cx=pt.x/scale,cz=origin+pt.z/scale;return {x:cx,y:ground.surfaceCm(cx,cz)/100+.08,z:cz}},
+  onChange:(items,placed)=>{if(placed)showToast(`🛠 Placed ${placed.kind} on campus (${items.length} props)`)}
+ })
+ editBtn.onclick=()=>{
+  const on=editor.toggle()
+  editBtn.setAttribute('aria-pressed',String(on))
+  showToast(on?'🛠 Campus Edit Mode ON · Click ground to place props':'✓ Campus Edit Mode OFF')
+ }
 
  const shade=new T.Mesh(new T.CircleGeometry(.47,32),new T.MeshBasicMaterial({color:0x422314,transparent:true,opacity:.24,depthWrite:false}))
  shade.rotation.x=-Math.PI/2;town.add(shade)
@@ -757,14 +798,16 @@ export async function university(){
   if(roster.some(n=>Math.abs(h/100+.1-n.obj.position.y)<1&&Math.hypot(n.x-x,n.z-z)<.62))return false
   if(stations.some(s=>Math.abs(h/100+.08-s.obj.position.y)<1&&Math.hypot(s.x-x,s.z-z)<s.radius))return false
   if(life?.blocks(x,Math.max(h/100,curH/scale)+.055,z,fromU/scale,origin+fromV/scale))return false
+  if(editor.isBlocked(x,z,Math.max(0,(curH||0)/scale)))return false
   level=h
   return true
  }
- function elevation(u,v){
+ function elevation(u,v,curH=0){
   const x=u/scale,z=origin+v/scale
   const h=ground.sample(x,z,level,nav,34)
   if(h!==null)level=h
-  return level*scale/100
+  const propLift=editor.elevationAt(x,z,Math.max(0,(curH||0)/scale))*scale
+  return level*scale/100+propLift
  }
  function footPlacement(u,v,dt,body,leg,heading){
   const x=u/scale,z=origin+v/scale
@@ -790,7 +833,7 @@ export async function university(){
   get pendingTeleport(){return pendingTeleport},
   set pendingTeleport(v){pendingTeleport=v},
   attach(model){hero=model;scene.add(model)},
-  hide(){recovery=grace=0;refuge={x:0,z:0,level:0};leave();collapse();level=rise=0;trail=[];hud.hidden=true;toast.hidden=true;mode=null;delete hero?.userData?.contact;if(dialog.open)dialog.close()},
+  hide(){recovery=grace=0;refuge={x:0,z:0,level:0};leave();collapse();level=rise=0;trail=[];hud.hidden=true;toast.hidden=true;editor.setActive(false);editBtn.setAttribute('aria-pressed','false');mode=null;delete hero?.userData?.contact;if(dialog.open)dialog.close()},
   render(renderer,camera,t,follow){
    const dt=lastFrameT?Math.min(.08,Math.max(0,t-lastFrameT)):.016
    lastFrameT=t
@@ -875,6 +918,7 @@ export async function university(){
   dispose(){
    leave();collapse()
    clearTimeout(toastTimer);clearTimeout(poseTimer)
+   editor.dispose()
    atmosphere.dispose();sun.shadow.dispose();life?.dispose()
    hud.remove();dialog.remove();toast.remove()
    weatherGeo.dispose();weatherMat.dispose()
