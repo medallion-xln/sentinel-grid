@@ -44,8 +44,8 @@ export const NEGATION_CUES = Object.freeze([
   'outside', 'avoid', "don't", "doesn't", "isn't", "aren't", 'never', 'nobody', 'none', 'nor',
 ]);
 
-const FIRST_PERSON_IMMERSION_RE = /\b(put me in|drop me in(?:to)?|place me in|trap me in|i want to [a-z]+|let(?:'s| us| me)\s+[a-z]+|can i\s+(?:move|change|adjust|test|switch|drag|toggle|add|remove|replace|swap|try|see whether)|where i can (?:only )?|i have to (?:find|escape|deliver|survive|reach|solve)|i(?:’|'|\s+a)m designing a)\b/i;
-const EXPLICIT_INTERACTIVE_RE = /\b(interactive\b|build (?:a |an |me a )?(?:game|simulation|world|sandbox|journal|proof|editor|tracker|planner|board|timeline|simulator|visualizer|map|experience)|create (?:a |an )?(?:game|simulation|world|sandbox|tracker|planner|board|timeline|simulator|visualizer|map|experience)|make (?:a |an |me a )?(?:two-player |3d )?(?:game|simulation|world|sandbox|tracker|planner|board|timeline|simulator|visualizer|map)|give me a (?:rehearsal|board|map|grid|view|chart|simulator|sandbox|game|world|timeline|planner|tracker|tool)|show (?:the first|the warmest|repeated locations|each person|where runoff|what happens)|can you draw who|simulate\b|playable\b|generate (?:a |an )?(?:game|world|simulation|level))\b/i;
+const FIRST_PERSON_IMMERSION_RE = /\b(play as (?:a |an )?|put me in|drop me in(?:to)?|place me in|trap me in|i want to [a-z]+|let(?:'s| us| me)\s+[a-z]+|can i\s+(?:move|change|adjust|test|switch|drag|toggle|add|remove|replace|swap|try|see whether)|where i can (?:only )?|i have to (?:find|escape|deliver|survive|reach|solve)|i(?:’|'|\s+a)m designing a)\b/i;
+const EXPLICIT_INTERACTIVE_RE = /\b(interactive\b|\bisometric\b|\bdiorama\b|stage (?:a |an )|build (?:a |an |me a )?(?:3d |isometric )?(?:game|simulation|world|sandbox|journal|proof|editor|tracker|planner|board|timeline|simulator|visualizer|map|experience|scene|showcase|diorama)|create (?:a |an )?(?:3d |isometric )?(?:game|simulation|world|sandbox|tracker|planner|board|timeline|simulator|visualizer|map|experience|scene|showcase|diorama)|make (?:a |an |me a )?(?:two-player |3d |isometric )?(?:game|simulation|world|sandbox|tracker|planner|board|timeline|simulator|visualizer|map|scene|showcase)|give me a (?:rehearsal|board|map|grid|view|chart|simulator|sandbox|game|world|timeline|planner|tracker|tool)|show (?:the first|the warmest|repeated locations|each person|where runoff|what happens)|can you draw who|simulate\b|playable\b|generate (?:a |an )?(?:3d |isometric )?(?:game|world|simulation|level|scene|showcase))\b/i;
 const EXPLICIT_WRITING_RE = /\b(write|draft|script|storyboard|caption|social post|linkedin|instagram|tiktok|ugc video|comment reply|video script|blog post|email)\b/i;
 const EXPLICIT_EXPLAIN_RE = /^(how (?:do|does|would|can)|what is|explain|describe|why does|tell me about)\b/i;
 const EDIT_ACTIVE_WORLD_RE = /\b(change|update|make|set|adjust|increase|decrease|shorten|extend|switch|turn|add|remove|toggle)\b.*\b(to \d+|seconds?|ms|milliseconds?|faster|slower|darker|brighter|timer|reveal|wind|gravity|bridge|trees|weather|speed|difficulty|color)\b/i;
@@ -101,8 +101,15 @@ export function readExperienceIntentDeterministic(query, { activeProjectId = nul
   const uncoveredNegations = negCuesFound.filter((cue) => !exclusions.some((e) => e.text.toLowerCase().includes(cue)) && !/\bcan only\b/i.test(ql));
 
   const isQuotedExample = /^["'“].*["'”]$/.test(text) || /\bfor example\b|\bquoted\b/i.test(ql);
-  const hasFirstPerson = FIRST_PERSON_IMMERSION_RE.test(ql);
-  const hasExplicitInteractive = EXPLICIT_INTERACTIVE_RE.test(ql);
+  const playableLocation = /\b(?:put|place|drop|spawn|start|set) me (?:on|at|inside|into|near|aboard|within|among)\b/i.test(ql)
+    && /\b(?:press|collect|rescue|win|escape|steer|pilot|navigate|playable|controls|wasd|dodge|race|survive)\b/i.test(ql);
+  const hasFirstPerson = playableLocation || FIRST_PERSON_IMMERSION_RE.test(ql);
+  const playableSetting = /^(?:please |can you |could you )?(?:build|create|generate|make|design)\b[^.!?]{1,100}\b(?:where|in which) (?:i|we|the player) (?:can |must |have to )?(?:guide|control|pilot|steer|move|swim|fly|navigate|explore|gather|collect|rescue|race|avoid|dodge|escape)\b/i.test(ql);
+  // A scene brief can describe the environment before naming the playable role.
+  const playerBrief = /^(?:please |can you |could you )?(?:build|create|generate|make|design|in|on|at|inside|among|aboard|within|i|we|the player)\b/i.test(ql)
+    && /\b(?:i|we|the player) (?:can |must |will )?(?:control|guide|pilot|steer|drive|play as)\b/i.test(ql)
+    && /\b(?:collect|gather|rescue|dodge|avoid|escape|win|wasd|arrow keys|press space)\b/i.test(ql);
+  const hasExplicitInteractive = playerBrief || playableSetting || EXPLICIT_INTERACTIVE_RE.test(ql);
   const hasExplicitWriting = EXPLICIT_WRITING_RE.test(ql);
   const hasExplicitExplain = EXPLICIT_EXPLAIN_RE.test(ql);
   const hasEdit = Boolean(activeProjectId) && EDIT_ACTIVE_WORLD_RE.test(ql);

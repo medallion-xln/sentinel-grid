@@ -130,7 +130,7 @@ async function runAuditAndBundle() {
   // 3. Audit sentinel-studio/server.mjs XLN gate & static route boundary
   const serverPath = join(ROOT, 'sentinel-studio', 'server.mjs');
   const serverSrc = await readFile(serverPath, 'utf8');
-  const hasXlnGate = /if\(!standalone&&!staticAsset&&!await authorize\(req,res,u\.pathname/.test(serverSrc);
+  const hasXlnGate = /if\s*\(\s*!standalone\s*&&\s*!staticAsset\s*&&\s*!await\s+authorize\s*\(\s*req\s*,\s*res\s*,\s*u\.pathname/.test(serverSrc);
   const exposesGenerator = /add\([^)]*generator-and-ranker/.test(serverSrc);
   const exposesKernel = /add\([^)]*sentinel-grid-v0\.1\.4-kernel/.test(serverSrc);
   const exposesWeights = /add\([^)]*sentinel_grid_v0_1_4_int8/.test(serverSrc);

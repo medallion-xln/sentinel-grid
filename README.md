@@ -21,6 +21,15 @@ Everything is deterministic and replayable: seeded randomness, canonical hashing
 fixed-point arithmetic on the portability-sensitive paths, and byte-equivalent
 replay as a certification requirement.
 
+## Bring Your Own LLM (Claude, ChatGPT, Gemini, or Any LLM)
+
+Sentinel Studio defaults to local Ollama (`qwen3:4b-instruct-2507-q4_K_M`), but you can plug in **Claude**, **ChatGPT**, **Gemini**, or **any OpenAI-compatible LLM** (OpenRouter, Groq, LM Studio, vLLM) via `.env`, the UI **LLM Engine** picker, or `POST /zeroshot/api/llm/config` — with API keys kept strictly server-side.
+
+- Quickstart & provider table: [`docs/BRING_YOUR_OWN_LLM.md`](docs/BRING_YOUR_OWN_LLM.md)
+- Ready-to-copy env template: [`.env.example`](.env.example)
+- Provider adapter: [`integration/zero-shot-studio/llm-provider.mjs`](integration/zero-shot-studio/llm-provider.mjs)
+- Native MCP server (`stdio` + `POST /mcp` for Claude Desktop, Claude Code, Cursor, ChatGPT): [`sentinel-studio/mcp-server.mjs`](sentinel-studio/mcp-server.mjs)
+
 ## Architecture
 
 ```

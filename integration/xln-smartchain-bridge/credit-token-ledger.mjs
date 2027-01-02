@@ -272,6 +272,14 @@ export class XlnCreditTokenLedger {
   }) {
     const acct = this.getOrCreateAccount(accountId);
     const micro = creditsToMicroXLN(credits);
+    if (micro <= 0) {
+      return {
+        ok: false,
+        code: 'invalid_credit_amount',
+        error: 'Reservation amount must be greater than 0 XLNDEV.',
+        wallet: this.getWalletSnapshot(accountId),
+      };
+    }
     const availableMicro = acct.balanceMicroXLN - acct.reservedMicroXLN;
 
     if (micro > availableMicro) {
@@ -423,6 +431,7 @@ export class XlnCreditTokenLedger {
     if (this.network !== 'XLNDEV') throw new Error('Faucet is only permitted on XLNDEV development network.');
     const acct = this.getOrCreateAccount(accountId);
     const micro = creditsToMicroXLN(credits);
+    if (micro <= 0) throw new Error('Faucet amount must be greater than 0 XLNDEV.');
     acct.balanceMicroXLN += micro;
     return {
       ok: true,
